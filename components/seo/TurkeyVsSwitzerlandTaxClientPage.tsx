@@ -97,13 +97,13 @@ export function getTurkeyVsSwitzerlandTaxMetadata(locale: Locale): Metadata {
     title: `${c.title} | Bosphoras`,
     description: c.description,
     alternates: {
-      canonical: `https://bosphoras.com${paths[locale]}`,
+      canonical: `https://www.bosphoras.com${paths[locale]}`,
       languages: {
-        fr: `https://bosphoras.com${paths.fr}`,
-        en: `https://bosphoras.com${paths.en}`,
-        ru: `https://bosphoras.com${paths.ru}`,
-        ar: `https://bosphoras.com${paths.ar}`,
-        'x-default': `https://bosphoras.com${paths.fr}`,
+        fr: `https://www.bosphoras.com${paths.fr}`,
+        en: `https://www.bosphoras.com${paths.en}`,
+        ru: `https://www.bosphoras.com${paths.ru}`,
+        ar: `https://www.bosphoras.com${paths.ar}`,
+        'x-default': `https://www.bosphoras.com${paths.fr}`,
       },
     },
   };
