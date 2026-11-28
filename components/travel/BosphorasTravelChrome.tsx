@@ -91,8 +91,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
   <header lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e5e9ec] bg-white/95 shadow-[0_4px_24px_rgba(20,49,70,0.035)] backdrop-blur-md" aria-label={label.book}>
    <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px]">
     <Link href={bookingPageHref(locale)} className="inline-flex shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674]" aria-label="Bosphoras">
-      <span style={{fontFamily:'var(--font-bosphoras-logo),sans-serif'}} className="text-[1.17rem] font-normal uppercase tracking-[0.16em] text-[#172f3f] sm:text-[1.45rem]">BOSPHORAS</span>
-      <Image src="/images/brand/bosphoras-mask-rose.svg" width={44} height={22} alt="" aria-hidden="true" className="ms-2 h-[22px] w-[44px] shrink-0 object-contain"/>
+      <Image src="/images/brand/logo-bosphoras-travel.svg" width={830} height={150} alt="Bosphoras" unoptimized className="h-auto w-[144px] shrink-0 object-contain sm:w-[190px] lg:w-[210px]"/>
     </Link>
     <nav aria-label={label.book} className="hidden items-center gap-7 lg:flex">
       {serviceNavigation?primaryServices.map(({id,title,active})=>
@@ -192,7 +191,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
     {bookingSupport&&<NuiteeBookingSupport locale={locale}/>}
     <div className="grid gap-7 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10">
      <div>
-      <Link href={home} className="inline-flex items-center gap-2" aria-label="Bosphoras"><span style={{fontFamily:'var(--font-bosphoras-logo),sans-serif'}} className="text-xl font-normal uppercase tracking-[0.16em]">BOSPHORAS</span><Image src="/images/brand/bosphoras-mask-rose.svg" width={44} height={22} alt="" aria-hidden="true" className="h-[22px] w-[44px] shrink-0 object-contain"/></Link>
+      <Link href={home} className="inline-flex items-center gap-2" aria-label="Bosphoras"><Image src="/images/brand/logo-bosphoras-travel.svg" width={830} height={150} alt="Bosphoras" unoptimized className="h-auto w-[190px] shrink-0 object-contain"/></Link>
       <p className="mt-4 max-w-[340px] text-sm leading-6 text-[#607684]">{info.slogan}</p>
       {!bookingSupport&&<p className="mt-3 max-w-[360px] text-xs leading-6 text-[#768b96]">{t.partnerInfo}</p>}
      </div>
