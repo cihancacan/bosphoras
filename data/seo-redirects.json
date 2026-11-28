@@ -1138,5 +1138,65 @@
     "source": "/en/kak-pereehat-v-turtsiyu-stambul-bodrum-antalia",
     "destination": "/en/relocate-to-turkey-istanbul-bodrum-antalya",
     "permanent": true
+  },
+  {
+    "source": "/turkey-20-year-tax-exemption-foreigners",
+    "destination": "/exoneration-fiscale-turquie-20-ans-etrangers",
+    "permanent": true
+  },
+  {
+    "source": "/ru/turkey-20-year-tax-exemption-foreigners",
+    "destination": "/ru/nalogovaya-lgota-turtsiya-20-let-inostrantsy",
+    "permanent": true
+  },
+  {
+    "source": "/turkey-tax-residency-foreigners",
+    "destination": "/residence-fiscale-turquie-etrangers",
+    "permanent": true
+  },
+  {
+    "source": "/ru/turkey-tax-residency-foreigners",
+    "destination": "/ru/nalogovoe-rezidentstvo-turtsii-inostrantsy",
+    "permanent": true
+  },
+  {
+    "source": "/en/خدمات/الصحة-والتأمين",
+    "destination": "/en/services/health-insurance",
+    "permanent": true
+  },
+  {
+    "source": "/خدمات/الصحة-والتأمين",
+    "destination": "/services/sante-assurance",
+    "permanent": true
+  },
+  {
+    "source": "/ru/خدمات/الصحة-والتأمين",
+    "destination": "/ru/uslugi/zdorove-strakhovanie",
+    "permanent": true
+  },
+  {
+    "source": "/en/uslugi/pereezd-v-turtsiyu",
+    "destination": "/en/services/relocate-to-turkey",
+    "permanent": true
+  },
+  {
+    "source": "/uslugi/pereezd-v-turtsiyu",
+    "destination": "/services/installation-en-turquie",
+    "permanent": true
+  },
+  {
+    "source": "/ar/uslugi/pereezd-v-turtsiyu",
+    "destination": "/ar/خدمات/الانتقال-إلى-تركيا",
+    "permanent": true
+  },
+  {
+    "source": "/ru/وجهات/أنطاليا",
+    "destination": "/ru/napravleniya/antalya",
+    "permanent": true
+  },
+  {
+    "source": "/en/وجهات/أنطاليا",
+    "destination": "/en/destinations/antalya",
+    "permanent": true
   }
 ]
