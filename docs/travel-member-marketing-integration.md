@@ -127,3 +127,10 @@ Ce fichier est préparé localement au chemin demandé docs/travel-member-market
 5. Qualifier les 27 hôtels sans lien direct et terminer les validations de parcours/attribution sans achat non autorisé.
 6. Valider l’infrastructure et le consentement newsletter avant toute activation.
 
+
+## Follow-up 29 November — independent newsletter readiness (preview only)
+- Supabase account lists Love Lock Paris, medsestra.kz and Bosphoras Property Desk; there is no confirmed dedicated Travel project. Do not use Property Desk without explicit approval. Create/identify a dedicated project only with the owner's approval and review free-tier quota.
+- Vercel environment listing returned 403; no credentials or flags have been changed. No mail was sent, no new database or paid resource created.
+- Production stays disabled. The endpoint now limits both declared and streamed body size to 4 KiB, allows only JSON and URL-encoded forms, verifies the request Origin against a trusted canonical origin, and rejects non-production requests unless an explicitly opted-in Vercel preview with an exact Bosphoras deployment hostname is in use. Email links use that same trusted origin, so testing cannot unintentionally activate production subscriptions. Theme is aligned to #BF0D51.
+- Isolated preview test requires TRAVEL_NEWSLETTER_PREVIEW_ENABLED=true in the specific preview environment, separate private test storage, controlled recipient and SMTP credentials. Deployment authentication may require the tester to sign in before following the confirmation link; test this explicitly. Never set production flags until privacy notice, consent history/retention, delivery, confirmed opt-in, unsubscribe and limits have been tested.
+- Commercial deadline remains 2026-12-02 00:00 UTC. Do not extend without a new supplier confirmation. Draft request: confirm permission to use the exact hotel links and tracking under booking.bosphoras.com; confirm booking/merchant responsibilities and existing commercial conditions; supply official account-entry URLs, activity enablement and supported consent/export/webhook options. No renewal request sent automatically.

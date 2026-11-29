@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "predev": "node scripts/prepare-travel-logo-layers.mjs",
-    "prebuild": "node scripts/prepare-travel-logo-layers.mjs && node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check",
+    "prebuild": "node scripts/prepare-travel-logo-layers.mjs && node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check && npm run travel:newsletter:check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -17,6 +17,7 @@
     "nuitee:resolve": "node -r ./scripts/register-ts.cjs scripts/nuitee-map-hotels.cjs --lookup",
     "guides:check": "node -r ./scripts/register-ts.cjs scripts/check-guide-editorial.cjs",
     "travel:seo:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-localized-seo.cjs",
+    "travel:newsletter:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-newsletter-boundary.cjs",
     "travel:member:check": "node -r ./scripts/register-ts.cjs --test scripts/check-travel-member-routing.cjs"
   },
   "dependencies": {
