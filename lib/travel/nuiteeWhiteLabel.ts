@@ -35,3 +35,27 @@ export function getNuiteeExperiencesHref(): string | null {
     return null;
   }
 }
+
+/** Exact account links are opt-in configuration, only after supplier dashboard verification.
+ * Keep the existing supplier home fallback without guessing login or signup routes. */
+export type NuiteeMemberAction = 'account' | 'login' | 'register';
+export function getNuiteeMemberHref(locale: string, action: NuiteeMemberAction = 'account'): string | null {
+  const configured = ({
+    account: process.env.NEXT_PUBLIC_NUITEE_ACCOUNT_URL,
+    login: process.env.NEXT_PUBLIC_NUITEE_LOGIN_URL,
+    register: process.env.NEXT_PUBLIC_NUITEE_REGISTER_URL,
+  })[action]?.trim();
+  if (configured) {
+    try {
+      const url = new URL(configured);
+      const allowed = url.hostname === 'bosphoras.nuitee.link' || url.hostname === 'booking.bosphoras.com';
+      if (url.protocol === 'https:' && allowed && !url.username && !url.password && !url.port) {
+        url.searchParams.set('language', getNuiteeProviderLocale(locale));
+        url.searchParams.set('currency', 'EUR');
+        if (!url.searchParams.has('clientReference')) url.searchParams.set('clientReference', 'bosphoras_member');
+        return url.toString();
+      }
+    } catch {}
+  }
+  return action === 'account' ? getNuiteeWhiteLabelSearchHref(locale) : null;
+}
