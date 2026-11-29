@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAcceptedRecipient,newsletterResult,smtpFailureKind}=require('../lib/travel/newsletterBoundary');
+const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAcceptedRecipient,newsletterResult,smtpFailureKind,newsletterFormRequest,newsletterPostOriginAllowed}=require('../lib/travel/newsletterBoundary');
 (async()=>{
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'production',VERCEL_URL:'evil.example'}),'https://www.bosphoras.com');
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'preview',VERCEL_URL:'bosphoras-preview.vercel.app'}),null);
@@ -26,5 +26,28 @@ const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAc
  assert.equal(newsletterResult(false,false,false),newsletterResult(true,true,false));
  assert.equal(smtpFailureKind({code:'EAUTH',message:'private'}),'EAUTH');
  assert.equal(smtpFailureKind({code:'private secret'}),'UNKNOWN');
- console.log('Newsletter boundary checks passed');
+ const origin='https://example.test';
+ const nav={'sec-fetch-site':'same-origin','sec-fetch-mode':'navigate','sec-fetch-dest':'document'};
+ const formReq=(headers={})=>req('action=confirm&locale=fr','application/x-www-form-urlencoded',headers);
+ assert.equal(newsletterFormRequest(formReq()),true);
+ assert.equal(newsletterFormRequest(req('{}')),false);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin,...nav}),origin,true),true);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin:'null',...nav}),origin,true),true);
+ assert.equal(newsletterPostOriginAllowed(formReq(nav),origin,true),true);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin:'null'}),origin,true),false);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin:'null',...nav,'sec-fetch-site':'cross-site'}),origin,true),false);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin:'https://evil.test',...nav}),origin,true),false);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin:'null',...nav,'sec-fetch-mode':'cors'}),origin,true),false);
+ assert.equal(newsletterPostOriginAllowed(formReq({origin:'null',...nav,'sec-fetch-dest':'iframe'}),origin,true),false);
+ assert.equal(newsletterPostOriginAllowed(req('{}','application/json',{origin:'null',...nav}),origin,false),false);
+ assert.equal(newsletterPostOriginAllowed(req('{}','application/json',{origin}),origin,false),true);
+ assert.equal(newsletterPostOriginAllowed(req('{}','application/json',{origin}),null,false),false);
+ // Real GET handler must render a token form without changing state.
+ const {GET}=require('../app/api/travel-newsletter/route');
+ const response=GET(new Request(origin+'/api/travel-newsletter?action=confirm&locale=fr&token='+'a'.repeat(43)));
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('referrer-policy'),'strict-origin');
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.ok((await response.text()).includes('method="post"'));
+ console.log('Newsletter boundary and confirmation GET checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

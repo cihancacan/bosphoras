@@ -51,3 +51,18 @@ export function smtpFailureKind(error:unknown):string{
  const code=typeof error==='object'&&error!==null?(error as {code?:unknown}).code:undefined;
  return typeof code==='string'&&['EAUTH','ECONNECTION','ETIMEDOUT','ESOCKET','EENVELOPE','EMESSAGE','EDNS','ETLS'].includes(code)?code:'UNKNOWN';
 }
+
+// A no-referrer navigation can serialize its Origin as "null". The only
+// fallback is a token form navigated from the same origin, as attested by
+// browser-controlled Fetch Metadata. JSON signups retain the exact check.
+export function newsletterFormRequest(request:Request):boolean{
+ return (request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase()==='application/x-www-form-urlencoded';
+}
+export function newsletterPostOriginAllowed(request:Request,publicOrigin:string|null,form:boolean):boolean{
+ if(!publicOrigin)return false;
+ const actual=request.headers.get('origin');
+ const site=request.headers.get('sec-fetch-site');
+ if(site==='cross-site'||site==='same-site')return false;
+ if(actual===publicOrigin)return true;
+ return form&&(actual===null||actual==='null')&&site==='same-origin'&&request.headers.get('sec-fetch-mode')==='navigate'&&request.headers.get('sec-fetch-dest')==='document';
+}
