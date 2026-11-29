@@ -48,7 +48,7 @@ grant select,insert,delete on public.travel_newsletter_consent_events to service
 grant usage on sequence public.travel_newsletter_consent_events_id_seq to service_role;
 create index if not exists travel_newsletter_events_email_idx on public.travel_newsletter_consent_events(email,occurred_at);
 create or replace function public.travel_newsletter_record_consent()
-returns trigger language plpgsql security invoker set search_path='' as $
+returns trigger language plpgsql security invoker set search_path='' as $$
 declare event_name text;
 begin
  if TG_OP='INSERT' then
@@ -62,7 +62,7 @@ begin
  insert into public.travel_newsletter_consent_events(email,event,consent_version,locale)
  values(new.email,event_name,new.consent_version,new.locale);
  return new;
-end; $;
+end; $$;
 revoke all on function public.travel_newsletter_record_consent() from public,anon,authenticated;
 grant execute on function public.travel_newsletter_record_consent() to service_role;
 drop trigger if exists travel_newsletter_consent_history on public.travel_newsletter_subscribers;
