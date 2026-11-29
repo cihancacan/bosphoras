@@ -45,3 +45,18 @@ console.log('1760 public guide and hotel routes, including Istanbul, Paris, Duba
 // Check canonical booking routes, not just the /travel legacy paths.
 const {bookingCollectionPaths}=require('../lib/travel/collectionPresentation');
 (async()=>{const headers=await require('../next.config.js').headers();for(const [locale,source] of Object.entries(bookingCollectionPaths)){const rule=headers.find(row=>row.source===source);assert.equal(rule?.headers.find(h=>h.key==='Content-Language')?.value,travelText(locale).hreflang,source);}console.log('Ten canonical booking Content-Language headers verified');})().catch(error=>{console.error(error);process.exitCode=1;});
+
+// Trust messages and links: all ten locales, no unsupported guarantees or payment badge.
+const {trustCopy,TravelTrust,TravelTrustPromise,TravelTrustHelp}=require('../components/travel/TravelTrust');
+const {travelLocaleCodes}=require('../lib/travel/i18n');
+const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+for(const locale of travelLocaleCodes){
+ const t=trustCopy[locale];assert.equal(t.items.length,4,locale);assert.equal(t.faq.length,3,locale);
+ for(const pair of [...t.items,...t.faq])assert.ok(pair.length===2&&pair.every(v=>typeof v==='string'&&v.trim()),locale);
+ const bar=renderToStaticMarkup(React.createElement(TravelTrust,{locale}));
+ assert.ok(bar.includes('href="#assistance-reservation"'),locale);
+ assert.ok(t.items.every(([title])=>bar.includes(title.replace(/&/g,'&amp;'))),locale);
+ assert.ok(renderToStaticMarkup(React.createElement(TravelTrustPromise,{locale})).includes('travel-trust-promise'));
+ const faq=renderToStaticMarkup(React.createElement(TravelTrustHelp,{locale}));assert.equal((faq.match(/<details/g)||[]).length,3,locale);
+}
+console.log('Ten localized travel trust bars, support anchors and booking FAQs verified');

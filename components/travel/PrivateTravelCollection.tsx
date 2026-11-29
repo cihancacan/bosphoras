@@ -10,6 +10,7 @@ import { TravelDiscoverySections, type DiscoveryContext } from '@/components/tra
 import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/travel/BosphorasTravelChrome';
 import { extraBookingCopy, type ExtraBookingLocale } from '@/components/travel/travelBookingExtraCopy';
 import { BookingGuide } from './BookingGuide';
+import { TravelTrust, TravelTrustPromise, TravelTrustHelp } from './TravelTrust';
 import { NuiteeFlightSearch } from '@/components/travel/NuiteeFlightSearch';
 import { travelHref, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import type { Locale } from '@/lib/i18n';
@@ -785,6 +786,8 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
               </div>
             </div>
 
+            {collectionBookingEnabled&&<TravelTrust locale={locale}/>}
+
             {!additionalBookingServicesPaused && (
             <section id="travel-private-section" aria-label={copy.privateAccess} className="mt-5 scroll-mt-[92px] overflow-hidden rounded-2xl border border-[#dae6ec] bg-white shadow-[0_6px_25px_rgba(20,49,70,0.055)]">
               <button type="button" aria-expanded={privateOpen} aria-controls="travel-private-options"
@@ -901,7 +904,9 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
           </div>
         </section>
 
+        {collectionBookingEnabled&&<TravelTrustPromise locale={locale}/>}
         <TravelDiscoverySections locale={locale} context={discoveryContext} onSelect={choose}/>
+        {collectionBookingEnabled&&<TravelTrustHelp locale={locale}/>}
         {collectionBookingEnabled&&<BookingGuide locale={locale}/>}
         {!collectionBookingEnabled&&<p className="container-editorial py-7 text-xs leading-6 text-[#70838e]">{tr.footnote}</p>}
       </main>
