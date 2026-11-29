@@ -6,7 +6,7 @@ import { rememberTravelLanguage } from '@/lib/travel/languagePreference';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
-import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles } from '@/lib/travel/i18n';
+import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles, travelText } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
 import { getNuiteeMemberHref } from '@/lib/travel/nuiteeWhiteLabel';
 import { TravelNewsletter } from './TravelNewsletter';
@@ -105,7 +105,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
    </div>
  );
  return <>
-  <header lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
+  <header lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
    <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px] lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:font-sans lg:text-[#161616]">
     <Link href={bookingPageHref(locale)} className="inline-flex w-fit shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:justify-self-start" aria-label="Bosphoras">
       <AnimatedTravelLogo className="w-[155px] sm:w-[200px] lg:w-[184px] xl:w-[210px]"/>
@@ -166,7 +166,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
     </div>
    </div>}
   </header>
-  <nav lang={locale} dir={locale==='ar'?'rtl':'ltr'} aria-label={label.menu}
+  <nav lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} aria-label={label.menu}
    className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e0e7ed] bg-white/95 shadow-[0_-4px_30px_rgba(20,49,70,0.06)] backdrop-blur-md lg:hidden"
    style={{paddingBottom:'max(env(safe-area-inset-bottom), 5px)'}}>
    <div className={'mx-auto grid max-w-[550px] gap-0 '+(additionalBookingServicesPaused?'grid-cols-3':'grid-cols-4')}>
@@ -214,7 +214,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
    ['istanbul','Istanbul'],['bodrum','Bodrum'],['paris','Paris'],['dubai','Dubai'],['maldives','Maldives'],['saint-tropez','Saint-Tropez'],
  ];
  return (
-  <footer lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="border-t border-[#e2e9ee] bg-[#f5f8fa] text-[#244252] pb-[calc(80px+env(safe-area-inset-bottom))] lg:pb-0" aria-label={t.footer}>
+  <footer lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="border-t border-[#e2e9ee] bg-[#f5f8fa] text-[#244252] pb-[calc(80px+env(safe-area-inset-bottom))] lg:pb-0" aria-label={t.footer}>
    <div className="container-editorial py-12 md:py-14">
     <TravelNewsletter locale={locale} privacyHref={privacy}/>
     {bookingSupport&&<NuiteeBookingSupport locale={locale}/>}

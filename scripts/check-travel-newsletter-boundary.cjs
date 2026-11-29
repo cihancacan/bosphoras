@@ -1,11 +1,16 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {resolveNewsletterOrigin,readNewsletterBody}=require('../lib/travel/newsletterBoundary');
+const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope}=require('../lib/travel/newsletterBoundary');
 (async()=>{
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'production',VERCEL_URL:'evil.example'}),'https://www.bosphoras.com');
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'preview',VERCEL_URL:'bosphoras-preview.vercel.app'}),null);
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'preview',VERCEL_URL:'bosphoras-preview.vercel.app',TRAVEL_NEWSLETTER_PREVIEW_ENABLED:'true'}),'https://bosphoras-preview.vercel.app');
  for(const url of ['evil.example','bosphoras-preview.vercel.app.evil.example','https://bosphoras-preview.vercel.app','bosphoras-preview.vercel.app/path','bosphoras-preview.vercel.app:443'])assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'preview',VERCEL_URL:url,TRAVEL_NEWSLETTER_PREVIEW_ENABLED:'true'}),null);
+ assert.equal(newsletterMutationScope({VERCEL_ENV:'production'}),undefined);
+ assert.equal(newsletterMutationScope({VERCEL_ENV:'preview'}),null);
+ assert.equal(newsletterMutationScope({VERCEL_ENV:'preview',TRAVEL_NEWSLETTER_PREVIEW_ENABLED:'true'}),null);
+ assert.equal(newsletterMutationScope({VERCEL_ENV:'preview',TRAVEL_NEWSLETTER_PREVIEW_ENABLED:'true',TRAVEL_NEWSLETTER_TEST_EMAIL:'invalid'}),null);
+ assert.equal(newsletterMutationScope({VERCEL_ENV:'preview',TRAVEL_NEWSLETTER_PREVIEW_ENABLED:'true',TRAVEL_NEWSLETTER_TEST_EMAIL:' Contact@Bosphoras.com '}),'contact@bosphoras.com');
  const req=(body,type='application/json',headers={})=>new Request('https://example.test/api/travel-newsletter',{method:'POST',headers:{'content-type':type,...headers},body});
  assert.deepEqual(await readNewsletterBody(req('{"action":"subscribe","consent":true}')),{action:'subscribe',consent:true});
  assert.deepEqual(await readNewsletterBody(req('action=confirm&locale=fr','application/x-www-form-urlencoded')),{action:'confirm',locale:'fr'});

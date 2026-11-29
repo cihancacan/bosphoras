@@ -3,8 +3,8 @@ type Env=Record<string,string|undefined>;
 export type NewsletterReservation={email:string;locale:string;version:string;confirmationHash:string;unsubscribeHash:string;bucket:string};
 export interface NewsletterStore {
  reserve(input:NewsletterReservation):Promise<boolean>;
- confirm(digest:string,now:string):Promise<boolean>;
- unsubscribe(digest:string,now:string):Promise<boolean>;
+ confirm(digest:string,now:string,scope?:string):Promise<boolean>;
+ unsubscribe(digest:string,now:string,scope?:string):Promise<boolean>;
 }
 let pool:any;
 let poolUrl:string|undefined;
@@ -28,8 +28,8 @@ export function getNewsletterStore(env:Env):NewsletterStore|null {
   return {
    async reserve(p){const r=await query('select public.travel_newsletter_reserve($1,$2,$3,$4,$5,$6) as reserved',
     [p.email,p.locale,p.version,p.confirmationHash,p.unsubscribeHash,p.bucket]);return r.rows[0]?.reserved===true;},
-   async confirm(digest,now){const r=await query("update public.travel_newsletter_subscribers set status='confirmed',confirmed_at=$2,confirmation_hash=null,confirmation_expires_at=null where status='pending' and confirmation_hash=$1 and confirmation_expires_at>$2 returning status",[digest,now]);return r.rowCount>0;},
-   async unsubscribe(digest,now){const r=await query("update public.travel_newsletter_subscribers set status='unsubscribed',unsubscribed_at=$2,confirmation_hash=null,confirmation_expires_at=null where unsubscribe_hash=$1 returning status",[digest,now]);return r.rowCount>0;},
+   async confirm(digest,now,scope){const r=await query("update public.travel_newsletter_subscribers set status='confirmed',confirmed_at=$2,confirmation_hash=null,confirmation_expires_at=null where status='pending' and confirmation_hash=$1 and confirmation_expires_at>$2 and ($3::text is null or email=$3) returning status",[digest,now,scope??null]);return r.rowCount>0;},
+   async unsubscribe(digest,now,scope){const r=await query("update public.travel_newsletter_subscribers set status='unsubscribed',unsubscribed_at=coalesce(unsubscribed_at,$2),confirmation_hash=null,confirmation_expires_at=null where unsubscribe_hash=$1 and ($3::text is null or email=$3) returning status",[digest,now,scope??null]);return r.rowCount>0;},
   };
  }
  // Compatibility for a future independently provisioned newsletter-only Supabase project.
@@ -38,7 +38,7 @@ export function getNewsletterStore(env:Env):NewsletterStore|null {
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  return {
   async reserve(p){const r=await db.rpc('travel_newsletter_reserve',{p_email:p.email,p_locale:p.locale,p_version:p.version,p_hash:p.confirmationHash,p_unsub:p.unsubscribeHash,p_bucket:p.bucket});if(r.error)throw r.error;return r.data===true;},
-  async confirm(digest,now){const r=await db.from('travel_newsletter_subscribers').update({status:'confirmed',confirmed_at:now,confirmation_hash:null,confirmation_expires_at:null}).eq('status','pending').eq('confirmation_hash',digest).gt('confirmation_expires_at',now).select('status');if(r.error)throw r.error;return !!r.data?.length;},
-  async unsubscribe(digest,now){const r=await db.from('travel_newsletter_subscribers').update({status:'unsubscribed',unsubscribed_at:now,confirmation_hash:null,confirmation_expires_at:null}).eq('unsubscribe_hash',digest).select('status');if(r.error)throw r.error;return !!r.data?.length;},
+  async confirm(digest,now,scope){let q=db.from('travel_newsletter_subscribers').update({status:'confirmed',confirmed_at:now,confirmation_hash:null,confirmation_expires_at:null}).eq('status','pending').eq('confirmation_hash',digest).gt('confirmation_expires_at',now);if(scope!==undefined)q=q.eq('email',scope);const r=await q.select('status');if(r.error)throw r.error;return !!r.data?.length;},
+  async unsubscribe(digest,now,scope){let q=db.from('travel_newsletter_subscribers').update({status:'unsubscribed',unsubscribed_at:now,confirmation_hash:null,confirmation_expires_at:null}).eq('unsubscribe_hash',digest).neq('status','unsubscribed');if(scope!==undefined)q=q.eq('email',scope);const r=await q.select('status');if(r.error)throw r.error;if(r.data?.length)return true;let existing=db.from('travel_newsletter_subscribers').select('status').eq('unsubscribe_hash',digest).eq('status','unsubscribed');if(scope!==undefined)existing=existing.eq('email',scope);const check=await existing;if(check.error)throw check.error;return !!check.data?.length;},
  };
 }

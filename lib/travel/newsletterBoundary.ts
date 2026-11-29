@@ -27,3 +27,12 @@ export async function readNewsletterBody(request:Request): Promise<Record<string
     return value as Record<string,unknown>;
   } catch { return null; } finally { reader.releaseLock(); }
 }
+
+// Preview shares the restricted database with production, but only its controlled
+// test mailbox may be mutated. Null means fail closed; undefined means production.
+export function newsletterMutationScope(env:Record<string,string|undefined>):string|undefined|null {
+  if(env.VERCEL_ENV==='production')return undefined;
+  if(env.VERCEL_ENV!=='preview'||env.TRAVEL_NEWSLETTER_PREVIEW_ENABLED!=='true')return null;
+  const email=env.TRAVEL_NEWSLETTER_TEST_EMAIL?.trim().toLowerCase();
+  return email&&email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:null;
+}

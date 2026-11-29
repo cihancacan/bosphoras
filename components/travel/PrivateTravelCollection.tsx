@@ -11,7 +11,7 @@ import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/trave
 import { extraBookingCopy, type ExtraBookingLocale } from '@/components/travel/travelBookingExtraCopy';
 import { BookingGuide } from './BookingGuide';
 import { NuiteeFlightSearch } from '@/components/travel/NuiteeFlightSearch';
-import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
+import { travelHref, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import type { Locale } from '@/lib/i18n';
 import { getLocalePath } from '@/lib/routes';
 import { getSlugForPage } from '@/data/pages/types';
@@ -452,9 +452,9 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
   const searchHasPopovers=showHotelSearch||showNuiteeFlightSearch;
 
   return (
-    <div className={`${raleway.variable} ${presentation.page}`}>
+    <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className={`${raleway.variable} ${presentation.page}`}>
       <BosphorasTravelHeader locale={locale} activeService={privateOpen?privateChoice:service} onPrivate={()=>setPrivateOpen(true)} bookingSupport serviceNavigation/>
-      <main lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="bg-white pt-[66px] text-[#172c3c] md:pt-[74px]">
+      <main lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="bg-white pt-[66px] text-[#172c3c] md:pt-[74px]">
         <section id="private-travel-top" className={'relative isolate bg-[#FAF8F9] pb-11 pt-8 md:pb-16 md:pt-12 '+
           (searchHasPopovers?'z-10':'overflow-hidden')}>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[465px] bg-cover bg-center md:h-[455px]"
