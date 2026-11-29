@@ -36,3 +36,18 @@ export function newsletterMutationScope(env:Record<string,string|undefined>):str
   const email=env.TRAVEL_NEWSLETTER_TEST_EMAIL?.trim().toLowerCase();
   return email&&email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:null;
 }
+
+// SMTP acceptance is distinct from mailbox delivery.
+export function smtpAcceptedRecipient(result:unknown,email:string):boolean {
+ if(!result||typeof result!=='object')return false;
+ const r=result as {accepted?:unknown};
+ return Array.isArray(r.accepted)&&r.accepted.some(v=>typeof v==='string'&&v.trim().toLowerCase()===email.trim().toLowerCase());
+}
+export function newsletterResult(reserved:boolean,accepted:boolean,preview:boolean):'sent'|'received'|'deferred'|'delivery_failed'{
+ if(!reserved)return preview?'deferred':'received';
+ return accepted?(preview?'sent':'received'):'delivery_failed';
+}
+export function smtpFailureKind(error:unknown):string{
+ const code=typeof error==='object'&&error!==null?(error as {code?:unknown}).code:undefined;
+ return typeof code==='string'&&['EAUTH','ECONNECTION','ETIMEDOUT','ESOCKET','EENVELOPE','EMESSAGE','EDNS','ETLS'].includes(code)?code:'UNKNOWN';
+}

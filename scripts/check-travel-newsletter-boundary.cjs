@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope}=require('../lib/travel/newsletterBoundary');
+const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAcceptedRecipient,newsletterResult,smtpFailureKind}=require('../lib/travel/newsletterBoundary');
 (async()=>{
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'production',VERCEL_URL:'evil.example'}),'https://www.bosphoras.com');
  assert.equal(resolveNewsletterOrigin({VERCEL_ENV:'preview',VERCEL_URL:'bosphoras-preview.vercel.app'}),null);
@@ -17,5 +17,14 @@ const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope}=requi
  for(const body of ['null','[]','"abc"','{','{"x":"'+('x'.repeat(4100))+'"}'])assert.equal(await readNewsletterBody(req(body)),null);
  assert.equal(await readNewsletterBody(req('{"x":1}','text/plain')),null);
  assert.equal(await readNewsletterBody(req('{"x":1}','application/json',{'content-length':'5000'})),null);
+ assert.equal(smtpAcceptedRecipient({accepted:['Contact@Bosphoras.com']},'contact@bosphoras.com'),true);
+ assert.equal(smtpAcceptedRecipient({accepted:[],rejected:['contact@bosphoras.com']},'contact@bosphoras.com'),false);
+ assert.equal(smtpAcceptedRecipient({},'contact@bosphoras.com'),false);
+ assert.equal(newsletterResult(false,false,true),'deferred');
+ assert.equal(newsletterResult(true,true,true),'sent');
+ assert.equal(newsletterResult(true,false,true),'delivery_failed');
+ assert.equal(newsletterResult(false,false,false),newsletterResult(true,true,false));
+ assert.equal(smtpFailureKind({code:'EAUTH',message:'private'}),'EAUTH');
+ assert.equal(smtpFailureKind({code:'private secret'}),'UNKNOWN');
  console.log('Newsletter boundary checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

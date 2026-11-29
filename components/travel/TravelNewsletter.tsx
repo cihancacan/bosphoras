@@ -1,23 +1,54 @@
 'use client';
-import {useState,type FormEvent} from 'react';
-import {Mail} from 'lucide-react';
-import type {TravelLocale} from '@/lib/travel/i18n';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
+import Image from 'next/image';
+import {ArrowRight,Check,CheckCircle2,Mail,X} from 'lucide-react';
+import {travelText,type TravelLocale} from '@/lib/travel/i18n';
 import {newsletterCopy,NEWSLETTER_CONSENT_VERSION} from '@/lib/travel/newsletterCopy';
+import {newsletterUx} from '@/lib/travel/newsletterUx';
+import styles from './TravelNewsletter.module.css';
+type State='idle'|'sending'|'sent'|'received'|'deferred'|'preview'|'error';
+const mask='/images/brand/logo-bosphoras-mask-layer.png';
+function Mask({motion}:{motion:boolean}){return <span aria-hidden="true" className={styles.maskStage} data-flight={motion?'true':'false'}><span className={styles.mask}><Image src={mask} width={327} height={147} alt="" unoptimized className={styles.maskStatic}/><span className={styles.left}><Image src={mask} width={327} height={147} alt="" unoptimized/></span><span className={styles.right}><Image src={mask} width={327} height={147} alt="" unoptimized/></span></span></span>;}
 export function TravelNewsletter({locale,privacyHref}:{locale:TravelLocale;privacyHref:string}){
- const [state,setState]=useState<'idle'|'sending'|'pending'|'error'>('idle');
- const t=newsletterCopy[locale];
- // A real form is never displayed unless operations have explicitly enabled it after end-to-end tests.
- if(process.env.NEXT_PUBLIC_TRAVEL_NEWSLETTER_ENABLED!=='true')return null;
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(state==='sending')return;const form=e.currentTarget;const data=new FormData(form);setState('sending');
-  try{const r=await fetch('/api/travel-newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',email:data.get('email'),consent:data.get('consent')==='yes',website:data.get('website'),locale,version:NEWSLETTER_CONSENT_VERSION})});if(!r.ok)throw Error();setState('pending');form.reset();}catch{setState('error');}}
- return <section lang={locale} dir={locale==='ar'?'rtl':'ltr'} aria-labelledby="travel-newsletter-title" className="mb-10 rounded-2xl border border-[#eadce4] bg-white px-5 py-6 sm:p-8">
-  <div className="grid items-start gap-5 md:grid-cols-[1fr_1.25fr] md:gap-10">
-   <div><Mail size={27} className="mb-3 text-[#BF0D51]" aria-hidden="true"/><h2 id="travel-newsletter-title" className="text-xl font-semibold text-[#161616] sm:text-2xl">{t.title}</h2><p className="mt-2 text-sm leading-6 text-[#607684]">{t.intro}</p></div>
-   <form onSubmit={submit} className="space-y-3"><label htmlFor="travel-newsletter-email" className="sr-only">{t.email}</label><div className="flex flex-col gap-2 sm:flex-row"><input type="email" name="email" id="travel-newsletter-email" maxLength={254} autoComplete="email" required placeholder={t.email} className="min-h-12 min-w-0 flex-1 rounded-lg border border-[#dce4e9] px-3 text-sm text-[#161616] focus-visible:outline focus-visible:outline-[#BF0D51]"/><button type="submit" disabled={state==='sending'} className="min-h-12 rounded-lg bg-[#BF0D51] px-5 text-sm font-semibold text-white hover:bg-[#9E0B43] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51] disabled:opacity-60">{t.submit}</button></div>
+ const [state,setState]=useState<State>('idle');
+ const [closed,setClosed]=useState(false);
+ const [address,setAddress]=useState('');
+ const [compact,setCompact]=useState(false);
+ const resultRef=useRef<HTMLDivElement>(null);
+ const inFlight=useRef(false);
+ const t=newsletterCopy[locale],u=newsletterUx[locale];
+ const success=state==='sent'||state==='received';
+ useEffect(()=>{if(!success)return;resultRef.current?.focus({preventScroll:true});const timer=window.setTimeout(()=>setCompact(true),6000);return()=>window.clearTimeout(timer);},[success]);
+ if(process.env.NEXT_PUBLIC_TRAVEL_NEWSLETTER_ENABLED!=='true'||closed)return null;
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();if(inFlight.current)return;const form=e.currentTarget,data=new FormData(form);
+  inFlight.current=true;setState('sending');setAddress(String(data.get('email')||'').trim());
+  const started=Date.now();
+  try{
+   const r=await fetch('/api/travel-newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',email:data.get('email'),consent:data.get('consent')==='yes',website:data.get('website'),locale,version:NEWSLETTER_CONSENT_VERSION})});
+   const body=await r.json().catch(()=>null);
+   // Give the short send animation time to be seen without delaying the request.
+   const remaining=Math.max(0,900-(Date.now()-started));if(remaining)await new Promise(resolve=>window.setTimeout(resolve,remaining));
+   if(r.ok&&(body?.code==='sent'||body?.code==='received')){setState(body.code);form.reset();}
+   else if(body?.code==='preview_email_only')setState('preview');
+   else if(body?.code==='deferred')setState('deferred');
+   else setState('error');
+  }catch{setState('error');}finally{inFlight.current=false;}
+ }
+ return <section lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} aria-labelledby="travel-newsletter-title" className={styles.panel} data-state={state} data-compact={compact?'true':'false'}>
+ {success?<div className={styles.success} ref={resultRef} tabIndex={-1} role="status" aria-live="polite">
+   <Mask motion={!compact}/><div className={styles.successCopy}><CheckCircle2 className={styles.check} size={27} aria-hidden="true"/><h2 id="travel-newsletter-title">{state==='sent'?u.sent:u.received}</h2><p>{u.next}</p>{!compact&&state==='sent'&&<p className={styles.detail}><span dir="ltr">{address}</span> · {u.checkSpam}</p>}</div>
+   <button type="button" className={styles.close} aria-label={u.close} onClick={()=>setClosed(true)}><X size={20}/></button>
+ </div>:<div className={styles.layout}>
+  <div className={styles.intro}><Mask motion={state==='sending'}/><div className={styles.eyebrow}>BOSPHORAS · TRAVEL</div><h2 id="travel-newsletter-title">{u.headline}</h2><p>{u.intro}</p><div className={styles.benefits}>{u.benefits.map(item=><span key={item}><Check size={14} aria-hidden="true"/>{item}</span>)}</div></div>
+  <form onSubmit={submit} className={styles.form} aria-busy={state==='sending'}>
+   <label htmlFor="travel-newsletter-email" className={styles.label}>{t.title}</label>
+   <div className={styles.field}><Mail size={19} aria-hidden="true"/><input id="travel-newsletter-email" name="email" type="email" maxLength={254} autoComplete="email" required placeholder={t.email} disabled={state==='sending'}/></div>
+   <button type="submit" className={styles.submit} disabled={state==='sending'}>{state==='sending'?u.sending:t.submit}<ArrowRight size={18} aria-hidden="true"/></button>
    <div className="absolute -left-[10000px]" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off"/></div>
-   <label className="flex items-start gap-2 text-xs leading-5 text-[#526878]"><input className="mt-1 h-4 w-4 shrink-0 accent-[#BF0D51]" type="checkbox" name="consent" value="yes" required/>{t.consent}</label>
-   <a href={privacyHref} className="text-xs text-[#9E0B43] underline">{t.privacy}</a>
-   <p role="status" aria-live="polite" className="text-sm text-[#526878]">{state==='pending'?t.pending:state==='error'?t.error:''}</p></form>
-  </div>
+   <label className={styles.consent}><input type="checkbox" name="consent" value="yes" required disabled={state==='sending'}/><span>{t.consent} <a href={privacyHref}>{t.privacy}</a>.</span></label>
+   {(state==='preview'||state==='deferred'||state==='error')&&<p className={styles.error} role="alert">{state==='preview'?u.preview:state==='deferred'?u.retry:u.error}</p>}
+  </form>
+ </div>}
  </section>;
 }

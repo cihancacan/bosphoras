@@ -3,7 +3,7 @@ import {createHash,createHmac,randomBytes} from 'node:crypto';
 import {getNewsletterStore} from '@/lib/travel/newsletterStore';
 import {travelLocaleCodes,type TravelLocale} from '@/lib/travel/i18n';
 import {newsletterCopy,NEWSLETTER_CONSENT_VERSION} from '@/lib/travel/newsletterCopy';
-import {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope} from '@/lib/travel/newsletterBoundary';
+import {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAcceptedRecipient,newsletterResult,smtpFailureKind} from '@/lib/travel/newsletterBoundary';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
@@ -14,7 +14,7 @@ const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const path='/api/travel-newsletter';
 const origin=()=>resolveNewsletterOrigin(process.env);
 const cfg=()=>{const reuse=process.env.TRAVEL_NEWSLETTER_USE_EXISTING_SMTP==='true';return {rate:process.env.TRAVEL_NEWSLETTER_RATE_SECRET,host:process.env.TRAVEL_NEWSLETTER_SMTP_HOST||(reuse?process.env.SMTP_HOST:undefined),user:process.env.TRAVEL_NEWSLETTER_SMTP_USER||(reuse?process.env.SMTP_USER:undefined),pass:process.env.TRAVEL_NEWSLETTER_SMTP_PASSWORD||(reuse?process.env.SMTP_PASS:undefined),from:process.env.TRAVEL_NEWSLETTER_FROM};};
-const json=(status:number)=>NextResponse.json({ok:status<400},{status,headers:{'Cache-Control':'no-store'}});
+const json=(status:number,code='unavailable')=>NextResponse.json({ok:status<400,code},{status,headers:{'Cache-Control':'no-store'}});
 const page=(locale:TravelLocale,action:string,value:string,done=false,failed=false)=>{
  const t=newsletterCopy[locale];
  const body=done||failed?'<p>'+esc(done?t.done:t.error)+'</p>':'<h1>'+esc(t.actionTitle)+'</h1><form method="post" action="'+path+'"><input type="hidden" name="action" value="'+esc(action)+'"><input type="hidden" name="token" value="'+esc(value)+'"><input type="hidden" name="locale" value="'+locale+'"><button type="submit">'+esc(action==='confirm'?t.confirm:t.unsubscribe)+'</button></form>';
@@ -41,19 +41,23 @@ export async function POST(request:Request){
    return page(locale,'','',changed,!changed);
   }
   if(form||action!=='subscribe'||process.env.TRAVEL_NEWSLETTER_ENABLED!=='true'||!c.rate||!c.host||!c.user||!c.pass||!c.from)return json(503);
-  if(data.website)return json(200);
+  if(data.website)return json(200,'received');
   const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||data.consent!==true||data.version!==NEWSLETTER_CONSENT_VERSION)return json(400);
   const ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()||'unknown';
-  if(scope!==undefined&&email!==scope)return json(503);
+  if(scope!==undefined&&email!==scope)return json(403,'preview_email_only');
   const bucket=createHmac('sha256',c.rate).update(ip).digest('hex'),confirm=token(),unsub=token();
   const reserved=await db.reserve({email,locale,version:NEWSLETTER_CONSENT_VERSION,confirmationHash:hash(confirm),unsubscribeHash:hash(unsub),bucket});
-  if(!reserved)return json(200);
+  if(!reserved){console.info('[travel-newsletter] reservation deferred');return json(scope!==undefined?429:200,newsletterResult(false,false,scope!==undefined));}
   const link=(action:string,value:string)=>publicOrigin+path+'?'+new URLSearchParams({action,token:value,locale});
   // Existing nodemailer dependency. Credentials stay server-side.
   const nodemailer=require('nodemailer');
   const mailer=nodemailer.createTransport({host:c.host,port:465,secure:true,auth:{user:c.user,pass:c.pass},connectionTimeout:10000,socketTimeout:15000});
-  try{await mailer.sendMail({from:c.from,to:email,subject:'Bosphoras — '+t.confirm,text:t.mailBody+'\n\n'+t.confirm+': '+link('confirm',confirm)+'\n\n'+t.unsubscribe+': '+link('unsubscribe',unsub)});}catch{console.warn('[travel-newsletter] SMTP delivery failed');return json(503);}finally{mailer.close();}
-  return json(200);
- }catch{return json(503);}
+  try{
+   const info=await mailer.sendMail({from:c.from,to:email,subject:'Bosphoras — '+t.confirm,text:t.mailBody+'\n\n'+t.confirm+': '+link('confirm',confirm)+'\n\n'+t.unsubscribe+': '+link('unsubscribe',unsub)});
+   const accepted=smtpAcceptedRecipient(info,email);
+   console.info(accepted?'[travel-newsletter] SMTP accepted recipient':'[travel-newsletter] SMTP did not accept recipient');
+   return json(accepted?200:503,newsletterResult(true,accepted,scope!==undefined));
+  }catch(error){console.warn('[travel-newsletter] SMTP delivery failed '+smtpFailureKind(error));return json(503,'delivery_failed');}finally{mailer.close();}
+ }catch{console.warn('[travel-newsletter] request failed before confirmed SMTP acceptance');return json(503,'unavailable');}
 }
