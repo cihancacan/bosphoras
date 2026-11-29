@@ -13,3 +13,14 @@ for (const ext of ['.ts', '.tsx']) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText, file);
 }
+
+// Node-only SEO checks render React components without Next's CSS Modules loader.
+// Expose deterministic class names for .module.css; production CSS is still compiled by Next.
+require.extensions['.css'] = (module, file) => {
+  if (!file.endsWith('.module.css')) throw new Error('Unexpected global CSS import in SEO checks: ' + file);
+  const classes = Object.create(null);
+  for (const match of fs.readFileSync(file, 'utf8').matchAll(/\.([A-Za-z_][\w-]*)\s*(?=[\s,{.:#>+~\[])/g)) {
+    classes[match[1]] = match[1];
+  }
+  module.exports = classes;
+};
