@@ -11,25 +11,64 @@
 .leftWing img,.rightWing img{position:absolute;inset:0;width:100%;height:100%;}
 .leftWing{clip-path:inset(0 49.6% 0 0);}
 .rightWing{clip-path:inset(0 0 0 49.6%);}
-.logo[data-ready="true"][data-motion="arrival"] .mask{animation:arrival 3.1s ease-in-out both;}
-.logo[data-ready="true"][data-motion="search"] .mask{animation:searchFlight 2.15s ease-in-out infinite;}
+/* Flight is a sequence of lift, climb, banking, glide and soft touchdown.
+   Both halves hinge at the original centre, and return flat at landing. */
+.logo[data-ready="true"][data-motion="arrival"] .mask{animation:arrival 3.45s linear both;}
+.logo[data-ready="true"][data-motion="rest"] .mask{animation:restFlight 3.4s linear both;}
+.logo[data-ready="true"][data-motion="search"] .mask{animation:searchFlight 2.15s linear infinite;}
 .logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="search"],[data-motion="rest"]) .restMask{opacity:0;}
-.logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="search"],[data-motion="rest"]) .leftWing{opacity:1;animation:flapLeft .54s ease-in-out infinite;}
-.logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="search"],[data-motion="rest"]) .rightWing{opacity:1;animation:flapRight .54s ease-in-out infinite;}
-@media(hover:hover){
- .logo[data-motion="idle"][data-hover="true"][data-ready="true"] .restMask{animation:restHover 2.4s linear both;}
- .logo[data-motion="idle"][data-hover="true"][data-ready="true"] .leftWing{animation:hoverLeft 2.4s ease-in-out both;}
- .logo[data-motion="idle"][data-hover="true"][data-ready="true"] .rightWing{animation:hoverRight 2.4s ease-in-out both;}
+.logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="rest"],[data-motion="search"]) .leftWing{opacity:1;}
+.logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="rest"],[data-motion="search"]) .rightWing{opacity:1;}
+.logo[data-ready="true"][data-motion="arrival"] .leftWing{animation:articulatedLeft 3.45s linear both;}
+.logo[data-ready="true"][data-motion="arrival"] .rightWing{animation:articulatedRight 3.45s linear both;}
+.logo[data-ready="true"][data-motion="rest"] .leftWing{animation:articulatedLeft 3.4s linear both;}
+.logo[data-ready="true"][data-motion="rest"] .rightWing{animation:articulatedRight 3.4s linear both;}
+.logo[data-ready="true"][data-motion="search"] .leftWing{animation:articulatedLeft 2.15s linear infinite;}
+.logo[data-ready="true"][data-motion="search"] .rightWing{animation:articulatedRight 2.15s linear infinite;}
+@keyframes arrival{
+ 0%{transform:translate3d(-180%,24%,0) rotate(-12deg);opacity:0;animation-timing-function:ease-out;}
+ 13%{opacity:1;transform:translate3d(-70%,-16%,0) rotate(-9deg);animation-timing-function:ease-in-out;}
+ 32%{transform:translate3d(95%,-50%,0) rotate(-6deg);animation-timing-function:ease-out;}
+ 49%{transform:translate3d(180%,-36%,0) rotate(12deg);animation-timing-function:ease-in-out;}
+ 66%{transform:translate3d(120%,22%,0) rotate(15deg);animation-timing-function:ease-in-out;}
+ 83%{transform:translate3d(30%,-10%,0) rotate(-7deg);animation-timing-function:ease-out;}
+ 94%{transform:translate3d(-4%,4%,0) rotate(2deg);animation-timing-function:ease-out;}
+ 100%{transform:translate3d(0,0,0) rotate(0);opacity:1;}
 }
-@keyframes arrival{0%{transform:translate3d(-180%,22%,0) rotate(-14deg);opacity:0;}13%{opacity:1;}28%{transform:translate3d(-55%,-34%,0) rotate(8deg);}49%{transform:translate3d(155%,-32%,0) rotate(-9deg);}65%{transform:translate3d(85%,23%,0) rotate(8deg);}83%{transform:translate3d(14%,-10%,0) rotate(-4deg);}93%{transform:translate3d(-4%,3%,0) rotate(2deg);}100%{transform:translate3d(0,0,0) rotate(0);opacity:1;}}
-@keyframes searchFlight{0%{transform:translate3d(0,0,0) rotate(0);}24%{transform:translate3d(75%,-25%,0) rotate(-12deg);}52%{transform:translate3d(230%,-18%,0) rotate(8deg);}78%{transform:translate3d(90%,28%,0) rotate(12deg);}100%{transform:translate3d(0,0,0) rotate(0);}}
-.logo[data-ready="true"][data-motion="rest"] .mask{animation:restFlight 3.2s ease-in-out both;}
-@keyframes restFlight{0%,100%{transform:translate3d(0,0,0) rotate(0);}20%{transform:translate3d(2%,-12%,0) rotate(-4deg);}48%{transform:translate3d(30%,-23%,0) rotate(6deg);}75%{transform:translate3d(-4%,-10%,0) rotate(-3deg);}90%{transform:translate3d(0,2%,0) rotate(1deg);}}
-@keyframes flapLeft{0%,100%{transform:rotateY(0deg);}50%{transform:rotateY(-52deg) rotateZ(5deg);}}
-@keyframes flapRight{0%,100%{transform:rotateY(0deg);}50%{transform:rotateY(52deg) rotateZ(-5deg);}}
-@keyframes restHover{0%,96%{opacity:0;}100%{opacity:1;}}
-@keyframes hoverLeft{0%,30%,62%,96%{opacity:1;transform:rotateY(0deg);}15%,46%,79%{opacity:1;transform:rotateY(-46deg) rotateZ(4deg);}100%{opacity:0;transform:none;}}
-@keyframes hoverRight{0%,30%,62%,96%{opacity:1;transform:rotateY(0deg);}15%,46%,79%{opacity:1;transform:rotateY(46deg) rotateZ(-4deg);}100%{opacity:0;transform:none;}}
+@keyframes restFlight{
+ 0%{transform:translate3d(0,0,0) rotate(0);animation-timing-function:ease-in;}
+ 12%{transform:translate3d(-4%,5%,0) rotate(3deg);animation-timing-function:ease-out;}
+ 29%{transform:translate3d(50%,-38%,0) rotate(-13deg);animation-timing-function:ease-out;}
+ 47%{transform:translate3d(155%,-43%,0) rotate(8deg);animation-timing-function:ease-in-out;}
+ 63%{transform:translate3d(112%,22%,0) rotate(15deg);animation-timing-function:ease-in-out;}
+ 83%{transform:translate3d(24%,-12%,0) rotate(-7deg);animation-timing-function:ease-out;}
+ 94%{transform:translate3d(-3%,3%,0) rotate(2deg);animation-timing-function:ease-out;}
+ 100%{transform:translate3d(0,0,0) rotate(0);}
+}
+@keyframes searchFlight{
+ 0%,100%{transform:translate3d(0,0,0) rotate(0);}
+ 13%{transform:translate3d(12%,-15%,0) rotate(-10deg);animation-timing-function:ease-out;}
+ 32%{transform:translate3d(125%,-43%,0) rotate(-8deg);animation-timing-function:ease-in-out;}
+ 50%{transform:translate3d(230%,-21%,0) rotate(13deg);animation-timing-function:ease-in-out;}
+ 69%{transform:translate3d(140%,23%,0) rotate(17deg);animation-timing-function:ease-in-out;}
+ 88%{transform:translate3d(22%,-10%,0) rotate(-6deg);animation-timing-function:ease-out;}
+}
+@keyframes articulatedLeft{
+ 0%,12%,27%,43%,60%,78%,92%,100%{transform:rotateY(0deg);animation-timing-function:ease-in-out;}
+ 6%,19%{transform:rotateY(-58deg) rotateZ(2deg);animation-timing-function:ease-out;}
+ 35%{transform:rotateY(-46deg) rotateZ(2deg);animation-timing-function:ease-out;}
+ 51%{transform:rotateY(-29deg);animation-timing-function:ease-out;}
+ 69%{transform:rotateY(-54deg) rotateZ(2deg);animation-timing-function:ease-out;}
+ 85%{transform:rotateY(-36deg);animation-timing-function:ease-out;}
+}
+@keyframes articulatedRight{
+ 0%,12%,27%,43%,60%,78%,92%,100%{transform:rotateY(0deg);animation-timing-function:ease-in-out;}
+ 6%,19%{transform:rotateY(54deg) rotateZ(-2deg);animation-timing-function:ease-out;}
+ 35%{transform:rotateY(49deg) rotateZ(-2deg);animation-timing-function:ease-out;}
+ 51%{transform:rotateY(35deg);animation-timing-function:ease-out;}
+ 69%{transform:rotateY(57deg) rotateZ(-2deg);animation-timing-function:ease-out;}
+ 85%{transform:rotateY(32deg);animation-timing-function:ease-out;}
+}
 @media(prefers-reduced-motion:reduce){.logo .mask,.logo .leftWing,.logo .rightWing,.logo .restMask{animation:none!important;transform:none!important;}.logo .leftWing,.logo .rightWing{opacity:0!important;}.logo .restMask{opacity:1!important;}}
 
 .searchIndicator{display:inline-flex;width:30px;height:24px;align-items:center;justify-content:center;flex-shrink:0;line-height:0;}

@@ -9,7 +9,7 @@ export function AnimatedTravelLogo({className=''}:{className?:string}){
  const [layersReady,setLayersReady]=useState(0);
  const loaded=useRef(new Set<string>());
  const introPlayed=useRef(false);
- const [wings,setWings]=useState(false);
+ const lastRestStart=useRef<number|null>(null);
  function ready(name:string){if(loaded.current.has(name))return;loaded.current.add(name);setLayersReady(loaded.current.size);}
  // Retain the already deployed combined PNG until both source layers have loaded.
  useEffect(()=>{
@@ -21,24 +21,39 @@ export function AnimatedTravelLogo({className=''}:{className?:string}){
  useEffect(()=>{
   let timer:number|undefined;
   const start=()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;setMotion('search');window.clearTimeout(timer);timer=window.setTimeout(()=>setMotion('idle'),12500);};
-  const end=()=>{window.clearTimeout(timer);setMotion('idle');};
+  const end=()=>{window.clearTimeout(timer);lastRestStart.current=null;setMotion('idle');};
   window.addEventListener('bosphoras:travel-search-start',start);
   window.addEventListener('bosphoras:travel-search-end',end);
   const restore=(event:PageTransitionEvent)=>{if(event.persisted)end();};
   window.addEventListener('pageshow',restore);
   return()=>{window.removeEventListener('bosphoras:travel-search-start',start);window.removeEventListener('bosphoras:travel-search-end',end);window.removeEventListener('pageshow',restore);window.clearTimeout(timer);};
  },[]);
- // A short, finite breathing/flapping sequence while idle, with substantial pauses.
+ // Same finite flight on hover and at rest, with a seven-second start-to-start cadence.
  useEffect(()=>{
+  if(layersReady!==2)return;
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const changed=()=>{if(media.matches)setMotion('idle');};
+  media.addEventListener('change',changed);
+  return()=>media.removeEventListener('change',changed);
+ },[layersReady]);
+ useEffect(()=>{
+  if(motion==='rest')lastRestStart.current=performance.now();
   if(motion!=='idle'||layersReady!==2)return;
-  const timer=window.setTimeout(()=>{
-   if(document.visibilityState==='visible'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setMotion('rest');
-  },12500);
-  return()=>window.clearTimeout(timer);
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer:number|undefined;
+  const schedule=()=>{
+   window.clearTimeout(timer);
+   if(media.matches||document.visibilityState!=='visible')return;
+   const delay=lastRestStart.current===null?7000:Math.max(0,7000-(performance.now()-lastRestStart.current));
+   timer=window.setTimeout(()=>{if(!media.matches&&document.visibilityState==='visible')setMotion(previous=>previous==='idle'?'rest':previous);},delay);
+  };
+  schedule();
+  document.addEventListener('visibilitychange',schedule);
+  media.addEventListener('change',schedule);
+  return()=>{window.clearTimeout(timer);document.removeEventListener('visibilitychange',schedule);media.removeEventListener('change',schedule);};
  },[motion,layersReady]);
- return <span className={styles.logo+' '+className} data-motion={motion} data-ready={layersReady===2?'true':'false'} data-hover={wings?'true':'false'}
-  onMouseEnter={()=>{if(motion==='idle'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setWings(true);}}
-  onMouseLeave={()=>setWings(false)}>
+ return <span className={styles.logo+' '+className} data-motion={motion} data-ready={layersReady===2?'true':'false'}
+  onMouseEnter={()=>{if(layersReady===2&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setMotion(previous=>previous==='idle'?'rest':previous);}}>
    <Image className={styles.fallback} src="/images/brand/logo-bosphoras-travel.png" width={452} height={78} alt="" unoptimized priority/>
    <span className={styles.mask} aria-hidden="true" onAnimationEnd={e=>{if(e.target===e.currentTarget&&(motion==='arrival'||motion==='rest'))setMotion('idle');}}>
     <Image className={styles.restMask} src="/images/brand/logo-bosphoras-mask-layer.png" width={327} height={147} alt="" unoptimized priority onLoad={()=>ready('mask')}/>
