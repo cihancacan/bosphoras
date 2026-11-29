@@ -49,5 +49,16 @@ const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAc
  assert.equal(response.headers.get('referrer-policy'),'strict-origin');
  assert.equal(response.headers.get('cache-control'),'no-store');
  assert.ok((await response.text()).includes('method="post"'));
- console.log('Newsletter boundary and confirmation GET checks passed');
+ const {buildNewsletterMail,newsletterMailCopy}=require('../lib/travel/newsletterMail');
+ const {travelLocaleCodes}=require('../lib/travel/i18n');
+ for(const locale of travelLocaleCodes){
+  const c=origin+'/api/travel-newsletter?action=confirm&token='+'a'.repeat(43);
+  const u=origin+'/api/travel-newsletter?action=unsubscribe&token='+'b'.repeat(43);
+  const m=buildNewsletterMail(locale,c,u);
+  assert.ok(m.subject&&m.text.includes(c)&&m.text.includes(u)&&m.html.includes(c.replace(/&/g,'&amp;'))&&m.html.includes(u.replace(/&/g,'&amp;')),locale);
+  assert.ok(m.html.includes('logo-bosphoras-mask-layer.png')&&m.html.includes('#BF0D51')&&!/<script\b/i.test(m.html),locale);
+  assert.ok(newsletterMailCopy[locale].confirmed&&newsletterMailCopy[locale].unsubscribed&&newsletterMailCopy[locale].privacyNotice,locale);
+ }
+ assert.ok(buildNewsletterMail('ar',origin,origin).html.includes('dir="rtl"'));
+ console.log('Newsletter boundary, confirmation GET and 10 localized email templates passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -3,6 +3,7 @@ import {createHash,createHmac,randomBytes} from 'node:crypto';
 import {getNewsletterStore} from '@/lib/travel/newsletterStore';
 import {travelLocaleCodes,type TravelLocale} from '@/lib/travel/i18n';
 import {newsletterCopy,NEWSLETTER_CONSENT_VERSION} from '@/lib/travel/newsletterCopy';
+import {buildNewsletterMail,newsletterMailCopy} from '@/lib/travel/newsletterMail';
 import {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAcceptedRecipient,newsletterResult,smtpFailureKind,newsletterFormRequest,newsletterPostOriginAllowed} from '@/lib/travel/newsletterBoundary';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -18,8 +19,9 @@ const json=(status:number,code='unavailable')=>NextResponse.json({ok:status<400,
 const page=(locale:TravelLocale,action:string,value:string,done=false,failed=false,status=failed?400:200)=>{
  const t=newsletterCopy[locale];
  const label=action==='unsubscribe'?t.unsubscribe:t.confirm;
+ const m=newsletterMailCopy[locale],successTitle=action==='unsubscribe'?m.unsubscribed:m.confirmed,successBody=action==='unsubscribe'?m.unsubscribedBody:m.confirmedBody;
  const body=done||failed
-  ? '<div class="symbol" aria-hidden="true">'+(done?'✓':'!')+'</div><h1>'+esc(done?label:t.actionTitle)+'</h1><p role="status">'+esc(done?t.done:t.error)+'</p>'
+  ? '<div class="symbol" aria-hidden="true">'+(done?'✓':'!')+'</div><h1>'+esc(done?successTitle:t.actionTitle)+'</h1><p role="status">'+esc(done?successBody:t.error)+'</p>'
   : '<h1>'+esc(t.actionTitle)+'</h1><form method="post" action="'+path+'"><input type="hidden" name="action" value="'+esc(action)+'"><input type="hidden" name="token" value="'+esc(value)+'"><input type="hidden" name="locale" value="'+locale+'"><button type="submit">'+esc(label)+'</button></form>';
  return new Response('<!doctype html><html lang="'+locale+'" dir="'+(locale==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bosphoras — '+esc(label)+'</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#161616;background:#FAF8F9;padding:24px}main{max-width:500px;margin:10vh auto;background:white;padding:clamp(24px,6vw,42px);border:1px solid #ecd8e2;border-radius:24px;box-shadow:0 12px 35px #50142a0d;text-align:center}strong{display:block;font-size:12px;letter-spacing:.14em;color:#9E0B43}h1{font-size:clamp(24px,5vw,32px);line-height:1.2;margin:22px 0}p{line-height:1.65;color:#514a4e;overflow-wrap:anywhere}.symbol{background:#fff0f5;color:#BF0D51;border-radius:50%;width:64px;height:64px;display:grid;place-items:center;font-size:32px;margin:24px auto 0}button{background:#BF0D51;color:white;border:0;padding:15px 24px;border-radius:11px;font:inherit;font-weight:650;cursor:pointer;min-height:48px;width:100%}button:hover{background:#9E0B43}button:focus-visible{outline:2px solid #BF0D51;outline-offset:3px}</style></head><body><main><strong>BOSPHORAS · TRAVEL</strong>'+body+'</main></body></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'strict-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
 };
@@ -33,7 +35,7 @@ export async function POST(request:Request){
   const data=await readNewsletterBody(request);
   if(!data)return fail(400,'invalid_body');
   locale=localeOf(data.locale);
-  const action=data.action,t=newsletterCopy[locale];
+  const action=data.action;
   if(action==='confirm'||action==='unsubscribe')formAction=action;
   const publicOrigin=origin();
   if(!publicOrigin||!newsletterPostOriginAllowed(request,publicOrigin,form))return fail(403,'origin_rejected');
@@ -62,7 +64,8 @@ export async function POST(request:Request){
   const nodemailer=require('nodemailer');
   const mailer=nodemailer.createTransport({host:c.host,port:465,secure:true,auth:{user:c.user,pass:c.pass},connectionTimeout:10000,socketTimeout:15000});
   try{
-   const info=await mailer.sendMail({from:c.from,to:email,subject:'Bosphoras — '+t.confirm,text:t.mailBody+'\n\n'+t.confirm+': '+link('confirm',confirm)+'\n\n'+t.unsubscribe+': '+link('unsubscribe',unsub)});
+   const message=buildNewsletterMail(locale,link('confirm',confirm),link('unsubscribe',unsub));
+   const info=await mailer.sendMail({from:c.from,to:email,replyTo:'contact@bosphoras.com',...message});
    const accepted=smtpAcceptedRecipient(info,email);
    console.info(accepted?'[travel-newsletter] SMTP accepted recipient':'[travel-newsletter] SMTP did not accept recipient');
    return json(accepted?200:503,newsletterResult(true,accepted,scope!==undefined));

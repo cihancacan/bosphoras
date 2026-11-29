@@ -5,6 +5,7 @@ import {ArrowRight,Check,CheckCircle2,Mail,X} from 'lucide-react';
 import {travelText,type TravelLocale} from '@/lib/travel/i18n';
 import {newsletterCopy,NEWSLETTER_CONSENT_VERSION} from '@/lib/travel/newsletterCopy';
 import {newsletterUx} from '@/lib/travel/newsletterUx';
+import {newsletterMailCopy} from '@/lib/travel/newsletterMail';
 import styles from './TravelNewsletter.module.css';
 type State='idle'|'sending'|'sent'|'received'|'deferred'|'preview'|'error';
 const mask='/images/brand/logo-bosphoras-mask-layer.png';
@@ -47,6 +48,7 @@ export function TravelNewsletter({locale,privacyHref}:{locale:TravelLocale;priva
    <button type="submit" className={styles.submit} disabled={state==='sending'}>{state==='sending'?u.sending:t.submit}<ArrowRight size={18} aria-hidden="true"/></button>
    <div className="absolute -left-[10000px]" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off"/></div>
    <label className={styles.consent}><input type="checkbox" name="consent" value="yes" required disabled={state==='sending'}/><span>{t.consent} <a href={privacyHref}>{t.privacy}</a>.</span></label>
+   <p className={styles.consent}>{newsletterMailCopy[locale].privacyNotice}</p>
    {(state==='preview'||state==='deferred'||state==='error')&&<p className={styles.error} role="alert">{state==='preview'?u.preview:state==='deferred'?u.retry:u.error}</p>}
   </form>
  </div>}
