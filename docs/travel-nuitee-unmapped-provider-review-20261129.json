@@ -1,0 +1,639 @@
+{
+  "checkedAt": "2026-11-29T20:03:19.248Z",
+  "method": "Authenticated Nuitée Static Hotel Data API: exact editorial names and distinctive shortened names; country filters; no rates, prebook or booking requests",
+  "summary": {
+    "checked": 27,
+    "newVerified": 0,
+    "remainingUnmapped": 27
+  },
+  "hotels": [
+    {
+      "destination": "hoi-an",
+      "name": "NHAAN Resort & Spa Hoi An, Tapestry Collection by Hilton",
+      "country": "Vietnam",
+      "officialUrl": "https://www.hilton.com/en/hotels/dadhaup-nhaan-resort-and-spa-hoi-an/",
+      "exactNameCount": 0,
+      "shortNameQuery": "nhaan",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "vinh-hy-bay",
+      "name": "Vinh Hy Resort",
+      "country": "Vietnam",
+      "officialUrl": "https://resortvinhhy.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "vinh hy",
+      "candidates": [
+        {
+          "id": "lp655ddd2d",
+          "name": "Trúc Nguyên - Vĩnh Hy Homestay",
+          "address": "Vinh Hy 12 Truong mau giao",
+          "city": "Vĩnh Hy",
+          "country": "vn",
+          "latitude": 11.72338,
+          "longitude": 109.195682
+        },
+        {
+          "id": "lp655be4c6",
+          "name": "Homestay Miền Biển Vĩnh Hy",
+          "address": "Thôn Vĩnh hy Xã Vĩnh Hải",
+          "city": "Vĩnh Hy",
+          "country": "vn",
+          "latitude": 11.72648,
+          "longitude": 109.196633
+        },
+        {
+          "id": "lp656ed942",
+          "name": "La Mer - Vĩnh Hy bay - beachfront villa LƯỚI",
+          "address": "vịnh Vĩnh Hy",
+          "city": "Vĩnh Hy",
+          "country": "vn",
+          "latitude": 11.72042,
+          "longitude": 109.19721
+        },
+        {
+          "id": "lp656eed2d",
+          "name": "Lamer Homestay & Villa - Vinh Hy Bay",
+          "address": "Lamer Homestay & Villa, vịnh Vĩnh Hy, huyện Ninh Hải",
+          "city": "Thôn Bảo An",
+          "country": "vn",
+          "latitude": 11.726726,
+          "longitude": 109.198133
+        },
+        {
+          "id": "lp656fecda",
+          "name": "Homestay Văn Vĩnh Hy - cơ sở 4",
+          "address": "Thôn Vĩnh Hy, xã Vĩnh Hải, huyện Ninh Hải, tỉnh Ninh Thuận",
+          "city": "Vĩnh Hy",
+          "country": "vn",
+          "latitude": 11.724653,
+          "longitude": 109.194907
+        },
+        {
+          "id": "lp657081b7",
+          "name": "CoCo Homestay - Vĩnh Hy",
+          "address": "Thôn Vĩnh Hy, xã Vĩnh Hải, huyện Ninh Hải, tỉnh Ninh Thuận",
+          "city": "Vĩnh Hy",
+          "country": "vn",
+          "latitude": 11.72039,
+          "longitude": 109.19622
+        },
+        {
+          "id": "lp6570be60",
+          "name": "Homestay Miền Biển Vĩnh Hy 2",
+          "address": "Thôn Vĩnh Hy, xã Vĩnh Hải, huyện Ninh Hải",
+          "city": "Vĩnh Hy",
+          "country": "vn",
+          "latitude": 11.72657,
+          "longitude": 109.196683
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "hakone",
+      "name": "Hakone Ginyu",
+      "country": "Japon",
+      "officialUrl": "https://www.hakoneginyu.co.jp/en/",
+      "exactNameCount": 0,
+      "shortNameQuery": "ginyu",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "sumba",
+      "name": "The Sanubari",
+      "country": "Indonésie",
+      "officialUrl": "https://www.thesanubari.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "sanubari",
+      "candidates": [
+        {
+          "id": "lp65825afa",
+          "name": "Sanubari Ubud",
+          "address": "Jalan Made Lebah",
+          "city": "Ubud",
+          "country": "id",
+          "latitude": -8.523964,
+          "longitude": 115.265059
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "bangkok",
+      "name": "Aman Nai Lert Bangkok",
+      "country": "Thaïlande",
+      "officialUrl": "https://www.aman.com/hotels/aman-nai-lert-bangkok",
+      "exactNameCount": 0,
+      "shortNameQuery": "nai lert",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "saint-barthelemy",
+      "name": "Cheval Blanc St-Barth Isle de France",
+      "country": "France (collectivité d’outre-mer)",
+      "officialUrl": "https://www.chevalblanc.com/fr/maison/st-barth-isle-de-france/",
+      "exactNameCount": 0,
+      "shortNameQuery": "cheval blanc",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "mustique",
+      "name": "The Beach House",
+      "country": "Saint-Vincent-et-les-Grenadines",
+      "officialUrl": "https://www.mustique-island.com/villa/the-beach-house",
+      "exactNameCount": 0,
+      "shortNameQuery": "beach house",
+      "candidates": [
+        {
+          "id": "lp657af607",
+          "name": "Soho Beach House Canouan",
+          "address": "Grand Bay Canouan Island",
+          "city": "Canouan",
+          "country": "vc",
+          "latitude": 12.710548,
+          "longitude": -61.325396
+        },
+        {
+          "id": "lp6573d194",
+          "name": "Rhe’s Beach House",
+          "address": "Morgan Bay",
+          "city": "Barrouallie",
+          "country": "vc",
+          "latitude": 13.23263,
+          "longitude": -61.26562
+        },
+        {
+          "id": "lp65874998",
+          "name": "Soho Beach House Canouan",
+          "address": "",
+          "city": "Charlestown",
+          "country": "vc",
+          "latitude": 12.70418,
+          "longitude": -61.327056
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "mustique",
+      "name": "Macaroni Beach House",
+      "country": "Saint-Vincent-et-les-Grenadines",
+      "officialUrl": "https://www.mustique-island.com/villa/macaroni-beach-house",
+      "exactNameCount": 0,
+      "shortNameQuery": "macaroni",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "mustique",
+      "name": "Cottonwick",
+      "country": "Saint-Vincent-et-les-Grenadines",
+      "officialUrl": "https://www.mustique-island.com/villa/cottonwick",
+      "exactNameCount": 0,
+      "shortNameQuery": "cottonwick",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "courchevel-1850",
+      "name": "Les Airelles Courchevel",
+      "country": "France",
+      "officialUrl": "https://airelles.com/en/destination/courchevel-hotel",
+      "exactNameCount": 0,
+      "shortNameQuery": "airelles",
+      "candidates": [
+        {
+          "id": "lp4c4ac",
+          "name": "Airelles Gordes, La Bastide",
+          "address": "61 rue de la Combe",
+          "city": "Gordes",
+          "country": "fr",
+          "latitude": 43.91157,
+          "longitude": 5.19876
+        },
+        {
+          "id": "lp5fcdc",
+          "name": "Belambra Clubs Résidence Les Menuires - Le Hameau Des Airelles",
+          "address": "Les Menuires",
+          "city": "Les Menuires",
+          "country": "fr",
+          "latitude": 45.332991,
+          "longitude": 6.534977
+        },
+        {
+          "id": "lpd40fe",
+          "name": "Airelles Pan Dei Palais",
+          "address": "52 Rue Gambetta",
+          "city": "Saint-Tropez",
+          "country": "fr",
+          "latitude": 43.27073,
+          "longitude": 6.641042
+        },
+        {
+          "id": "lp4679b",
+          "name": "Airelles Château de la Messardière",
+          "address": "Route de Tahiti",
+          "city": "Saint-Tropez",
+          "country": "fr",
+          "latitude": 43.253582,
+          "longitude": 6.658058
+        },
+        {
+          "id": "lp52b56",
+          "name": "Hôtel Les Airelles",
+          "address": "33, Place de l'Eglise",
+          "city": "La Clusaz",
+          "country": "fr",
+          "latitude": 45.904955,
+          "longitude": 6.423368
+        },
+        {
+          "id": "lp2196d8",
+          "name": "Airelles Val d’Isère , Le Brussel's",
+          "address": "Avenue des Téléphériques",
+          "city": "Val-d'Isere",
+          "country": "fr",
+          "latitude": 45.4471,
+          "longitude": 6.979074
+        },
+        {
+          "id": "lp9659d",
+          "name": "Jasserie Les Airelles",
+          "address": "6, lieu dit Sichard",
+          "city": "Saint-Antheme",
+          "country": "fr",
+          "latitude": 45.580343,
+          "longitude": 3.896742
+        },
+        {
+          "id": "lp9647a",
+          "name": "Eco Yourte Les Airelles",
+          "address": "6, Lieu Dit Sichard",
+          "city": "Saint-Antheme",
+          "country": "fr",
+          "latitude": 45.580941,
+          "longitude": 3.897393
+        },
+        {
+          "id": "lp655bdfd2",
+          "name": "Chalet Hôtel Les Airelles",
+          "address": "418 Rue des Darbelays",
+          "city": "Pralognan-la-Vanoise",
+          "country": "fr",
+          "latitude": 45.387352,
+          "longitude": 6.716661
+        },
+        {
+          "id": "lp65544eb8",
+          "name": "B&B Chambres d'Hotes Les Airelles",
+          "address": "1 Passage du Canal",
+          "city": "Val-des-Pres",
+          "country": "fr",
+          "latitude": 44.93913,
+          "longitude": 6.680448
+        },
+        {
+          "id": "lp6c3a5",
+          "name": "Résidence Club mmv le Hameau des Airelles",
+          "address": "ZAC de l'Obélisque",
+          "city": "Montgenevre",
+          "country": "fr",
+          "latitude": 44.935084,
+          "longitude": 6.730421
+        },
+        {
+          "id": "lp65552d5f",
+          "name": "Hotel Les Airelles",
+          "address": "Route De Lapalisse",
+          "city": "Saint-Cirgues-en-Montagne",
+          "country": "fr",
+          "latitude": 44.756617,
+          "longitude": 4.095083
+        },
+        {
+          "id": "lp655d0b3d",
+          "name": "Les airelles",
+          "address": "25 Chemin de la Scierie",
+          "city": "Gérardmer",
+          "country": "fr",
+          "latitude": 48.076382,
+          "longitude": 6.792944
+        },
+        {
+          "id": "lp6558b4d7",
+          "name": "Logis Les Airelles",
+          "address": "2 PASSAGE MICHU",
+          "city": "Neufchatel-en-Bray",
+          "country": "fr",
+          "latitude": 49.732097,
+          "longitude": 1.441238
+        },
+        {
+          "id": "lp43986",
+          "name": "Madame Vacances Les Balcons Des Airelles",
+          "address": "2, Zac du Bois de Méan",
+          "city": "Les Orres",
+          "country": "fr",
+          "latitude": 44.484488,
+          "longitude": 6.553047
+        },
+        {
+          "id": "lp655f41d7",
+          "name": "Appartement aux Airelles",
+          "address": "Entrée B les Airelles Chemin de Chadenas",
+          "city": "Embrun",
+          "country": "fr",
+          "latitude": 44.55567,
+          "longitude": 6.47998
+        },
+        {
+          "id": "lp401eb",
+          "name": "Madame Vacances Résidence Le Parc Des Airelles",
+          "address": "Zac du Bois de Mean",
+          "city": "Les Orres",
+          "country": "fr",
+          "latitude": 44.484217,
+          "longitude": 6.553688
+        },
+        {
+          "id": "lp65679d04",
+          "name": "Jasserie Les Airelles",
+          "address": "Sichard",
+          "city": "Saint-Anthème",
+          "country": "fr",
+          "latitude": 45.580633,
+          "longitude": 3.896444
+        },
+        {
+          "id": "lp58429",
+          "name": "Les Airelles",
+          "address": "346 Route Des Moulins, les Carroz",
+          "city": "Araches-la-Frasse",
+          "country": "fr",
+          "latitude": 46.025125,
+          "longitude": 6.641052
+        },
+        {
+          "id": "lp9ef64",
+          "name": "Chalet Montana Airelles",
+          "address": "Rue des Almes",
+          "city": "Tignes",
+          "country": "fr",
+          "latitude": 45.47152,
+          "longitude": 6.90767
+        },
+        {
+          "id": "lp65558c52",
+          "name": "Camping Les Airelles",
+          "address": "",
+          "city": "Saint-Cirgues-en-Montagne",
+          "country": "fr",
+          "latitude": 44.756726,
+          "longitude": 4.095238
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "courchevel-1850",
+      "name": "Le K2 Palace",
+      "country": "France",
+      "officialUrl": "https://www.lek2palace.com/en/",
+      "exactNameCount": 0,
+      "shortNameQuery": "k2",
+      "candidates": [
+        {
+          "id": "lp6556bbad",
+          "name": "Hôtel le K2 Chogori",
+          "address": "143 avenue du prariond",
+          "city": "Val-d'Isere",
+          "country": "fr",
+          "latitude": 45.448457,
+          "longitude": 6.981576
+        },
+        {
+          "id": "lpc9740",
+          "name": "Le K2 Djola",
+          "address": "79 Route de Plantret",
+          "city": "Courchevel",
+          "country": "fr",
+          "latitude": 45.41522,
+          "longitude": 6.63473
+        },
+        {
+          "id": "lpffe3e",
+          "name": "Hôtel Le K2 Altitude",
+          "address": "356 Route de L'Altiport",
+          "city": "Courchevel",
+          "country": "fr",
+          "latitude": 45.40281,
+          "longitude": 6.63796
+        },
+        {
+          "id": "lp6556fa74",
+          "name": "K2 by Alpine Resorts",
+          "address": "1264 Route du front de neige",
+          "city": "Les Gets",
+          "country": "fr",
+          "latitude": 46.151427,
+          "longitude": 6.658564
+        },
+        {
+          "id": "lp655f2824",
+          "name": "Flaine Forum Cassiopée K2",
+          "address": "Flaine Forum, Résidence Cassiopée",
+          "city": "Flaine",
+          "country": "fr",
+          "latitude": 46.00662,
+          "longitude": 6.68951
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "saint-jean-cap-ferrat",
+      "name": "Hôtel Brise Marine",
+      "country": "France",
+      "officialUrl": "https://www.hotel-brisemarine.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "brise marine",
+      "candidates": [
+        {
+          "id": "lpdf005",
+          "name": "Brise Marine",
+          "address": "route de Calalonga",
+          "city": "Bonifacio",
+          "country": "fr",
+          "latitude": 41.39281,
+          "longitude": 9.22311
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "antiparos",
+      "name": "The Rooster Antiparos",
+      "country": "Grèce",
+      "officialUrl": "https://therooster.me/",
+      "exactNameCount": 0,
+      "shortNameQuery": "rooster",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "antiparos",
+      "name": "The Beach House Antiparos",
+      "country": "Grèce",
+      "officialUrl": "https://beachhouseantiparos.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "beach house",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "antiparos",
+      "name": "Kastro Boutique Resort Antiparos",
+      "country": "Grèce",
+      "officialUrl": "https://www.antiparosgreece.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "kastro",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "melides",
+      "name": "Quinta Amala",
+      "country": "Portugal",
+      "officialUrl": "https://quintaamala.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "amala",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "harbour-island",
+      "name": "The Dunmore",
+      "country": "Bahamas",
+      "officialUrl": "https://www.dunmorebeach.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "dunmore",
+      "candidates": [
+        {
+          "id": "lp6576bdf8",
+          "name": "Beachfront Bliss: Luxury Dunmore Town Home With Pool",
+          "address": "55 Dunmore Street Dunmore Town",
+          "city": "Dunmore Town",
+          "country": "bs",
+          "latitude": 25.500123,
+          "longitude": -76.635764
+        }
+      ],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "harbour-island",
+      "name": "The Landing",
+      "country": "Bahamas",
+      "officialUrl": "https://harbourislandlanding.com/",
+      "exactNameCount": 0,
+      "shortNameQuery": "landing",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "necker-island",
+      "name": "The Great House",
+      "country": "Îles Vierges britanniques",
+      "officialUrl": "https://www.virginlimitededition.com/necker-island/rooms-and-suites/the-great-house/",
+      "exactNameCount": 0,
+      "shortNameQuery": "great house",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "necker-island",
+      "name": "Bali Hi Complex",
+      "country": "Îles Vierges britanniques",
+      "officialUrl": "https://www.virginlimitededition.com/necker-island/rooms-and-suites/bali-hi/",
+      "exactNameCount": 0,
+      "shortNameQuery": "bali hi",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "necker-island",
+      "name": "Bali Lo Complex",
+      "country": "Îles Vierges britanniques",
+      "officialUrl": "https://www.virginlimitededition.com/necker-island/rooms-and-suites/bali-lo/",
+      "exactNameCount": 0,
+      "shortNameQuery": "bali lo",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "necker-island",
+      "name": "Temple House",
+      "country": "Îles Vierges britanniques",
+      "officialUrl": "https://www.virginlimitededition.com/necker-island/rooms-and-suites/temple-house/",
+      "exactNameCount": 0,
+      "shortNameQuery": "temple house",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "okavango-delta",
+      "name": "Wilderness Mombo",
+      "country": "Botswana",
+      "officialUrl": "https://www.wildernessdestinations.com/africa/botswana/okavango-delta/mombo-camp",
+      "exactNameCount": 0,
+      "shortNameQuery": "mombo",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "okavango-delta",
+      "name": "Jao Camp — Jao Reserve",
+      "country": "Botswana",
+      "officialUrl": "https://jaoreserve.com/jao-camp/",
+      "exactNameCount": 0,
+      "shortNameQuery": "jao",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "okavango-delta",
+      "name": "&Beyond Sandibe Okavango Safari Lodge",
+      "country": "Botswana",
+      "officialUrl": "https://www.andbeyond.com/our-lodges/africa/botswana/okavango-delta/andbeyond-sandibe-okavango-safari-lodge/",
+      "exactNameCount": 0,
+      "shortNameQuery": "sandibe",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "okavango-delta",
+      "name": "Belmond Eagle Island Lodge",
+      "country": "Botswana",
+      "officialUrl": "https://www.belmond.com/en/lodges/africa/botswana/eagle-island-lodge-okavango-delta",
+      "exactNameCount": 0,
+      "shortNameQuery": "eagle island",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    },
+    {
+      "destination": "costa-careyes",
+      "name": "Casita Carioca — Signature Villa",
+      "country": "Mexique",
+      "officialUrl": "https://careyes.net/villas",
+      "exactNameCount": 0,
+      "shortNameQuery": "carioca",
+      "candidates": [],
+      "result": "No verified identity match; retain general destination search"
+    }
+  ]
+}

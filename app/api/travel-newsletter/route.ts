@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createHash,createHmac,randomBytes} from 'node:crypto';
-import {createClient} from '@supabase/supabase-js';
+import {getNewsletterStore} from '@/lib/travel/newsletterStore';
 import {travelLocaleCodes,type TravelLocale} from '@/lib/travel/i18n';
 import {newsletterCopy,NEWSLETTER_CONSENT_VERSION} from '@/lib/travel/newsletterCopy';
 import {resolveNewsletterOrigin,readNewsletterBody} from '@/lib/travel/newsletterBoundary';
@@ -13,7 +13,7 @@ const localeOf=(s:unknown):TravelLocale=>travelLocaleCodes.includes(s as TravelL
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const path='/api/travel-newsletter';
 const origin=()=>resolveNewsletterOrigin(process.env);
-const cfg=()=>({url:process.env.TRAVEL_NEWSLETTER_SUPABASE_URL,key:process.env.TRAVEL_NEWSLETTER_SUPABASE_SECRET,rate:process.env.TRAVEL_NEWSLETTER_RATE_SECRET,host:process.env.TRAVEL_NEWSLETTER_SMTP_HOST,user:process.env.TRAVEL_NEWSLETTER_SMTP_USER,pass:process.env.TRAVEL_NEWSLETTER_SMTP_PASSWORD,from:process.env.TRAVEL_NEWSLETTER_FROM});
+const cfg=()=>{const reuse=process.env.TRAVEL_NEWSLETTER_USE_EXISTING_SMTP==='true';return {rate:process.env.TRAVEL_NEWSLETTER_RATE_SECRET,host:process.env.TRAVEL_NEWSLETTER_SMTP_HOST||(reuse?process.env.SMTP_HOST:undefined),user:process.env.TRAVEL_NEWSLETTER_SMTP_USER||(reuse?process.env.SMTP_USER:undefined),pass:process.env.TRAVEL_NEWSLETTER_SMTP_PASSWORD||(reuse?process.env.SMTP_PASS:undefined),from:process.env.TRAVEL_NEWSLETTER_FROM};};
 const json=(status:number)=>NextResponse.json({ok:status<400},{status,headers:{'Cache-Control':'no-store'}});
 const page=(locale:TravelLocale,action:string,value:string,done=false,failed=false)=>{
  const t=newsletterCopy[locale];
@@ -30,23 +30,23 @@ export async function POST(request:Request){
   const publicOrigin=origin();
   if(!publicOrigin||request.headers.get('origin')!==publicOrigin)return json(403);
   const locale=localeOf(data.locale),t=newsletterCopy[locale],action=data.action;
-  if(!c.url||!c.key)return form?page(locale,'','',false,true):json(503);
-  const db=createClient(c.url,c.key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const db=getNewsletterStore(process.env);
+  if(!db)return form?page(locale,'','',false,true):json(503);
   if(form&&(action==='confirm'||action==='unsubscribe')){
    if(!validToken(data.token))return page(locale,'','',false,true);
    const now=new Date().toISOString(),digest=hash(data.token);
-   const q=action==='confirm'?db.from('travel_newsletter_subscribers').update({status:'confirmed',confirmed_at:now,confirmation_hash:null,confirmation_expires_at:null}).eq('status','pending').eq('confirmation_hash',digest).gt('confirmation_expires_at',now):db.from('travel_newsletter_subscribers').update({status:'unsubscribed',unsubscribed_at:now,confirmation_hash:null,confirmation_expires_at:null}).eq('unsubscribe_hash',digest);
-   const {error,data:rows}=await q.select('status');
-   return page(locale,'','',!error&&!!rows?.length,!!error||!rows?.length);
+   const changed=action==='confirm'?await db.confirm(digest,now):await db.unsubscribe(digest,now);
+   return page(locale,'','',changed,!changed);
   }
   if(form||action!=='subscribe'||process.env.TRAVEL_NEWSLETTER_ENABLED!=='true'||!c.rate||!c.host||!c.user||!c.pass||!c.from)return json(503);
   if(data.website)return json(200);
   const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||data.consent!==true||data.version!==NEWSLETTER_CONSENT_VERSION)return json(400);
   const ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()||'unknown';
+  if(process.env.VERCEL_ENV==='preview'&&email!==process.env.TRAVEL_NEWSLETTER_TEST_EMAIL?.trim().toLowerCase())return json(503);
   const bucket=createHmac('sha256',c.rate).update(ip).digest('hex'),confirm=token(),unsub=token();
-  const {data:reserved,error}=await db.rpc('travel_newsletter_reserve',{p_email:email,p_locale:locale,p_version:NEWSLETTER_CONSENT_VERSION,p_hash:hash(confirm),p_unsub:hash(unsub),p_bucket:bucket});
-  if(error)return json(503);if(!reserved)return json(200);
+  const reserved=await db.reserve({email,locale,version:NEWSLETTER_CONSENT_VERSION,confirmationHash:hash(confirm),unsubscribeHash:hash(unsub),bucket});
+  if(!reserved)return json(200);
   const link=(action:string,value:string)=>publicOrigin+path+'?'+new URLSearchParams({action,token:value,locale});
   // Existing nodemailer dependency. Credentials stay server-side.
   const nodemailer=require('nodemailer');
