@@ -5,9 +5,10 @@ import Image from 'next/image';
 import { rememberTravelLanguage } from '@/lib/travel/languagePreference';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, X } from 'lucide-react';
+import { ArrowRight, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
 import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
+import { getNuiteeWhiteLabelSearchHref } from '@/lib/travel/nuiteeWhiteLabel';
 import { NuiteeBookingSupport, reservationSupportId, reservationSupportLabel } from '@/components/travel/NuiteeBookingSupport';
 
 const labels:Record<TravelLocale,{
@@ -28,6 +29,11 @@ const labels:Record<TravelLocale,{
  it:{search:'Cerca',explore:'Esplora',private:'Privato',menu:'Menu',close:'Chiudi',languages:'Lingue',destinations:'Destinazioni',guides:'Guide',contact:'Contatti',support:'Assistenza e contatti',book:'Prenota',stays:'Soggiorni',flights:'Voli',cars:'Auto',activities:'Attività',about:'Bosphoras',footer:'Navigazione a piè di pagina',legal:'Informazioni legali',privacy:'Privacy',terms:'Condizioni d’uso',partner:'Prenotazione con partner',privateDesc:'Jet, elicotteri e yacht privati',partnerInfo:'Prezzi, disponibilità e pagamenti sono soggetti alle condizioni del fornitore della prenotazione.'}
 };
 
+// Account navigation deliberately opens the verified supplier home, not an unverified login route.
+const memberLabels:Record<TravelLocale,string>={
+ fr:'Espace membre',en:'My account',ru:'Личный кабинет',ar:'حسابي',de:'Mein Konto',
+ tr:'Hesabım',es:'Mi cuenta',zh:'我的账户',pt:'Minha conta',it:'Il mio account'
+};
 const keyForLanguage=(loc:TravelLocale)=>(loc==='fr'?'FR':loc==='pt'?'PT-BR':loc.toUpperCase());
 export function bookingPageHref(locale:TravelLocale,service?:string){
  const url=bookingCollectionPath(locale);
@@ -101,8 +107,13 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
       <Link href={exploreHref} className="inline-flex min-h-11 items-center text-sm font-medium text-[#4a6271] hover:text-[#C23674]">{label.destinations}</Link>
       {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="min-h-11 text-sm font-medium text-[#4a6271] hover:text-[#C23674]">{privateLabel}</button>}
     </nav>
-    <div className="flex items-center gap-2">
-     <div className="relative">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+     <a href={getNuiteeWhiteLabelSearchHref(locale)} aria-label={memberLabels[locale]} title={memberLabels[locale]}
+       className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#203b4c] transition-colors hover:bg-[#fff0f6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] md:border md:border-[#e4eaee] md:px-3">
+       <UserRound size={20} strokeWidth={1.8} className="shrink-0 text-[#C23674]" aria-hidden="true"/>
+       <span className="hidden md:inline">{memberLabels[locale]}</span>
+     </a>
+     <div className="relative hidden sm:block">
       <button type="button" aria-expanded={languagesOpen} aria-label={label.languages} aria-controls="bosphoras-travel-languages"
         onClick={()=>{setLanguagesOpen(v=>!v);setMenuOpen(false);}}
         className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[#e4eaee] px-2.5 text-sm font-medium text-[#26414f] transition-colors hover:border-[#C23674] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] sm:px-3">
@@ -125,6 +136,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#C23674]"/>{label.search}</button>}
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#C23674]"/>{label.destinations}</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#C23674]"/>{privateLabel}</button>}
+     <a href={getNuiteeWhiteLabelSearchHref(locale)} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><UserRound size={19} aria-hidden="true" className="text-[#C23674]"/>{memberLabels[locale]}</a>
      <a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 py-2 text-sm font-medium"><Headphones size={19} className="text-[#C23674]"/>{helpLabel}</a>
      <button type="button" aria-expanded={menuLanguagesOpen} aria-controls="bosphoras-travel-menu-languages"
         onClick={()=>setMenuLanguagesOpen(v=>!v)}
@@ -198,6 +210,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
      <div className="border-b border-[#e3eaee] pb-4 md:border-0 md:pb-0">
       <h2 className="text-sm font-semibold text-[#203b4d]">{t.book}</h2>
       <div className="mt-2 grid grid-cols-2 gap-x-4 md:block">
+       <a className={linkClass} href={getNuiteeWhiteLabelSearchHref(locale)}>{memberLabels[locale]}</a>
        <Link className={linkClass} href={bookingPageHref(locale,'flights')}>{t.flights}</Link>
        <Link className={linkClass} href={bookingPageHref(locale,'hotels')}>{additionalBookingServicesPaused?hotelBookingLabels[locale]:t.stays}</Link>
        {!additionalBookingServicesPaused&&(
