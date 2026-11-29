@@ -1,6 +1,6 @@
 import { Headphones, Mail, Phone } from 'lucide-react';
 import type { TravelLocale } from '@/lib/travel/i18n';
-import { getNuiteeWhiteLabelSearchHref, NUITEE_WHITE_LABEL_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
+import { getNuiteeWhiteLabelSearchHref } from '@/lib/travel/nuiteeWhiteLabel';
 
 export const reservationSupportId = 'assistance-reservation';
 
@@ -43,8 +43,6 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
   const cookies = new URL(documents);
   terms.hash = ':~:text=' + encodeURIComponent(french ? 'Conditions générales' : 'Terms & Conditions');
   cookies.hash = ':~:text=' + encodeURIComponent(french ? 'Préférences en matière de cookies' : 'Cookie preferences');
-  const help = new URL('/help-center', NUITEE_WHITE_LABEL_ORIGIN);
-  help.search = new URL(getNuiteeWhiteLabelSearchHref(locale)).search;
   const linkClass = 'inline-flex min-h-11 items-center text-sm font-semibold text-[#175d74] underline decoration-[#a7c1ca] underline-offset-4 hover:decoration-current';
 
   return (
@@ -69,7 +67,6 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-x-6">
-        <a href={help.toString()} className={linkClass}>{labels.help}</a>
         <a href={terms.toString()} className={linkClass}>{labels.terms}</a>
         <a href={cookies.toString()} className={linkClass}>{cookieLabels[locale]}</a>
       </div>

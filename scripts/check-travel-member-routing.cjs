@@ -44,7 +44,7 @@ test('both booking origins retain verified hotel, listing, support and search co
  const links=getNuiteeHotelLinks('istanbul:peninsula','fr',now);
  assert.ok(links.length);
  const u=new URL(links[0].url);assert.equal(u.origin,expected);assert.equal(u.pathname,'/hotels/lp6558f17c');assert.equal(u.searchParams.get('clientReference'),'bosphoras_istanbul_lp6558f17c');
- assert.equal(new URL(links[0].supportUrl).origin,expected);
+ assert.equal(links[0].supportUrl,'https://www.bosphoras.com/voyages');
  assert.equal(new URL(links[0].termsUrl).origin,expected);
  const d=new URL(getNuiteeReservationStart('en',{destination:'istanbul'},now));
  assert.equal(d.origin,expected);assert.equal(d.searchParams.get('name'),'Istanbul');
@@ -57,3 +57,4 @@ test('both booking origins retain verified hotel, listing, support and search co
   execFileSync(process.execPath,['-r','./scripts/register-ts.cjs','-e',child],{stdio:'pipe',env:{...process.env,EXPECTED_NUITEE_ORIGIN:expected,NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN:NUITEE_CUSTOM_ORIGIN,NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED:verified,NEXT_PUBLIC_NUITEE_ACCOUNT_URL:''}});
  }
 });
+

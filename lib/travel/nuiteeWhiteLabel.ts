@@ -6,6 +6,9 @@
 export const NUITEE_LEGACY_ORIGIN = 'https://bosphoras.nuitee.link';
 export const NUITEE_CUSTOM_ORIGIN = 'https://booking.bosphoras.com';
 
+/** Verified public assistance section with Nuitée email and phone contacts. */
+export const NUITEE_SUPPORT_URL = 'https://www.bosphoras.com/voyages';
+
 /** The new domain is opt-in only after DNS, TLS, routes and attribution have been verified.
  * No arbitrary host, pathname, credentials or query can be configured as an origin. */
 export function resolveNuiteeOrigin(configured?: string, verified?: string): string {
@@ -83,3 +86,4 @@ export function getNuiteeMemberHref(locale: string, action: NuiteeMemberAction =
   }
   return action === 'account' ? getNuiteeWhiteLabelSearchHref(locale) : null;
 }
+

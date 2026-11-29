@@ -2,7 +2,7 @@ import mappings from '@/data/travel/nuiteeMappings.json';
 import resolvedHotelMappings from '@/data/travel/nuiteeResolvedMappings.json';
 import { hotelProviders, supplierResponsibilities, getHotelPartnerLinks, hotelPartnerKey, type HotelProvider, type HotelPartnerLink } from './hotelPartners';
 import type { NuiteeSearchConnection } from './nuiteeSearchHandoff';
-import { NUITEE_WHITE_LABEL_ORIGIN, NUITEE_BOOKING_HOSTS, getNuiteeWhiteLabelSearchHref } from './nuiteeWhiteLabel';
+import { NUITEE_WHITE_LABEL_ORIGIN, NUITEE_BOOKING_HOSTS, NUITEE_SUPPORT_URL, getNuiteeWhiteLabelSearchHref } from './nuiteeWhiteLabel';
 
 const bookingHosts = NUITEE_BOOKING_HOSTS;
 
@@ -90,7 +90,7 @@ export function getNuiteeSearchConnection(now = Date.now()): NuiteeSearchConnect
   if (!isNuiteeBookingLive(now)) return null;
   return {
     origin: nuiteeLaunch.origin,
-    supportUrl: `${nuiteeLaunch.origin}/help-center`,
+    supportUrl: NUITEE_SUPPORT_URL,
     // Traveler terms open from the supplier's footer and again before payment.
     termsUrl: nuiteeLaunch.origin,
     sellerLegalName: nuiteeLaunch.sellerLegalName,
@@ -124,7 +124,7 @@ export function getNuiteeHotelLinks(hotelKey: string, locale: 'fr' | 'en', now =
         bookingBrand: 'Bosphoras Luxury Stays · Nuitée', sellerLegalName: nuiteeLaunch.sellerLegalName,
         supplierAgreementReference: nuiteeLaunch.agreementReference,
         supplierResponsibilities: Object.fromEntries(supplierResponsibilities.map(key => [key, true])) as HotelPartnerLink['supplierResponsibilities'],
-        url: url.toString(), supportUrl: `${nuiteeLaunch.origin}/help-center`, termsUrl: nuiteeLaunch.origin,
+        url: url.toString(), supportUrl: NUITEE_SUPPORT_URL, termsUrl: nuiteeLaunch.origin,
         verifiedAt: nuiteeLaunch.verifiedAt, reviewBy: nuiteeLaunch.reviewBy,
         propertyMatchEvidence: hotel.matchEvidence, deepLinkEvidence: hotel.deepLinkEvidence,
         attributionEvidence: nuiteeLaunch.attributionEvidence,
@@ -133,3 +133,4 @@ export function getNuiteeHotelLinks(hotelKey: string, locale: 'fr' | 'en', now =
   });
   return getHotelPartnerLinks(hotelKey, candidates, getNuiteeProviders(now), now);
 }
+

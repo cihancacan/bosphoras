@@ -1,8 +1,11 @@
-# Publication autorisée — 29 novembre 2026
+# Publication du 29 novembre 2026
 
-L’utilisateur a autorisé la finalisation et la mise en ligne après le compte rendu ci-dessous. La publication reprend le commit b861ec09f49eb422b410a4732bfd14c644c7ffea et conserve sa branche. Les deux variables de domaine sont préparées pour Production seulement. L’assignation automatique des domaines de production est temporairement désactivée pour construire et vérifier la version avant sa promotion coordonnée avec Nuitée. Newsletter, campagnes, SSO et routes membres non démontrées restent désactivés/non configurés. Le logo original demeure en place tant que le SVG animé exact est inaccessible. La date reviewBy du 2 décembre n’est pas prolongée.
+Publication autorisée par le propriétaire. Le commit 36039577e197659238e7a9fc855c7e3a61cda33b est publié et le domaine booking.bosphoras.com est actif, TLS vérifié, HTTP redirigé vers HTTPS. Production utilise NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN=https://booking.bosphoras.com et NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED=true. Les dix entrées localisées répondent 200, sans lien vers l’ancien domaine. La branche feature/travel-member-entry-20261129 et son commit b861ec0 sont conservés.
 
-Les états « final » et « aucune variable modifiée » du compte rendu historique ci-dessous décrivent la première séance de vérification, avant cette autorisation de publication. Le compte rendu de publication ultérieur consigne l’état effectif après déploiement.
+## Correction après publication
+GET /help-center renvoie 404 sur le domaine personnalisé, malgré le lien exposé par Nuitée. Le lien Centre d’aide redondant est retiré du bloc qui présente déjà vip.support@nuitee.com et les numéros vérifiés. Les métadonnées de support renvoient vers https://www.bosphoras.com/voyages, page publique qui contient l’assistance ; le pied de page historique ajoute #assistance-reservation. Les contrôles de sécurité existants interdisant les fragments dans les métadonnées sont conservés. Aucun chemin fournisseur alternatif n’est inventé.
+
+Newsletter, campagnes, SSO et URLs de connexion/inscription non démontrées restent désactivés/non configurés. Logo original conservé ; SVG animé exact absent. reviewBy=2026-12-02T00:00:00Z est conservé : nouvelle preuve commerciale toujours nécessaire avant cette date. Les états finaux du compte rendu historique ci-dessous précèdent cette autorisation de publication.
 
 ---
 
