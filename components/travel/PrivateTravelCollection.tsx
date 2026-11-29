@@ -9,8 +9,7 @@ import { trackConversion } from '@/lib/conversionAnalytics';
 import { TravelDiscoverySections, type DiscoveryContext } from '@/components/travel/TravelDiscoverySections';
 import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/travel/BosphorasTravelChrome';
 import { extraBookingCopy, type ExtraBookingLocale } from '@/components/travel/travelBookingExtraCopy';
-import { BookingGuide } from './BookingGuide';
-import { TravelTrust, TravelTrustPromise, TravelTrustHelp } from './TravelTrust';
+import { TravelTrust, TravelTrustPromise } from './TravelTrust';
 import { NuiteeFlightSearch } from '@/components/travel/NuiteeFlightSearch';
 import { travelHref, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import type { Locale } from '@/lib/i18n';
@@ -906,8 +905,6 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
 
         {collectionBookingEnabled&&<TravelTrustPromise locale={locale}/>}
         <TravelDiscoverySections locale={locale} context={discoveryContext} onSelect={choose}/>
-        {collectionBookingEnabled&&<TravelTrustHelp locale={locale}/>}
-        {collectionBookingEnabled&&<BookingGuide locale={locale}/>}
         {!collectionBookingEnabled&&<p className="container-editorial py-7 text-xs leading-6 text-[#70838e]">{tr.footnote}</p>}
       </main>
       <BosphorasTravelFooter locale={locale} bookingSupport/>
