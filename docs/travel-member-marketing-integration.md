@@ -1,3 +1,11 @@
+# Publication autorisée — 29 novembre 2026
+
+L’utilisateur a autorisé la finalisation et la mise en ligne après le compte rendu ci-dessous. La publication reprend le commit b861ec09f49eb422b410a4732bfd14c644c7ffea et conserve sa branche. Les deux variables de domaine sont préparées pour Production seulement. L’assignation automatique des domaines de production est temporairement désactivée pour construire et vérifier la version avant sa promotion coordonnée avec Nuitée. Newsletter, campagnes, SSO et routes membres non démontrées restent désactivés/non configurés. Le logo original demeure en place tant que le SVG animé exact est inaccessible. La date reviewBy du 2 décembre n’est pas prolongée.
+
+Les états « final » et « aucune variable modifiée » du compte rendu historique ci-dessous décrivent la première séance de vérification, avant cette autorisation de publication. Le compte rendu de publication ultérieur consigne l’état effectif après déploiement.
+
+---
+
 # Bosphoras Travel — member entry and marketing integration
 
 Initial preview: direct account-area entry to the existing verified supplier home with localized language and currency. It avoids a preliminary hotel search. It is not a verified direct sign-in route; the user may need to select login within the supplier home.
@@ -19,3 +27,100 @@ Sources: https://docs.liteapi.travel/docs/single-sign-on-deep-link-guide ; https
 
 ## Custom booking domain release gate
 Use the exact host `https://booking.bosphoras.com` only after the Nuitée dashboard confirms domain ownership, certificate and production service. Set `NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN=https://booking.bosphoras.com` and `NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED=true` together in the intended Vercel environment; remove the flag for rollback. No DNS or environment change is performed by this commit. Existing verified hotel IDs, search context, tracking, support and terms use the configured origin; separately configured flight/activity entry points must be verified individually. Member action URLs may retain the legacy host if explicitly required, or use the activated custom host. Run `npm run travel:member:check`. The existing commercial review deadline 2026-12-02 is intentionally unchanged; renewed evidence is required before updating the deadline.
+
+## Verification — 29 November 2026 (Europe/Istanbul)
+
+### Domaine / SSL et état final
+Deux CNAME exacts ont été obtenus dans le compte Nuitée puis ajoutés à la zone OVH :
+| Nom dans la zone bosphoras.com | Cible |
+| --- | --- |
+| _7efd6d1fbccded3eca382cd527b43d3e.booking | _031dd75a8a71493f6ac97758c0f5ffbb.wzccmgtwzk.acm-validations.aws. |
+| booking | d1gpo82tcsmib6.cloudfront.net. |
+
+TTL par défaut 3600. Autorité confirmée : ns109.ovh.net / dns109.ovh.net. Comparaison avant/après : 15 → 17 entrées, uniquement ces deux ajouts. Racine, www, MX, SPF, DKIM, TXT, NS et DNSSEC conservés.
+
+Nuitée a reconnu 2/2 enregistrements, provisionné le certificat puis affiché ACTIVE / Verified. Vers 17:40, https://booking.bosphoras.com répondait 200 avec validation du certificat ; HTTP redirigeait en 301 vers HTTPS. L’accueil français de la marque a été observé sur ce domaine.
+
+**Dépendance de mise en production découverte :** Nuitée désactive l’ancien hôte lors de l’activation du domaine personnalisé. Une requête neuve à bosphoras.nuitee.link renvoyait 301 vers nuitee.com. Aucun réglage de coexistence ou de redirection historique n’était exposé.
+
+Pour préserver les liens actuellement publiés et la validation préalable de mise en production, le domaine par défaut a été rétabli. Nuitée avait substitué bosphoras-luxury-stays.nuitee.link ; le sous-domaine a été explicitement remis à bosphoras. Une requête neuve a confirmé HTTP 200 sur bosphoras.nuitee.link.
+
+**État final :** bosphoras.nuitee.link actif ; deux CNAME OVH conservés ; certificat booking valide mais domaine délié du compte chez Nuitée, avec page d’attente « not been linked to an account ». booking n’est donc PAS actuellement un site de réservation utilisable. Aucune variable de bascule Vercel n’a été ajoutée.
+
+La prochaine activation doit être coordonnée avec le site Bosphoras après validation. Demander à Nuitée le maintien d’un alias historique ou une redirection conservant chemins et paramètres. En cas de réajout du domaine, relever les nouvelles instructions exactes : ne pas supposer que les jetons de validation resteront identiques.
+
+### Identité visuelle
+Sauvegardés et vérifiés sur le site servi :
+- couleur principale #BF0D51 ;
+- Raleway, avec les polices de repli Cairo/Rubik gérées par Nuitée ;
+- CSS personnalisé : fond body/main #FAF8F9, texte de base #161616, survol #9E0B43 pour les classes réelles des boutons connexion/recherche, contour de focus #BF0D51.
+Le CSS a été relu dans la page et les styles calculés body correspondent. Les textes blancs sur la photo de couverture restent lisibles. Le fond alternatif #FAF8F9 est utilisé ; pas de section #FFF2F6 ajoutée.
+
+Le logo original existant est conservé. Le fichier exact /mnt/data/bosphoras-logo-anime-nuitee.svg n’est pas accessible dans cet environnement ; aucun équivalent animé retrouvé dans la recherche ciblée des téléchargements Bosphoras. Aucun dessin remplacé. Import, conservation de l’animation et rendu animé restent à tester avec le fichier original.
+Le tableau de bord indique une redirection logo vers https://www.bosphoras.com/travel, mais le lien observé sur le site est une ancre d’accueil : écart à faire vérifier par Nuitée.
+
+### Connexion, inscription, espace membre
+| Action | Résultat observé | Décision |
+| --- | --- | --- |
+| Connexion | Bouton « Se connecter » ouvre une fenêtre e-mail/mot de passe ou Google sur l’accueil | Pas d’URL distincte démontrée |
+| Inscription | « S’inscrire » change la fenêtre ; href observé # | Ne pas inventer /register |
+| Compte / réservations client | Texte de gestion des réservations présent ; espace authentifié non testé | Conserver l’entrée accueil, route exacte non vérifiée |
+| Réservations opérateur | https://connect.nuitee.com/booking/ dans Connect | Ne pas exposer comme espace client |
+| Assistance | /help-center dans le pied de page | Route fournisseur vérifiée |
+
+Connexion client affichée ; SSO désactivé. Aucun compte client, mot de passe ou lien magique créé. Aucun consentement explicite à la newsletter indépendante Bosphoras observé dans le formulaire d’inscription ; une inscription ou une réservation ne vaut pas consentement marketing.
+
+### Hôtels, vols, activités et attribution
+Produits du storefront : hôtels et vols ON / Live ; expériences affichées « — ». La ligne de marge expériences ne prouve pas l’accès à ce produit. Aucun lien activité supposé ni activation effectuée.
+
+Marges affichées, lues sans modification : hôtels 4 %, vols 2 %, expériences 10 %. Pas de majoration invités.
+
+Audit des générateurs réels : 88 destinations, 357 entrées éditoriales, 330 liens hôtels exacts, 317 hôtels fournisseurs distincts, 27 entrées sans correspondance directe, 0 correspondance ambiguë. Les 27 entrées utilisent la recherche générale ; liste complète dans travel-nuitee-direct-link-audit.json. Ce contrôle ne prouve pas les disponibilités de chaque hôtel.
+
+Les 9 correspondances Istanbul fonctionnent. Navigation réelle vers /hotels/lp6558f17c : The Peninsula Istanbul, adresse correcte, chambres et prix EUR. language=fr, currency=EUR et clientReference=bosphoras_istanbul_lp6558f17c conservés.
+
+La recherche de vols réelle a généré /flights/journeys avec adults, children, infants, maxStops, tripType, outOrigin, outDestination, outDate, inOrigin, inDestination, inDate et noms de villes, conformément au générateur existant. Test CDG–IST, aller-retour 29–30 décembre 2026, un adulte. Résultat final observé : 203 résultats triés par Meilleur, avec compagnies et prix ; aucune réservation effectuée. Aucun achat ni paiement exécuté ; commissions/payouts non validés par transaction réelle.
+
+### Validation commerciale
+Recherche LAS-3651 dans contact@bosphoras.com : trois résultats datés du 2 novembre, dont réponse Lina Elkhettar sur responsabilités, frais, liens éditoriaux, clientReference et domaine personnalisé. Aucun renouvellement plus récent trouvé dans ce dossier.
+
+reviewBy reste 2026-12-02T00:00:00Z, soit 03:00 à Istanbul le 2 décembre. Le garde-fou désactive les liens directs à cette échéance. Ne pas prolonger sans nouvelle preuve commerciale. Une nouvelle confirmation auprès de Nuitée reste nécessaire ; aucun message n’a été envoyé pendant cette séance.
+
+### Marketing Nuitée
+E-mails de réservation storefront toujours activés ; expéditeur no-reply@nuitee.com ; copies ON vers contact@bosphoras.com ; langue du voyageur ; assistance gérée par Nuitée. Relances de panier déjà ON, conservées. Page Automations : « No automations yet », possibilités décrites de déclencheurs réservation, conditions, délais, e-mails et webhooks.
+
+Cela démontre seulement un potentiel d’intégration événementielle. Export/API abonnés, champs de consentement, événements consentement/désinscription et synchronisation des exclusions n’ont pas été démontrés. Aucun transfert de contacts, automatisation ou campagne créé.
+
+### Newsletter Bosphoras indépendante
+Aucune variable TRAVEL_NEWSLETTER dans les vues Project et Shared de Vercel. Formulaire absent de la prévisualisation. Aucune base ou migration créée.
+
+Le code préparé prévoit consentement explicite et version, normalisation, double opt-in, états pending/confirmed/unsubscribed, jetons hachés, expiration de confirmation, limitation des demandes et mutations uniquement en POST. L’infrastructure SMTP et stockage, les accès privés/RLS, l’authentification expéditeur, la délivrabilité, la confirmation, la désinscription, la rétention et un destinataire de test contrôlé ne sont PAS validés. Aucun envoi. Les drapeaux d’activation restent absents.
+
+### Vercel et préservation
+Prévisualisation READY :
+https://bosphoras-o2jmemh05-cihans-projects-effb03c3.vercel.app
+
+Déploiement dpl_CaixdktBbQK6FvDyXL1H7vncpv4W, branche feature/travel-member-entry-20261129, commit b861ec09f49eb422b410a4732bfd14c644c7ffea.
+
+Production affichée Ready sur main, commit 6e820406ded646a2646bc83d3225a49f05dabe92 ; /travel → 307 /voyages → 200. Aucune suspension constatée. Le champ API live:false ne démontrait pas à lui seul une suspension.
+
+Liste des variables refusée au connecteur (403), vérification effectuée dans Chrome sans révéler de secret. Recherche NUITEE : seulement NUITEE_API_KEY, aucune variable de domaine/membre. Aucune variable changée. Aucun budget, option payante, déploiement production, commit/push ou autre partenaire modifié.
+
+### Tests mobile, desktop, langues et SEO
+Prévisualisation et accueil fournisseur inspectés sur ordinateur et à 390×844. Largeur document = largeur de défilement à 390 px, sans débordement horizontal observé. Captures conservées.
+
+Dix pages d’entrée localisées visitées : titres traduits, liens membres avec language, EUR et clientReference, canoniques localisées et alternates dix langues présents ; arabe RTL. Le HTML racine est initialement lang=fr dans app/layout.tsx puis corrigé après hydratation par DocumentLanguage ; relecture anglaise confirmée lang=en. Amélioration du balisage serveur à traiter séparément, sans modifier ici le domaine/site principal.
+
+22 tests existants réussis : 4 routage membre + 18 frontière de recherche / transmission des critères. Audit catalogue réussi avec l’import de rendu next/link neutralisé pour exécuter la fonction réelle bookingTarget ; ce n’est pas un test de rendu Next. Les captures du navigateur vérifient séparément le rendu visible.
+Nouveau build local complet non effectué : installation des dépendances interrompue par manque d’espace disque ; paquets Next incomplets créés pour cette séance supprimés. Le statut READY Vercel constitue la preuve de build existante.
+
+### Documentation et étapes restantes
+Ce fichier est préparé localement au chemin demandé docs/travel-member-marketing-integration.md et livré dans outputs/docs. Il n’a pas été poussé sur GitHub, afin de conserver le commit de référence et de ne pas déclencher de nouvelle construction facturable sans accord.
+
+1. Fournir l’accès au SVG animé original et tester son import.
+2. Confirmer avec Nuitée le comportement de l’ancien domaine et coordonner l’activation booking avec la mise en production approuvée.
+3. Vérifier l’espace client authentifié et le mécanisme exact de liens connexion/inscription.
+4. Renouveler la preuve commerciale avant le 2 décembre.
+5. Qualifier les 27 hôtels sans lien direct et terminer les validations de parcours/attribution sans achat non autorisé.
+6. Valider l’infrastructure et le consentement newsletter avant toute activation.
+
