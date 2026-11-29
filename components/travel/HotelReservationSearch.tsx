@@ -60,6 +60,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       setError(copy.chooseDates); return;
     }
     submitting.current = true; setBusy(true);
+    window.dispatchEvent(new Event('bosphoras:travel-search-start'));
     const hotel = findVerifiedHotelForPlace(data.place.description);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
@@ -80,7 +81,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       setSummary(`${hotel?.name || data.place.description} · ${date(data.checkin)} – ${date(data.checkout)}`);
       window.location.assign(body.url);
     } catch { setError(copy.searchFailed); }
-    finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); }
+    finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
   }, [fr, locale, origin, copy]);
 
   const search = useCallback((data: SearchPayload) => {

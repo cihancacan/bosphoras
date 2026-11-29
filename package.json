@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check",
+    "predev": "node scripts/prepare-travel-logo-layers.mjs",
+    "prebuild": "node scripts/prepare-travel-logo-layers.mjs && node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

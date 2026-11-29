@@ -80,7 +80,7 @@ export function TravelContextualSearch({locale,category,destinationName,destinat
     <div className="flex items-start gap-2"><Search size={20} className="mt-1 shrink-0 text-[#C23674]" aria-hidden="true"/>
      <p className="max-w-xl text-sm leading-6 text-[#5d7381]">{t.hotelNote}</p></div>
     <a href={getNuiteeWhiteLabelSearchHref(locale)} target="_blank" rel="sponsored noopener noreferrer"
-     onClick={()=>trackConversion('travel_booking_action',{service_id:'hotels',action:'nuitee_from_seo',language:locale})}
+     onClick={()=>{window.dispatchEvent(new Event('bosphoras:travel-search-start'));trackConversion('travel_booking_action',{service_id:'hotels',action:'nuitee_from_seo',language:locale});}}
      className={button}>{t.hotels}<ArrowRight size={17} aria-hidden="true"/></a>
    </div> : <>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

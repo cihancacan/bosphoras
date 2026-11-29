@@ -174,6 +174,7 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
     }
 
     onSearch();
+    window.dispatchEvent(new Event('bosphoras:travel-search-start'));
     window.location.assign(href);
   }
 

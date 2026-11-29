@@ -10,6 +10,7 @@ import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles 
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
 import { getNuiteeMemberHref } from '@/lib/travel/nuiteeWhiteLabel';
 import { TravelNewsletter } from './TravelNewsletter';
+import { AnimatedTravelLogo } from './AnimatedTravelLogo';
 import { NuiteeBookingSupport, reservationSupportId, reservationSupportLabel } from '@/components/travel/NuiteeBookingSupport';
 
 const labels:Record<TravelLocale,{
@@ -107,7 +108,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
   <header lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
    <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px] lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:font-sans lg:text-[#161616]">
     <Link href={bookingPageHref(locale)} className="inline-flex w-fit shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] lg:justify-self-start" aria-label="Bosphoras">
-      <Image src="/images/brand/logo-bosphoras-travel.png" width={452} height={78} alt="Bosphoras" unoptimized className="h-auto w-[155px] shrink-0 object-contain sm:w-[200px] lg:w-[184px] xl:w-[210px]"/>
+      <AnimatedTravelLogo className="w-[155px] sm:w-[200px] lg:w-[184px] xl:w-[210px]"/>
     </Link>
     <nav aria-label={label.book} className="hidden items-center justify-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
       {serviceNavigation?primaryServices.map(({id,title,active})=>
