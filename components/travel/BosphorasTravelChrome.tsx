@@ -147,8 +147,6 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#C23674]"/>{label.search}</button>}
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#C23674]"/>{label.destinations}</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#C23674]"/>{privateLabel}</button>}
-     <a href={loginHref || getNuiteeMemberHref(locale) || undefined} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><UserRound size={19} aria-hidden="true" className="text-[#C23674]"/>{loginHref?memberAction.login:memberLabels[locale]}</a>
-     {registerHref&&<a href={registerHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold text-[#922555]"><UserRound size={19} aria-hidden="true"/>{memberAction.register}</a>}
      <a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 py-2 text-sm font-medium"><Headphones size={19} className="text-[#C23674]"/>{helpLabel}</a>
      <button type="button" aria-expanded={menuLanguagesOpen} aria-controls="bosphoras-travel-menu-languages"
         onClick={()=>setMenuLanguagesOpen(v=>!v)}
@@ -159,6 +157,10 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
         <ChevronDown size={16} className={menuLanguagesOpen?'rotate-180':''} aria-hidden="true"/>
       </button>
       {menuLanguagesOpen&&<div id="bosphoras-travel-menu-languages" className="mt-1 rounded-lg border border-[#e8edef] bg-[#fafcfd]">{languages}</div>}
+      <div className="mt-4 border-t border-[#e8edef] pt-4">
+       <a href={loginHref || getNuiteeMemberHref(locale) || undefined} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#eadce4] bg-[#fff5f9] px-4 py-2 text-sm font-semibold text-[#922555] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674]"><UserRound size={19} aria-hidden="true"/>{loginHref?memberAction.login:memberLabels[locale]}</a>
+       {registerHref&&<a href={registerHref} onClick={()=>setMenuOpen(false)} className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#C23674] px-4 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23674]">{memberAction.register}</a>}
+      </div>
     </div>
    </div>}
   </header>
