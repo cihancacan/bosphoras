@@ -5,11 +5,12 @@ import Image from 'next/image';
 import { rememberTravelLanguage } from '@/lib/travel/languagePreference';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
+import { ArrowRight, CalendarCheck, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
 import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles, travelText } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
 import { getNuiteeMemberHref } from '@/lib/travel/nuiteeWhiteLabel';
 import { TravelNewsletter } from './TravelNewsletter';
+import { institutionalCopy } from './travelInstitutionalCopy';
 import { AnimatedTravelLogo } from './AnimatedTravelLogo';
 import { NuiteeBookingSupport, reservationSupportId, reservationSupportLabel } from '@/components/travel/NuiteeBookingSupport';
 
@@ -67,7 +68,8 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  const currentService=activeService==='homes'?'villas':activeService;
  const languageHref=(loc:TravelLocale)=>guideSlug!==undefined?travelHref(loc,guideSlug):bookingPageHref(loc,currentService);
  const exploreHref=travelHref(locale,'destinations');
- const helpHref=bookingSupport?`#${reservationSupportId}`:'mailto:contact@bosphoras.com';
+ const helpHref=bookingSupport?(guideSlug!==undefined?bookingPageHref(locale)+`#${reservationSupportId}`:`#${reservationSupportId}`):'mailto:contact@bosphoras.com';
+ const manageLabel=institutionalCopy[locale][0];
  const helpLabel=bookingSupport?reservationSupportLabel(locale):label.support;
  const privateLabel=serviceNavigation?privateTravelLabels[locale]:label.private;
  const primaryServices=[
@@ -127,6 +129,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
       </button>
       {languagesOpen&&<div id="bosphoras-travel-languages" className={'absolute top-[calc(100%+8px)] z-[60] w-[325px] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-[#e6e6e6] bg-white shadow-[0_18px_45px_rgba(0,0,0,0.1)] '+(locale==='ar'?'left-0':'right-0')}>{languages}</div>}
      </div>
+     {bookingSupport&&<a href={helpHref} aria-label={manageLabel} title={manageLabel} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-[#203b4c] hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><CalendarCheck size={19} strokeWidth={1.65} className="text-[#BF0D51]" aria-hidden="true"/><span className="hidden whitespace-nowrap 2xl:inline">{manageLabel}</span></a>}
      <a href={helpHref} aria-label={helpLabel} title={helpLabel} className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#161616] transition-colors hover:bg-[#f4f4f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:flex"><Headphones size={20} strokeWidth={1.65} aria-hidden="true"/></a>
      <span aria-hidden="true" className="hidden h-6 w-px bg-[#e6e6e6] lg:block"/>
      <a href={loginHref || getNuiteeMemberHref(locale) || undefined} aria-label={loginHref?memberAction.login:memberLabels[locale]} title={loginHref?memberAction.login:memberLabels[locale]}
@@ -149,6 +152,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#BF0D51]"/>{label.search}</button>}
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#BF0D51]"/>{label.destinations}</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#BF0D51]"/>{privateLabel}</button>}
+     {bookingSupport&&<a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold"><CalendarCheck size={19} className="text-[#BF0D51]" aria-hidden="true"/>{manageLabel}</a>}
      <a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 py-2 text-sm font-medium"><Headphones size={19} className="text-[#BF0D51]"/>{helpLabel}</a>
      <button type="button" aria-expanded={menuLanguagesOpen} aria-controls="bosphoras-travel-menu-languages"
         onClick={()=>setMenuLanguagesOpen(v=>!v)}
@@ -183,6 +187,8 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
  const t=labels[locale];
  const info=travelLanguageInfo.find(item=>item.code===locale)!;
  const home=bookingPageHref(locale);
+ const [manageLabel,brandHeading,bookingHeading,supportHeading,infoHeading,modelLabel,benefitsLabel,supportLabel,changesLabel,bookingTermsLabel]=institutionalCopy[locale];
+ const supportHref=bookingSupport?`#${reservationSupportId}`:'mailto:contact@bosphoras.com';
  const linkClass='flex min-h-10 items-center text-sm text-[#576b77] transition-colors hover:text-[#BF0D51]';
  const privacy=locale==='fr'?'/confidentialite':locale==='ru'?'/ru/politika-konfidentsialnosti':locale==='ar'?'/ar/privacy-policy':'/en/privacy-policy';
  const legal=locale==='fr'?'/mentions-legales':locale==='ru'?'/ru/pravovaya-informatsiya':locale==='ar'?'/ar/legal-notice':'/en/legal-notice';
@@ -218,44 +224,52 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
    <div className="container-editorial py-12 md:py-14">
     <TravelNewsletter locale={locale} privacyHref={privacy}/>
     {bookingSupport&&<NuiteeBookingSupport locale={locale}/>}
-    <div className="grid gap-7 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10">
-     <div>
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#e0e8ec] pb-6">
       <Link href={home} className="inline-flex items-center gap-2" aria-label="Bosphoras"><Image src="/images/brand/logo-bosphoras-travel.png" width={452} height={78} alt="Bosphoras" unoptimized className="h-auto w-[210px] max-w-full shrink-0 object-contain"/></Link>
-      <p className="mt-4 max-w-[340px] text-sm leading-6 text-[#607684]">{info.slogan}</p>
-      {!bookingSupport&&<p className="mt-3 max-w-[360px] text-xs leading-6 text-[#768b96]">{t.partnerInfo}</p>}
-     </div>
-     <div className="border-b border-[#e3eaee] pb-4 md:border-0 md:pb-0">
-      <h2 className="text-sm font-semibold text-[#203b4d]">{t.book}</h2>
-      <div className="mt-2 grid grid-cols-2 gap-x-4 md:block">
-       <a className={linkClass} href={getNuiteeMemberHref(locale) || undefined}>{memberLabels[locale]}</a>
-       <Link className={linkClass} href={bookingPageHref(locale,'flights')}>{t.flights}</Link>
-       <Link className={linkClass} href={bookingPageHref(locale,'hotels')}>{additionalBookingServicesPaused?hotelBookingLabels[locale]:t.stays}</Link>
-       {!additionalBookingServicesPaused&&(
-        <><Link className={linkClass} href={bookingPageHref(locale,'cars')}>{t.cars}</Link>
-        <Link className={linkClass} href={bookingPageHref(locale,'activities')}>{t.activities}</Link></>
-       )}
+      <p className="max-w-[340px] text-sm leading-6 text-[#607684]">{info.slogan}</p>
+    </div>
+    <nav aria-label={t.footer} className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-4 md:gap-8">
+     <div className="min-w-0">
+      <h2 className="text-sm font-bold text-[#203b4d]">{brandHeading}</h2>
+      <div className="mt-2">
+       <Link className={linkClass} href={home+'#travel-trust-promise'}>{modelLabel}</Link>
+       <Link className={linkClass} href={home+'#travel-trust-benefits'}>{benefitsLabel}</Link>
+       <Link className={linkClass} href={travelHref(locale,'destinations')}>{t.destinations}</Link>
+       <a className={linkClass} href="mailto:contact@bosphoras.com">{t.contact}</a>
       </div>
      </div>
-     <div className="border-b border-[#e3eaee] pb-4 md:border-0 md:pb-0">
-      <h2 className="text-sm font-semibold text-[#203b4d]">{t.explore}</h2>
-      <Link className={'mt-2 '+linkClass} href={travelHref(locale,'destinations')}>{t.destinations}</Link>
-      {!additionalBookingServicesPaused&&<Link className={linkClass} href={bookingPageHref(locale,'jets')}>{t.private} · {t.privateDesc}</Link>}
+     <div className="min-w-0">
+      <h2 className="text-sm font-bold text-[#203b4d]">{bookingHeading}</h2>
+      <div className="mt-2">
+       <Link className={linkClass} href={bookingPageHref(locale,'hotels')}>{additionalBookingServicesPaused?hotelBookingLabels[locale]:t.stays}</Link>
+       <Link className={linkClass} href={bookingPageHref(locale,'flights')}>{t.flights}</Link>
+       {bookingSupport&&<a className={linkClass} href={supportHref}>{manageLabel}</a>}
+       <a className={linkClass} href={getNuiteeMemberHref(locale) || undefined}>{memberLabels[locale]}</a>
+       {!additionalBookingServicesPaused&&<><Link className={linkClass} href={bookingPageHref(locale,'cars')}>{t.cars}</Link><Link className={linkClass} href={bookingPageHref(locale,'activities')}>{t.activities}</Link><Link className={linkClass} href={bookingPageHref(locale,'jets')}>{t.private} · {t.privateDesc}</Link></>}
+      </div>
      </div>
-     <div>
-      <h2 className="text-sm font-semibold text-[#203b4d]">{bookingSupport?t.legal:t.support}</h2>
-      {!bookingSupport&&<>
-        <a className={'mt-2 '+linkClass} href="mailto:contact@bosphoras.com">{t.contact}</a>
-        <a className={linkClass} href="mailto:contact@bosphoras.com">contact@bosphoras.com</a>
-        <p className="mt-3 text-xs font-medium text-[#657986]">{t.legal}</p>
-      </>}
-      <Link className={linkClass} href={privacy} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.privacy}{legalIsEnglish?' (EN)':''}</Link>
-      {!bookingSupport&&<Link className={linkClass} href={terms} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.terms}{legalIsEnglish?' (EN)':''}</Link>}
-      <Link className={linkClass} href={legal} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.legal}{legalIsEnglish?' (EN)':''}</Link>
-      <Link className={linkClass} href={travelHref(locale,'credits')}>
+     <div className="min-w-0">
+      <h2 className="text-sm font-bold text-[#203b4d]">{supportHeading}</h2>
+      <div className="mt-2">
+       <a className={linkClass} href={supportHref}>{bookingSupport?supportLabel:t.support}</a>
+       {bookingSupport&&<a className={linkClass} href={supportHref}>{changesLabel}</a>}
+       <a className={linkClass} href="mailto:contact@bosphoras.com">{t.contact}</a>
+       {!bookingSupport&&<p className="text-xs leading-5 text-[#768b96]">{t.partnerInfo}</p>}
+      </div>
+     </div>
+     <div className="min-w-0">
+      <h2 className="text-sm font-bold text-[#203b4d]">{infoHeading}</h2>
+      <div className="mt-2">
+       <Link className={linkClass} href={legal} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.legal}{legalIsEnglish?' (EN)':''}</Link>
+       <Link className={linkClass} href={privacy} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.privacy}{legalIsEnglish?' (EN)':''}</Link>
+       <Link className={linkClass} href={terms} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.terms}{legalIsEnglish?' (EN)':''}</Link>
+       {bookingSupport&&<a className={linkClass} href={supportHref}>{bookingTermsLabel}</a>}
+       <Link className={linkClass} href={travelHref(locale,'credits')}>
         {locale==='fr'?'Crédits photos':locale==='ru'?'Авторы фотографий':locale==='ar'?'حقوق الصور':locale==='de'?'Bildnachweise':locale==='tr'?'Fotoğraf kredileri':locale==='es'?'Créditos de fotos':locale==='zh'?'图片来源':locale==='pt'?'Créditos das fotos':locale==='it'?'Crediti fotografici':'Photo credits'}
-      </Link>
+       </Link>
+      </div>
      </div>
-    </div>
+    </nav>
      <nav aria-label={seoLabels[locale].collections} className="mt-9 grid gap-7 border-t border-[#e0e8ec] pt-8 md:grid-cols-2">
        {!additionalBookingServicesPaused&&<div>
          <h2 className="text-sm font-semibold text-[#203b4d]">{seoLabels[locale].collections}</h2>

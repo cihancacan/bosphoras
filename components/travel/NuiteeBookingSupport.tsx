@@ -1,6 +1,7 @@
 import { Headphones, Mail, Phone } from 'lucide-react';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import { getNuiteeWhiteLabelSearchHref } from '@/lib/travel/nuiteeWhiteLabel';
+import { institutionalCopy } from './travelInstitutionalCopy';
 
 export const reservationSupportId = 'assistance-reservation';
 
@@ -55,6 +56,7 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
       <p className="mt-2 text-sm text-[#4c6572]" lang={french ? 'fr' : 'en'}>
         {french ? 'Une question sur votre réservation ? Assistance 24 h/24 et 7 j/7.' : 'Questions about your booking? Support is available 24/7.'}
       </p>
+      <p className="mt-3 text-sm leading-6 text-[#4c6572]">{institutionalCopy[locale][10]}</p>
       <div className="mt-4 grid gap-3 border-t border-[#e4ecef] pt-3 md:grid-cols-2">
         <a href={mailto} className={linkClass + ' gap-2'}><Mail size={17} aria-hidden="true"/><span dir="ltr">{email}</span></a>
         <div>

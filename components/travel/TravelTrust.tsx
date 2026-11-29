@@ -399,7 +399,7 @@ const icons=[BadgePercent,CalendarCheck,Headphones,Globe2];
 const supportHref='#'+reservationSupportId;
 export function TravelTrust({locale}:{locale:TravelLocale}){
  const t=trustCopy[locale];
- return <section aria-label={t.label} className="mt-5 rounded-2xl border border-[#eadfe5] bg-white px-3 py-4 sm:px-5 md:mt-7 md:py-5" dir={locale==='ar'?'rtl':'ltr'}>
+ return <section id="travel-trust-benefits" aria-label={t.label} className="mt-5 scroll-mt-24 rounded-2xl border border-[#eadfe5] bg-white px-3 py-4 sm:px-5 md:mt-7 md:py-5" dir={locale==='ar'?'rtl':'ltr'}>
   <ul className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-x-5">
    {t.items.map(([title,description],i)=>{const Icon=icons[i];const content=<><Icon size={25} strokeWidth={1.65} className="mb-2 shrink-0 text-[#BF0D51]" aria-hidden="true"/><span className="block text-sm font-bold leading-snug text-[#203b4d] sm:text-[15px]">{title}</span><span className="mt-1 block text-xs leading-5 text-[#576b77] sm:text-[13px]">{description}</span></>;
     return <li key={i} className="min-w-0 px-1 text-center">{i===2?<a href={supportHref} className="flex h-full min-h-11 flex-col items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] hover:text-[#BF0D51]">{content}</a>:<div className="flex flex-col items-center">{content}</div>}</li>;
@@ -411,7 +411,7 @@ export function TravelTrustPromise({locale}:{locale:TravelLocale}){
  const t=trustCopy[locale];
  return <section className="border-b border-[#eee5e9] bg-white" aria-labelledby="travel-trust-promise">
   <div className="container-editorial py-7 text-center md:py-9">
-   <h2 id="travel-trust-promise" className="text-xl font-bold tracking-tight text-[#203b4d] md:text-2xl">{t.headline}</h2>
+   <h2 id="travel-trust-promise" className="scroll-mt-24 text-xl font-bold tracking-tight text-[#203b4d] md:text-2xl">{t.headline}</h2>
    <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-[#576b77]">{t.intro}</p>
   </div>
  </section>;
