@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check",
+    "prebuild": "node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -15,7 +15,8 @@
     "nuitee:coverage": "node -r ./scripts/register-ts.cjs scripts/nuitee-map-hotels.cjs",
     "nuitee:resolve": "node -r ./scripts/register-ts.cjs scripts/nuitee-map-hotels.cjs --lookup",
     "guides:check": "node -r ./scripts/register-ts.cjs scripts/check-guide-editorial.cjs",
-    "travel:seo:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-localized-seo.cjs"
+    "travel:seo:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-localized-seo.cjs",
+    "travel:member:check": "node -r ./scripts/register-ts.cjs --test scripts/check-travel-member-routing.cjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.6",

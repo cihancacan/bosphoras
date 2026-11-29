@@ -3,7 +3,30 @@
  * Only the supplier UI handles destination, hotel, dates, prices and checkout.
  * No intermediate Bosphoras search, iframe or third-party API requests.
  */
-export const NUITEE_WHITE_LABEL_ORIGIN = 'https://bosphoras.nuitee.link';
+export const NUITEE_LEGACY_ORIGIN = 'https://bosphoras.nuitee.link';
+export const NUITEE_CUSTOM_ORIGIN = 'https://booking.bosphoras.com';
+
+/** The new domain is opt-in only after DNS, TLS, routes and attribution have been verified.
+ * No arbitrary host, pathname, credentials or query can be configured as an origin. */
+export function resolveNuiteeOrigin(configured?: string, verified?: string): string {
+  if (verified !== 'true' || !configured) return NUITEE_LEGACY_ORIGIN;
+  try {
+    const url = new URL(configured.trim());
+    if (url.origin === NUITEE_CUSTOM_ORIGIN && url.pathname === '/' &&
+        !url.username && !url.password && !url.search && !url.hash && !url.port)
+      return NUITEE_CUSTOM_ORIGIN;
+  } catch {}
+  return NUITEE_LEGACY_ORIGIN;
+}
+export const NUITEE_WHITE_LABEL_ORIGIN = resolveNuiteeOrigin(
+  process.env.NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN,
+  process.env.NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED,
+);
+export const NUITEE_BOOKING_HOSTS = [new URL(NUITEE_WHITE_LABEL_ORIGIN).hostname];
+
+function isNuiteeCustomDomainLive(): boolean {
+  return NUITEE_WHITE_LABEL_ORIGIN === NUITEE_CUSTOM_ORIGIN;
+}
 
 export function getNuiteeProviderLocale(locale: string): string {
   return ['fr','en','ru','ar','de','tr','es','pt','it','zh'].includes(locale) ? locale : 'en';
@@ -29,7 +52,8 @@ export function getNuiteeExperiencesHref(): string | null {
   try {
     const url = new URL(configured);
     if (url.protocol !== 'https:') return null;
-    if (url.hostname !== 'bosphoras.nuitee.link' && !url.hostname.endsWith('.nuitee.link')) return null;
+    if (url.username || url.password || url.port) return null;
+    if (url.hostname !== 'bosphoras.nuitee.link' && !url.hostname.endsWith('.nuitee.link') && !(isNuiteeCustomDomainLive() && url.hostname === 'booking.bosphoras.com')) return null;
     return url.toString();
   } catch {
     return null;
@@ -48,7 +72,7 @@ export function getNuiteeMemberHref(locale: string, action: NuiteeMemberAction =
   if (configured) {
     try {
       const url = new URL(configured);
-      const allowed = url.hostname === 'bosphoras.nuitee.link' || url.hostname === 'booking.bosphoras.com';
+      const allowed = url.hostname === 'bosphoras.nuitee.link' || (isNuiteeCustomDomainLive() && url.hostname === 'booking.bosphoras.com');
       if (url.protocol === 'https:' && allowed && !url.username && !url.password && !url.port) {
         url.searchParams.set('language', getNuiteeProviderLocale(locale));
         url.searchParams.set('currency', 'EUR');

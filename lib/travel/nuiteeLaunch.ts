@@ -2,9 +2,9 @@ import mappings from '@/data/travel/nuiteeMappings.json';
 import resolvedHotelMappings from '@/data/travel/nuiteeResolvedMappings.json';
 import { hotelProviders, supplierResponsibilities, getHotelPartnerLinks, hotelPartnerKey, type HotelProvider, type HotelPartnerLink } from './hotelPartners';
 import type { NuiteeSearchConnection } from './nuiteeSearchHandoff';
-import { NUITEE_WHITE_LABEL_ORIGIN, getNuiteeWhiteLabelSearchHref } from './nuiteeWhiteLabel';
+import { NUITEE_WHITE_LABEL_ORIGIN, NUITEE_BOOKING_HOSTS, getNuiteeWhiteLabelSearchHref } from './nuiteeWhiteLabel';
 
-const bookingHosts = ['bosphoras.nuitee.link'];
+const bookingHosts = NUITEE_BOOKING_HOSTS;
 
 /** Supplier-verified bulk matches, separated from the nine hand-checked Istanbul hotels. */
 type VerifiedHotelIdentity = [destination: string, hotelName: string, supplierHotelId: string];
