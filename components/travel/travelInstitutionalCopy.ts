@@ -131,3 +131,47 @@ export const institutionalCopy:Record<TravelLocale,readonly [string,string,strin
     "如确认邮件中有管理链接，请使用该链接管理预订。如需更改、取消或退款，请联系客户支持并提供预订编号。"
   ]
 };
+
+// Compact, explicit labels for desktop and mobile navigation.
+export const bookingNavLabels:Record<TravelLocale,readonly [string,string]>={
+  "fr": [
+    "Mes réservations",
+    "Réservations"
+  ],
+  "en": [
+    "My bookings",
+    "Bookings"
+  ],
+  "de": [
+    "Meine Buchungen",
+    "Buchungen"
+  ],
+  "tr": [
+    "Rezervasyonlarım",
+    "Rezervasyonlar"
+  ],
+  "es": [
+    "Mis reservas",
+    "Reservas"
+  ],
+  "it": [
+    "Le mie prenotazioni",
+    "Prenotazioni"
+  ],
+  "pt": [
+    "Minhas reservas",
+    "Reservas"
+  ],
+  "ru": [
+    "Мои бронирования",
+    "Брони"
+  ],
+  "ar": [
+    "حجوزاتي",
+    "حجوزاتي"
+  ],
+  "zh": [
+    "我的预订",
+    "预订"
+  ]
+};

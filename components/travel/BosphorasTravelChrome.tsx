@@ -5,12 +5,12 @@ import Image from 'next/image';
 import { rememberTravelLanguage } from '@/lib/travel/languagePreference';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CalendarCheck, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
+import { ArrowRight, Ticket, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
 import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles, travelText } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
-import { getNuiteeMemberHref } from '@/lib/travel/nuiteeWhiteLabel';
+import { getNuiteeMemberHref, NUITEE_MANAGE_BOOKINGS_URL } from '@/lib/travel/nuiteeWhiteLabel';
 import { TravelNewsletter } from './TravelNewsletter';
-import { institutionalCopy } from './travelInstitutionalCopy';
+import { institutionalCopy, bookingNavLabels } from './travelInstitutionalCopy';
 import { AnimatedTravelLogo } from './AnimatedTravelLogo';
 import { NuiteeBookingSupport, reservationSupportId, reservationSupportLabel } from '@/components/travel/NuiteeBookingSupport';
 
@@ -70,6 +70,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  const exploreHref=travelHref(locale,'destinations');
  const helpHref=bookingSupport?(guideSlug!==undefined?bookingPageHref(locale)+`#${reservationSupportId}`:`#${reservationSupportId}`):'mailto:contact@bosphoras.com';
  const manageLabel=institutionalCopy[locale][0];
+ const [desktopBookings,mobileBookings]=bookingNavLabels[locale];
  const helpLabel=bookingSupport?reservationSupportLabel(locale):label.support;
  const privateLabel=serviceNavigation?privateTravelLabels[locale]:label.private;
  const primaryServices=[
@@ -108,9 +109,9 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  );
  return <>
   <header lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
-   <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px] lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:font-sans lg:text-[#161616]">
+   <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px] lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-4 lg:font-sans lg:text-[#161616]">
     <Link href={bookingPageHref(locale)} className="inline-flex w-fit shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:justify-self-start" aria-label="Bosphoras">
-      <AnimatedTravelLogo className="w-[155px] sm:w-[200px] lg:w-[184px] xl:w-[210px]"/>
+      <AnimatedTravelLogo className="w-[155px] sm:w-[200px] lg:w-[155px] xl:w-[184px] 2xl:w-[210px]"/>
     </Link>
     <nav aria-label={label.book} className="hidden items-center justify-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
       {serviceNavigation?primaryServices.map(({id,title,active})=>
@@ -129,7 +130,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
       </button>
       {languagesOpen&&<div id="bosphoras-travel-languages" className={'absolute top-[calc(100%+8px)] z-[60] w-[325px] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-[#e6e6e6] bg-white shadow-[0_18px_45px_rgba(0,0,0,0.1)] '+(locale==='ar'?'left-0':'right-0')}>{languages}</div>}
      </div>
-     {bookingSupport&&<a href={helpHref} aria-label={manageLabel} title={manageLabel} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-[#203b4c] hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><CalendarCheck size={19} strokeWidth={1.65} className="text-[#BF0D51]" aria-hidden="true"/><span className="hidden whitespace-nowrap 2xl:inline">{manageLabel}</span></a>}
+     {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} aria-label={manageLabel} className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-[#EADCE4] bg-[#FFF2F6] px-3 text-[13px] font-semibold text-[#9E0B43] transition-colors hover:border-[#BF0D51] hover:bg-[#FCE7EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:inline-flex 2xl:px-4">{desktopBookings}</a>}
      <a href={helpHref} aria-label={helpLabel} title={helpLabel} className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#161616] transition-colors hover:bg-[#f4f4f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:flex"><Headphones size={20} strokeWidth={1.65} aria-hidden="true"/></a>
      <span aria-hidden="true" className="hidden h-6 w-px bg-[#e6e6e6] lg:block"/>
      <a href={loginHref || getNuiteeMemberHref(locale) || undefined} aria-label={loginHref?memberAction.login:memberLabels[locale]} title={loginHref?memberAction.login:memberLabels[locale]}
@@ -152,7 +153,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#BF0D51]"/>{label.search}</button>}
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#BF0D51]"/>{label.destinations}</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#BF0D51]"/>{privateLabel}</button>}
-     {bookingSupport&&<a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold"><CalendarCheck size={19} className="text-[#BF0D51]" aria-hidden="true"/>{manageLabel}</a>}
+     {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold"><Ticket size={19} className="text-[#BF0D51]" aria-hidden="true"/>{manageLabel}</a>}
      <a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 py-2 text-sm font-medium"><Headphones size={19} className="text-[#BF0D51]"/>{helpLabel}</a>
      <button type="button" aria-expanded={menuLanguagesOpen} aria-controls="bosphoras-travel-menu-languages"
         onClick={()=>setMenuLanguagesOpen(v=>!v)}
@@ -173,10 +174,11 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
   <nav lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} aria-label={label.menu}
    className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e0e7ed] bg-white/95 shadow-[0_-4px_30px_rgba(20,49,70,0.06)] backdrop-blur-md lg:hidden"
    style={{paddingBottom:'max(env(safe-area-inset-bottom), 5px)'}}>
-   <div className={'mx-auto grid max-w-[550px] gap-0 '+(additionalBookingServicesPaused?'grid-cols-3':'grid-cols-4')}>
+   <div className={'mx-auto grid max-w-[550px] gap-0 '+(additionalBookingServicesPaused?(bookingSupport?'grid-cols-4':'grid-cols-3'):(bookingSupport?'grid-cols-5':'grid-cols-4'))}>
     <button type="button" onClick={searchClick} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#BF0D51]" aria-label={label.search}><Search size={22} strokeWidth={1.9}/><span className="text-[11px] font-semibold">{label.search}</span></button>
     <Link href={exploreHref} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#526878]"><Compass size={22} strokeWidth={1.75}/><span className="text-[11px] font-medium">{label.explore}</span></Link>
     {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#526878]" aria-label={label.private}><Plane size={22} strokeWidth={1.75}/><span className="text-[11px] font-medium">{label.private}</span></button>}
+    {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} aria-label={manageLabel} className="flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[#526878] transition-colors hover:text-[#BF0D51] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Ticket size={22} strokeWidth={1.75} aria-hidden="true"/><span className="max-w-full break-words text-center text-[10px] font-medium leading-tight sm:text-[11px]">{mobileBookings}</span></a>}
     <button type="button" onClick={()=>{setMenuOpen(v=>!v);setLanguagesOpen(false);setMenuLanguagesOpen(false);}} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#526878]" aria-label={label.menu}><Menu size={22} strokeWidth={1.75}/><span className="text-[11px] font-medium">{label.menu}</span></button>
    </div>
   </nav>
@@ -243,7 +245,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
       <div className="mt-2">
        <Link className={linkClass} href={bookingPageHref(locale,'hotels')}>{additionalBookingServicesPaused?hotelBookingLabels[locale]:t.stays}</Link>
        <Link className={linkClass} href={bookingPageHref(locale,'flights')}>{t.flights}</Link>
-       {bookingSupport&&<a className={linkClass} href={supportHref}>{manageLabel}</a>}
+       {bookingSupport&&<a className={linkClass} href={NUITEE_MANAGE_BOOKINGS_URL}>{manageLabel}</a>}
        <a className={linkClass} href={getNuiteeMemberHref(locale) || undefined}>{memberLabels[locale]}</a>
        {!additionalBookingServicesPaused&&<><Link className={linkClass} href={bookingPageHref(locale,'cars')}>{t.cars}</Link><Link className={linkClass} href={bookingPageHref(locale,'activities')}>{t.activities}</Link><Link className={linkClass} href={bookingPageHref(locale,'jets')}>{t.private} · {t.privateDesc}</Link></>}
       </div>

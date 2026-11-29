@@ -1,6 +1,6 @@
 import { Headphones, Mail, Phone } from 'lucide-react';
 import type { TravelLocale } from '@/lib/travel/i18n';
-import { getNuiteeWhiteLabelSearchHref } from '@/lib/travel/nuiteeWhiteLabel';
+import { getNuiteeWhiteLabelSearchHref, NUITEE_MANAGE_BOOKINGS_URL } from '@/lib/travel/nuiteeWhiteLabel';
 import { institutionalCopy } from './travelInstitutionalCopy';
 
 export const reservationSupportId = 'assistance-reservation';
@@ -69,6 +69,7 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-x-6">
+        <a href={NUITEE_MANAGE_BOOKINGS_URL} className={linkClass}>{institutionalCopy[locale][0]}</a>
         <a href={terms.toString()} className={linkClass}>{labels.terms}</a>
         <a href={cookies.toString()} className={linkClass}>{cookieLabels[locale]}</a>
       </div>

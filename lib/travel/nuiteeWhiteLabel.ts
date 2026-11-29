@@ -5,6 +5,8 @@
  */
 export const NUITEE_LEGACY_ORIGIN = 'https://bosphoras.nuitee.link';
 export const NUITEE_CUSTOM_ORIGIN = 'https://booking.bosphoras.com';
+// Direct account-owned reservation management URL confirmed by the site owner.
+export const NUITEE_MANAGE_BOOKINGS_URL = 'https://booking.bosphoras.com/manage-bookings';
 
 /** Verified public assistance section with Nuitée email and phone contacts. */
 export const NUITEE_SUPPORT_URL = 'https://www.bosphoras.com/voyages';
