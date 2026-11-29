@@ -60,5 +60,16 @@ const {resolveNewsletterOrigin,readNewsletterBody,newsletterMutationScope,smtpAc
   assert.ok(newsletterMailCopy[locale].confirmed&&newsletterMailCopy[locale].unsubscribed&&newsletterMailCopy[locale].privacyNotice,locale);
  }
  assert.ok(buildNewsletterMail('ar',origin,origin).html.includes('dir="rtl"'));
+ // Refuse to publish a visible but nonfunctional form in production.
+ if(process.env.VERCEL_ENV==='production'){
+  const env=process.env,visible=env.NEXT_PUBLIC_TRAVEL_NEWSLETTER_ENABLED==='true',enabled=env.TRAVEL_NEWSLETTER_ENABLED==='true';
+  assert.equal(visible,enabled,'Production newsletter UI and API flags must match');
+  if(enabled){
+   const reuse=env.TRAVEL_NEWSLETTER_USE_EXISTING_SMTP==='true';
+   const required={TRAVEL_NEWSLETTER_DATABASE_URL:env.TRAVEL_NEWSLETTER_DATABASE_URL,TRAVEL_NEWSLETTER_DATABASE_CA:env.TRAVEL_NEWSLETTER_DATABASE_CA,TRAVEL_NEWSLETTER_RATE_SECRET:env.TRAVEL_NEWSLETTER_RATE_SECRET,TRAVEL_NEWSLETTER_FROM:env.TRAVEL_NEWSLETTER_FROM,SMTP_HOST:env.TRAVEL_NEWSLETTER_SMTP_HOST||(reuse?env.SMTP_HOST:undefined),SMTP_USER:env.TRAVEL_NEWSLETTER_SMTP_USER||(reuse?env.SMTP_USER:undefined),SMTP_PASSWORD:env.TRAVEL_NEWSLETTER_SMTP_PASSWORD||(reuse?env.SMTP_PASS:undefined)};
+   for(const [name,value] of Object.entries(required))assert.ok(typeof value==='string'&&value.trim().length>0,'Missing production newsletter configuration: '+name);
+   console.log('Production newsletter required configuration present (values not logged)');
+  }else console.log('Production newsletter remains disabled by its feature flags');
+ }
  console.log('Newsletter boundary, confirmation GET and 10 localized email templates passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
