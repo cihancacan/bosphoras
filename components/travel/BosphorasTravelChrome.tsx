@@ -31,6 +31,13 @@ const labels:Record<TravelLocale,{
 };
 
 // Account navigation deliberately opens the verified supplier home, not an unverified login route.
+const memberActions:Record<TravelLocale,{login:string;register:string}>={
+ fr:{login:'Connexion',register:'S’inscrire'},en:{login:'Sign in',register:'Sign up'},
+ ru:{login:'Войти',register:'Регистрация'},ar:{login:'تسجيل الدخول',register:'إنشاء حساب'},
+ de:{login:'Anmelden',register:'Registrieren'},tr:{login:'Giriş yap',register:'Kayıt ol'},
+ es:{login:'Iniciar sesión',register:'Registrarse'},zh:{login:'登录',register:'注册'},
+ pt:{login:'Entrar',register:'Criar conta'},it:{login:'Accedi',register:'Registrati'}
+};
 const memberLabels:Record<TravelLocale,string>={
  fr:'Espace membre',en:'My account',ru:'Личный кабинет',ar:'حسابي',de:'Mein Konto',
  tr:'Hesabım',es:'Mi cuenta',zh:'我的账户',pt:'Minha conta',it:'Il mio account'
@@ -53,6 +60,8 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  const [languagesOpen,setLanguagesOpen]=useState(false);
  const [menuLanguagesOpen,setMenuLanguagesOpen]=useState(false);
  const label=labels[locale];
+ const loginHref=getNuiteeMemberHref(locale,'login'), registerHref=getNuiteeMemberHref(locale,'register');
+ const memberAction=memberActions[locale];
  const hotelLabel=additionalBookingServicesPaused?hotelBookingLabels[locale]:label.stays;
  const currentService=activeService==='homes'?'villas':activeService;
  const languageHref=(loc:TravelLocale)=>guideSlug!==undefined?travelHref(loc,guideSlug):bookingPageHref(loc,currentService);
@@ -109,11 +118,12 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
       {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="min-h-11 text-sm font-medium text-[#4a6271] hover:text-[#C23674]">{privateLabel}</button>}
     </nav>
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-     <a href={getNuiteeMemberHref(locale) || undefined} aria-label={memberLabels[locale]} title={memberLabels[locale]}
+     <a href={loginHref || getNuiteeMemberHref(locale) || undefined} aria-label={loginHref?memberAction.login:memberLabels[locale]} title={loginHref?memberAction.login:memberLabels[locale]}
        className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#203b4c] transition-colors hover:bg-[#fff0f6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] md:border md:border-[#e4eaee] md:px-3">
        <UserRound size={20} strokeWidth={1.8} className="shrink-0 text-[#C23674]" aria-hidden="true"/>
-       <span className="hidden md:inline">{memberLabels[locale]}</span>
+       <span className="hidden md:inline">{loginHref?memberAction.login:memberLabels[locale]}</span>
      </a>
+     {registerHref&&<a href={registerHref} className="hidden min-h-11 items-center rounded-lg bg-[#C23674] px-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23674] xl:inline-flex">{memberAction.register}</a>}
      <div className="relative hidden sm:block">
       <button type="button" aria-expanded={languagesOpen} aria-label={label.languages} aria-controls="bosphoras-travel-languages"
         onClick={()=>{setLanguagesOpen(v=>!v);setMenuOpen(false);}}
@@ -137,7 +147,8 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#C23674]"/>{label.search}</button>}
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#C23674]"/>{label.destinations}</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#C23674]"/>{privateLabel}</button>}
-     <a href={getNuiteeMemberHref(locale) || undefined} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><UserRound size={19} aria-hidden="true" className="text-[#C23674]"/>{memberLabels[locale]}</a>
+     <a href={loginHref || getNuiteeMemberHref(locale) || undefined} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><UserRound size={19} aria-hidden="true" className="text-[#C23674]"/>{loginHref?memberAction.login:memberLabels[locale]}</a>
+     {registerHref&&<a href={registerHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold text-[#922555]"><UserRound size={19} aria-hidden="true"/>{memberAction.register}</a>}
      <a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 py-2 text-sm font-medium"><Headphones size={19} className="text-[#C23674]"/>{helpLabel}</a>
      <button type="button" aria-expanded={menuLanguagesOpen} aria-controls="bosphoras-travel-menu-languages"
         onClick={()=>setMenuLanguagesOpen(v=>!v)}
