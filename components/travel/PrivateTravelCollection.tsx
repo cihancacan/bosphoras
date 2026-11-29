@@ -455,11 +455,11 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
     <div className={`${raleway.variable} ${presentation.page}`}>
       <BosphorasTravelHeader locale={locale} activeService={privateOpen?privateChoice:service} onPrivate={()=>setPrivateOpen(true)} bookingSupport serviceNavigation/>
       <main lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="bg-white pt-[66px] text-[#172c3c] md:pt-[74px]">
-        <section id="private-travel-top" className={'relative isolate bg-[#f5f8fa] pb-11 pt-8 md:pb-16 md:pt-12 '+
+        <section id="private-travel-top" className={'relative isolate bg-[#FAF8F9] pb-11 pt-8 md:pb-16 md:pt-12 '+
           (searchHasPopovers?'z-10':'overflow-hidden')}>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[465px] bg-cover bg-center md:h-[455px]"
             aria-hidden="true"
-            style={{backgroundImage:"linear-gradient(180deg,rgba(7,30,45,0.69) 0%,rgba(9,38,53,0.42) 58%,#f5f8fa 100%),url('/images/travel/saint-tropez-premium/destination/saint-tropez-pampelonne-bay.webp')"}}/>
+            style={{backgroundImage:"linear-gradient(180deg,rgba(7,30,45,0.69) 0%,rgba(9,38,53,0.42) 58%,#FAF8F9 100%),url('/images/travel/saint-tropez-premium/destination/saint-tropez-pampelonne-bay.webp')"}}/>
           <div className="container-editorial relative z-10">
             <div className="mb-6 md:mb-8">
               <h1 className="max-w-5xl text-[2rem] font-bold leading-[1.12] tracking-[-0.035em] text-white drop-shadow-[0_3px_18px_rgba(5,20,30,0.24)] sm:text-[2.5rem] md:text-[3.3rem]">
@@ -478,9 +478,9 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                     return (
                       <button type="button" key={id} role="tab" aria-selected={active} aria-controls="travel-service-panel"
                         onClick={()=>choose(id)}
-                        className={'relative flex min-h-[73px] min-w-0 flex-col items-center justify-center gap-1.5 border-b-[3px] px-0.5 py-2 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#0b6a9e] sm:min-h-[80px] sm:px-3 sm:text-sm '+
-                          (active?'border-[#0475ad] bg-[#f1f8fc] text-[#005f93]':'border-transparent text-[#536a77] hover:bg-[#f4f8fb]')}>
-                        <Icon size={25} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-[#C23674] sm:h-7 sm:w-7"/>
+                        className={'relative flex min-h-[73px] min-w-0 flex-col items-center justify-center gap-1.5 border-b-[3px] px-0.5 py-2 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#BF0D51] sm:min-h-[80px] sm:px-3 sm:text-sm '+
+                          (active?'border-[#BF0D51] bg-[#FFF2F6] text-[#9E0B43]':'border-transparent text-[#536a77] hover:bg-[#FFF7FA]')}>
+                        <Icon size={25} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-[#BF0D51] sm:h-7 sm:w-7"/>
                         <span className="block max-w-full whitespace-normal">{label}</span>
                       </button>
                     );
@@ -499,7 +499,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       const label=id==='hotels'?copy.hotelsShort:id==='villas'?copy.villaShort:copy.chaletShort;
                       return <button type="button" key={id} aria-pressed={service===id} onClick={()=>choose(id)}
                         className={'min-h-[48px] border-b-[3px] px-2 py-2 text-center text-[13px] font-semibold transition-colors sm:text-sm '+
-                          (service===id?'border-[#0475ad] text-[#006dad]':'border-transparent text-[#4f6371] hover:text-[#006dad]')}>
+                          (service===id?'border-[#BF0D51] text-[#BF0D51]':'border-transparent text-[#4f6371] hover:text-[#BF0D51]')}>
                         {label}
                       </button>;
                     })}
@@ -510,7 +510,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                     {(['cars','transfers'] as const).map(id=><button type="button" key={id}
                       aria-pressed={service===id} onClick={()=>choose(id)}
                       className={'min-h-[48px] border-b-[3px] px-2 py-2 text-center text-[13px] font-semibold transition-colors sm:text-sm '+
-                        (service===id?'border-[#0475ad] text-[#006dad]':'border-transparent text-[#4f6371] hover:text-[#006dad]')}>
+                        (service===id?'border-[#BF0D51] text-[#BF0D51]':'border-transparent text-[#4f6371] hover:text-[#BF0D51]')}>
                       {id==='cars'?copy.rentalShort:copy.transferShort}
                     </button>)}
                   </div>
@@ -522,7 +522,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       <button type="button" key={mode} aria-pressed={tripType===mode}
                         onClick={()=>setTripType(mode)}
                         className={'min-h-[48px] border-b-[3px] px-1.5 py-2 text-center text-[12px] font-semibold leading-snug transition-colors sm:text-sm '+
-                          (tripType===mode?'border-[#0475ad] text-[#006dad]':'border-transparent text-[#4f6371] hover:text-[#006dad]')}>
+                          (tripType===mode?'border-[#BF0D51] text-[#BF0D51]':'border-transparent text-[#4f6371] hover:text-[#BF0D51]')}>
                         {mode==='round'?tr.roundTrip:mode==='one'?tr.oneWay:copy.multiCity}
                       </button>
                     ))}
@@ -533,7 +533,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                 {isFlight&&!showNuiteeFlightSearch&&tripType!=='multi'&&(
                   <div className="mb-4 flex justify-end">
                     <button type="button" onClick={()=>{setOrigin(destination);setDestination(origin);}}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#076c9f] hover:bg-[#ecf6fa]">
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#BF0D51] hover:bg-[#FFF2F6]">
                       <ArrowLeftRight size={16} aria-hidden="true"/>{copy.swap}
                     </button>
                   </div>
@@ -546,7 +546,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       {([{id:'skippered' as const,label:privateLabels.skippered},{id:'crewed' as const,label:privateLabels.crewed}]).map(option=>(
                         <button type="button" key={option.id} aria-pressed={yachtType===option.id}
                           onClick={()=>setYachtType(option.id)} className={'min-h-11 rounded-lg border px-4 py-2 text-sm font-medium '+
-                          (yachtType===option.id?'border-[#0475ad] bg-[#eef7fb] text-[#005f93]':'border-[#dde6ec] text-[#4d6472]')}>
+                          (yachtType===option.id?'border-[#BF0D51] bg-[#FFF2F6] text-[#9E0B43]':'border-[#dde6ec] text-[#4d6472]')}>
                           {option.label}
                         </button>
                       ))}
@@ -576,13 +576,13 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                         <span className={labelClass}><MapPin size={14} aria-hidden="true"/>{copy.flightArrival}</span>
                         <input className={fieldClass} name="to" required maxLength={120} placeholder="Istanbul" />
                       </label>
-                      <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0071ad] px-6 py-3 text-sm font-semibold text-white hover:bg-[#005b90] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071ad]">
+                      <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51]">
                         <Search size={18} aria-hidden="true"/>{kiwitaxiPriceLabel[baseLocale]}
                       </button>
                     </form>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-[#637782]">
                       <p>{kiwitaxiCopy[baseLocale]}</p>
-                      <Link href={transferHref[locale]} className="font-semibold text-[#006dad] underline" onClick={()=>trackAction('mobility')}>
+                      <Link href={transferHref[locale]} className="font-semibold text-[#BF0D51] underline" onClick={()=>trackAction('mobility')}>
                         Bosphoras Mobility
                       </Link>
                     </div>
@@ -613,7 +613,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       </div>
                       <Link href={actionHref} rel={isExternal?'sponsored noopener noreferrer':undefined}
                         onClick={()=>trackAction(isHotel?'nuitee_hotels':isTransfer?'mobility': 'partner')}
-                        className="inline-flex min-h-[64px] items-center justify-center gap-2 rounded-xl bg-[#0071ad] px-6 py-4 text-center text-sm font-semibold text-white shadow-[0_4px_15px_rgba(0,113,173,0.16)] transition-colors hover:bg-[#005b90] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071ad]">
+                        className="inline-flex min-h-[64px] items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-4 text-center text-sm font-semibold text-white shadow-[0_4px_15px_rgba(0,113,173,0.16)] transition-colors hover:bg-[#9E0B43] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51]">
                         <Search size={18} aria-hidden="true"/><span className="whitespace-nowrap">{buttonLabel}</span>
                       </Link>
                     </div>
@@ -687,7 +687,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                               <p className="text-sm font-semibold text-[#234557]">{copy.flightSegment} {i+1}</p>
                               <button type="button" aria-label={copy.swap}
                                 onClick={()=>setFlightLegs(current=>current.map((l,j)=>j===i?{...l,from:l.to,to:l.from}:l))}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#076c9f] hover:bg-[#e9f4f9]">
+                                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#BF0D51] hover:bg-[#e9f4f9]">
                                 <ArrowLeftRight size={16} aria-hidden="true"/>{copy.swap}
                               </button>
                             </div>
@@ -734,7 +734,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       <div className="mt-4 flex flex-wrap items-center gap-4">
                         <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-[#385162]">
                           <input type="checkbox" checked={returnSame} onChange={e=>setReturnSame(e.target.checked)}
-                            className="h-4 w-4 accent-[#0475ad]"/>{ux.samePlace}
+                            className="h-4 w-4 accent-[#BF0D51]"/>{ux.samePlace}
                         </label>
                         <label className="flex items-center gap-2 text-xs text-[#536575]">
                           <Clock3 size={14} aria-hidden="true"/>{ux.pickupTime}
@@ -761,7 +761,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                               <button type="button" key={option.id} aria-pressed={homeCollection===option.id}
                                 onClick={()=>setHomeCollection(option.id)}
                                 className={'min-h-11 rounded-lg border px-4 py-2 text-sm '+
-                                  (homeCollection===option.id?'border-[#0475ad] bg-[#eff8fc] text-[#00618e]':'border-[#dde6eb] bg-white text-[#4d6270]')}>
+                                  (homeCollection===option.id?'border-[#BF0D51] bg-[#eff8fc] text-[#00618e]':'border-[#dde6eb] bg-white text-[#4d6270]')}>
                                 {option.label}
                               </button>
                             ))}
@@ -776,7 +776,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                         {isFlight?tr.flightsNote:isCar?ux.carInfo:copy.pending}
                       </p>
                       <Link href={inquiryHref} onClick={()=>trackAction('private_enquiry')}
-                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0071ad] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_4px_15px_rgba(0,113,173,0.16)] transition-colors hover:bg-[#005b90]">
+                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_4px_15px_rgba(0,113,173,0.16)] transition-colors hover:bg-[#9E0B43]">
                         <Search size={18} aria-hidden="true"/>{buttonLabel}<ArrowRight size={16} aria-hidden="true"/>
                       </Link>
                     </div>
@@ -789,9 +789,9 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
             <section id="travel-private-section" aria-label={copy.privateAccess} className="mt-5 scroll-mt-[92px] overflow-hidden rounded-2xl border border-[#dae6ec] bg-white shadow-[0_6px_25px_rgba(20,49,70,0.055)]">
               <button type="button" aria-expanded={privateOpen} aria-controls="travel-private-options"
                 onClick={()=>setPrivateOpen(open=>!open)}
-                className="flex min-h-[84px] w-full items-center justify-between gap-4 px-5 py-4 text-start transition-colors hover:bg-[#f8fbfd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0071ad]">
+                className="flex min-h-[84px] w-full items-center justify-between gap-4 px-5 py-4 text-start transition-colors hover:bg-[#f8fbfd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#BF0D51]">
                 <span className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff0f6] text-[#C23674]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF2F6] text-[#BF0D51]">
                     <Plane size={20} strokeWidth={1.6} aria-hidden="true"/>
                   </span>
                   <span>
@@ -811,9 +811,9 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                           setPrivateChoice(id as 'jets'|'helicopters'|'yachts');
                           trackConversion('travel_service_selected',{service_id:id,language:locale,section:'private_travel'});
                         }}
-                        className={'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center text-xs font-semibold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071ad] sm:min-h-[95px] sm:text-sm '+
-                          (privateChoice===id?'border-[#0475ad] bg-[#edf7fc] text-[#006ba4]':'border-[#e1e9ee] bg-white text-[#324d5e] hover:border-[#83b5ce]')}>
-                        <Icon size={24} strokeWidth={1.7} aria-hidden="true" className="text-[#C23674]"/>{tr.services[id].label}
+                        className={'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center text-xs font-semibold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51] sm:min-h-[95px] sm:text-sm '+
+                          (privateChoice===id?'border-[#BF0D51] bg-[#edf7fc] text-[#006ba4]':'border-[#e1e9ee] bg-white text-[#324d5e] hover:border-[#83b5ce]')}>
+                        <Icon size={24} strokeWidth={1.7} aria-hidden="true" className="text-[#BF0D51]"/>{tr.services[id].label}
                       </button>
                     ))}
                   </div>
@@ -829,7 +829,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                           {([{id:'skippered' as const,label:privateLabels.skippered},{id:'crewed' as const,label:privateLabels.crewed}]).map(choice=>(
                             <button type="button" key={choice.id} aria-pressed={privateYachtType===choice.id}
                               onClick={()=>setPrivateYachtType(choice.id)}
-                              className={'min-h-11 rounded-lg border px-4 py-2 text-sm font-medium '+(privateYachtType===choice.id?'border-[#0475ad] bg-white text-[#006ba4]':'border-[#dce6ec] bg-white text-[#526b79]')}>
+                              className={'min-h-11 rounded-lg border px-4 py-2 text-sm font-medium '+(privateYachtType===choice.id?'border-[#BF0D51] bg-white text-[#006ba4]':'border-[#dce6ec] bg-white text-[#526b79]')}>
                               {choice.label}
                             </button>
                           ))}
@@ -840,7 +840,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                         <a href={privateApprovedHref} rel={usePrivateCosmosSearch?undefined:'sponsored noopener noreferrer'}
                           onClick={()=>trackConversion('travel_booking_action',{service_id:privateChoice,action:usePrivateCosmosSearch?'cosmos_yachts':'private_partner',language:locale})}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0071ad] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#005b90]">
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#9E0B43]">
                           {usePrivateCosmosSearch?cosmosSearchLabel:privateLabels.redirect}<ArrowRight size={17} aria-hidden="true"/>
                         </a>
                         <p className="text-xs leading-5 text-[#667a85]">{copy.partnerIntro}</p>
@@ -883,7 +883,7 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                           </p>
                           <Link href={privateInquiryHref}
                             onClick={()=>trackConversion('travel_booking_action',{service_id:privateChoice,action:'private_enquiry',language:locale})}
-                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0071ad] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#005b90]">
+                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#9E0B43]">
                             {ux.requestQuote}<ArrowRight size={17} aria-hidden="true"/>
                           </Link>
                         </div>

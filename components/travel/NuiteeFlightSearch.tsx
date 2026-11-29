@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowLeftRight, PlaneLanding, PlaneTakeoff, Search } from 'lucide-react';
 import { getNuiteeFlightSearchHref, type FlightCabin, type FlightLeg, type FlightTrip, type SearchAirport } from '@/lib/travel/nuiteeFlightSearch';
 
+import { SearchMaskIndicator as ImageMarker } from './SearchMaskIndicator';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
 import { isTravelLocale } from '@/lib/travel/i18n';
 import { FlightSearchDateField } from './FlightSearchDateField';
@@ -124,6 +125,14 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
   const [cabin, setCabin] = useState<FlightCabin>('all');
   const [error, setError] = useState('');
   const [today, setToday] = useState('');
+  const [departing,setDeparting]=useState(false);
+  const handoffTimer=useRef<number|undefined>();
+  const departingRef=useRef(false);
+  useEffect(()=>{
+    const restore=(event:PageTransitionEvent)=>{if(event.persisted){departingRef.current=false;setDeparting(false);}};
+    window.addEventListener('pageshow',restore);
+    return()=>{window.clearTimeout(handoffTimer.current);window.removeEventListener('pageshow',restore);if(departingRef.current)window.dispatchEvent(new Event('bosphoras:travel-search-end'));};
+  },[]);
 
   useEffect(() => {
     setToday(new Date().toLocaleDateString('sv-SE'));
@@ -151,6 +160,7 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(departingRef.current)return;
     const childrenAges = passengers.children.filter((age): age is number => age !== null);
     if (childrenAges.length !== passengers.children.length) {
       setError(copy.childAgeRequired);
@@ -174,8 +184,12 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
     }
 
     onSearch();
+    departingRef.current=true;setDeparting(true);
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
-    window.location.assign(href);
+    const depart=()=>{try{window.location.assign(href);}catch{departingRef.current=false;setDeparting(false);setError(copy.invalidFlight);window.dispatchEvent(new Event('bosphoras:travel-search-end'));}};
+    // One short visual takeoff, never delay reduced-motion users.
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)depart();
+    else handoffTimer.current=window.setTimeout(depart,700);
   }
 
   const displayedLegs = trip === 'multi' ? legs : legs.slice(0, 1);
@@ -199,7 +213,7 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
               }}/>
           </div>
           <button type="button" onClick={() => setLeg(index, {from: leg.to, to: leg.from})}
-            className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-medium text-[#076c9f] hover:bg-[#ecf6fa]">
+            className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-medium text-[#BF0D51] hover:bg-[#FFF2F6]">
             <ArrowLeftRight size={16} aria-hidden="true"/>{labels.swap}
           </button>
         </fieldset>
@@ -207,7 +221,7 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
       {trip === 'multi'&&(
         <div className="flex flex-wrap gap-2">
           {legs.length < 5&&<button type="button" onClick={() => setLegs(previous => [...previous, {...emptyLeg, from: previous[previous.length - 1].to}])}
-            className="rounded-lg border border-[#b8d4e1] px-3 py-2 text-sm font-semibold text-[#026b9d]">+ {labels.add}</button>}
+            className="rounded-lg border border-[#E9D5DE] px-3 py-2 text-sm font-semibold text-[#BF0D51]">+ {labels.add}</button>}
           {legs.length > 2&&<button type="button" onClick={() => setLegs(previous => previous.slice(0, -1))}
             className="rounded-lg border border-[#dde6ec] px-3 py-2 text-sm text-[#4e6473]">{labels.remove}</button>}
         </div>
@@ -218,8 +232,8 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
         <FlightSearchCabin value={cabin} onChange={setCabin} label={labels.cabin} fieldClass={fieldClass} labelClass={labelClass}
           rtl={locale === 'ar'} options={{ all: french ? 'Toutes les classes' : 'All cabins',
             Economy: labels.economy, Business: labels.business, First: labels.first }}/>
-        <button type="submit" className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-xl bg-[#0071ad] px-6 py-3 text-sm font-semibold text-white hover:bg-[#005b90]">
-          <Search size={18} aria-hidden="true"/>{copy.flightSearch}
+        <button type="submit" disabled={departing} aria-busy={departing} className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#9E0B43] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51] disabled:cursor-wait">
+          {departing?<ImageMarker/>:<Search size={18} aria-hidden="true"/>}{copy.flightSearch}
         </button>
       </div>
       {error&&<p role="alert" className="text-sm text-[#a23121]">{error}</p>}

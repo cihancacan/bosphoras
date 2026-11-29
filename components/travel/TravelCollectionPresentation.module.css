@@ -53,7 +53,7 @@
 .calendarCaption { position: relative; display: flex; min-height: 34px; align-items: center; justify-content: center; }
 .calendarHeading { white-space: nowrap; font-size: 15px; font-weight: 750; }
 .calendarArrow { position: absolute; top: 3px; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; }
-.calendarArrow:hover { background: #f2efff; }
+.calendarArrow:hover { background: #FFF2F6; }
 .calendarArrow:disabled { color: #a0a9b4; }
 .calendarPrevious { inset-inline-start: 0; }
 .calendarNext { inset-inline-end: 0; }
@@ -61,12 +61,12 @@
 .weekday { width: var(--calendar-day); height: 30px; text-align: center; font-size: 12px; font-weight: 700; color: #58697c; }
 .calendarCell { display: grid; width: var(--calendar-day); height: var(--calendar-row); place-items: center; }
 .calendarDay { width: 30px; height: min(30px, var(--calendar-row)); border-radius: 50%; text-align: center; font-size: 13px; font-weight: 650; }
-.calendarDay:not(:disabled):hover { background: #eeeaff; }
-.calendarDay:focus-visible, .calendarArrow:focus-visible { outline: 2px solid #6555cd; outline-offset: 1px; }
-.today { color: #5140bd; }
+.calendarDay:not(:disabled):hover { background: #FCE7EF; }
+.calendarDay:focus-visible, .calendarArrow:focus-visible { outline: 2px solid #BF0D51; outline-offset: 1px; }
+.today { color: #BF0D51; }
 .unavailableDate { color: #9aa7b4; }
-.bookedDate, .calendarDay.bookedDate:hover { background: #6555cd; color: #fff; }
-.betweenDates { width: 100%; border-radius: 0; background: #eeeaff; color: #3c307d; }
+.bookedDate, .calendarDay.bookedDate:hover { background: #BF0D51; color: #fff; }
+.betweenDates { width: 100%; border-radius: 0; background: #FCE7EF; color: #9E0B43; }
 .calendarInstruction { border-top: 1px solid #edf2f4; padding: 9px 12px; color: #536d78; font-size: 12px; }
 
 .travelersPopover {
@@ -83,11 +83,11 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid #bed4df;
+  border: 1px solid #E9D5DE;
   border-radius: 8px;
-  color: #076c9f;
+  color: #BF0D51;
 }
-.counter:not(:disabled):hover { background: #eef7fb; }
+.counter:not(:disabled):hover { background: #FFF2F6; }
 .counter:disabled { border-color: #e4eaee; color: #8495a3; }
 
 .cabinMenu { min-width: var(--radix-select-trigger-width); padding: 4px; }
@@ -104,4 +104,4 @@
   font-weight: 650;
   outline: none;
 }
-.cabinOption[data-highlighted] { background: #edf7fb; color: #005f93; }
+.cabinOption[data-highlighted] { background: #FFF2F6; color: #9E0B43; }

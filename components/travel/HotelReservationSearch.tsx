@@ -5,6 +5,7 @@ import Script from 'next/script';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Check, Headphones, LockKeyhole, Search, SlidersHorizontal } from 'lucide-react';
+import { SearchMaskIndicator } from './SearchMaskIndicator';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
 import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
 import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
@@ -60,6 +61,8 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       setError(copy.chooseDates); return;
     }
     submitting.current = true; setBusy(true);
+    const startedAt=performance.now();
+    let navigating=false;
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
     const hotel = findVerifiedHotelForPlace(data.place.description);
     const controller = new AbortController();
@@ -79,9 +82,14 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       setBookingUrl(body.url); setPending(null);
       const date = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(fr ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short' });
       setSummary(`${hotel?.name || data.place.description} · ${date(data.checkin)} – ${date(data.checkout)}`);
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const remaining=Math.max(0,700-(performance.now()-startedAt));
+        if(remaining)await new Promise<void>(resolve=>window.setTimeout(resolve,remaining));
+      }
+      navigating=true;
       window.location.assign(body.url);
-    } catch { setError(copy.searchFailed); }
-    finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
+    } catch { navigating=false;setError(copy.searchFailed); }
+    finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); if(!navigating)window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
   }, [fr, locale, origin, copy]);
 
   const search = useCallback((data: SearchPayload) => {
@@ -119,7 +127,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     widget.current.replaceChildren();
     try {
       sdk.init({ domain: new URL(origin).hostname, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
-      sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#172b2c', onSearchClick: search });
+      sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search });
       setWidgetReady(true);
     } catch { setError(copy.engineFailed); }
     const element = widget.current;
@@ -155,7 +163,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             {pending.plan.children.map((age, index) => <label key={index} className={s.childAllocation}>{fr ? `Enfant ${index + 1} · ${age} ans` : `Child ${index + 1} · age ${age}`}<select required value={childRooms[index]} onChange={event => setChildRooms(current => current.map((value, i) => i === index ? event.target.value : value))}><option value="">{fr ? 'Choisir la chambre…' : 'Choose room…'}</option>{roomAdults.map((_, i) => <option key={i} value={i}>{fr ? 'Chambre' : 'Room'} {i + 1}</option>)}</select></label>)}
             <div className={s.allocationActions}><button type="submit" disabled={!allocated || busy}>{fr ? 'Afficher les hôtels' : 'Show hotels'} <ArrowRight size={16}/></button><button type="button" onClick={() => setPending(null)}>{fr ? 'Modifier la recherche' : 'Edit search'}</button></div>
           </form>}
-          {busy && <p className={s.formStatus} role="status">{fr ? 'Recherche de votre séjour…' : 'Searching for your stay…'}</p>}
+          {busy && <p className={s.formStatus} role="status"><SearchMaskIndicator/>{fr ? 'Recherche de votre séjour…' : 'Searching for your stay…'}</p>}
           {error && <p className={s.error} role="alert">{error} <a href={engineUrl} target="_blank" rel="sponsored noopener noreferrer">{fr ? 'Ouvrir la réservation' : 'Open the booking engine'} ↗</a></p>}
           <noscript><a href={engineUrl} rel="sponsored">{fr ? 'Rechercher et réserver' : 'Search and book'} →</a></noscript>
         </div>

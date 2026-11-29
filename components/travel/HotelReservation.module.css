@@ -318,3 +318,11 @@
 @media (max-width: 700px) {
   .compactPanel .widget :global(.search-input) { font-size: 16px !important; }
 }
+
+/* Brand-owned overrides: leave supplier input/calendar mechanics untouched. */
+.searchPanel .widget :global(.search-button),.compactPanel .widget :global(.search-button),.allocationActions button[type=submit],.directBookingHandoff a{background:#BF0D51!important;color:#fff!important;border-color:#BF0D51!important;}
+.searchPanel .widget :global(.search-button):hover,.compactPanel .widget :global(.search-button):hover,.directBookingHandoff a:hover{background:#9E0B43!important;border-color:#9E0B43!important;}
+.searchPanel .widget :global(.search-button) :global(.search-text),.compactPanel .widget :global(.search-button) :global(.search-text){color:#fff!important;}
+.searchPanel .widget :global(.search-button):focus-visible,.compactPanel .widget :global(.search-button):focus-visible{outline:2px solid #BF0D51!important;outline-offset:3px;}
+.formStatus{display:flex;align-items:center;gap:8px;color:#9E0B43;background:#FFF2F6;}
+.directBookingHandoff{background:#FFF7FA;border-color:#F2DCE5;}
