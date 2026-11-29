@@ -141,3 +141,38 @@ Ce fichier est préparé localement au chemin demandé docs/travel-member-market
 - `npm run travel:hotel-links:audit` now performs read-only coverage against the actual FR/EN mapping function at a fixed approved reference date. Logs enumerate each missing property; this is coverage, not proof of current availability or fresh commercial permission. Run `npm run nuitee:resolve -- --apply` only with the existing authorized supplier API key in a secure local environment and inspect candidate identity/address/country before committing. Do not print keys or raw private account data. Preserve all verified mappings.
 - Public fetch from Chat could not verify the booking or travel site. Confirm real production HTML and TLS in the browser, both legacy/custom hosts, paths and attribution. The production note above records the custom domain activation after the historical rollback; do not repeat the earlier rollback unless a real failure is found.
 - The draft supplier follow-up has not been sent; use original LAS-3651 thread and verified recipient. A genuine affirmative reply is required before extending the 2 December review deadline. Do not bypass the guard.
+
+
+## Reprise Work — vérifications du 29 novembre 2026
+
+### Domaine et liens publics
+- Production `main@df773c602fd62a555b023d2a0c2627a223da7992` : déploiement `dpl_DqRTjuPwynuyZ2hZEpTYZf8j1NU3` READY, domaine public HTTP 200. Le champ de projet Vercel `live:false` subsiste ; le site public fonctionne effectivement. Aucun budget ni paramètre de suspension modifié.
+- `booking.bosphoras.com` : HTTPS 200, HTTP 301 vers HTTPS, validation TLS réussie, certificat Amazon RSA 2048 S25 valable jusqu'au 15 juin 2027. DNS et MX inchangés.
+- Ancien domaine : racine et ancien lien hôtel avec langue/référence retournent 301 vers `https://nuitee.com`, sans conservation du chemin ni des paramètres. Correction fournisseur nécessaire pour les anciens liens diffusés.
+- Les dix véritables pages de recherche Bosphoras répondent 200 et transmettent leur langue, EUR et `clientReference=bosphoras_worldwide` au domaine personnalisé. Le HTML initial de ces dix pages déclare néanmoins `lang="fr"` ; correction SEO à prévoir, sans conclure du seul HTML sur la langue après hydratation.
+- La preview fournie `40da98d` est READY mais son HTML utilise encore quatre liens vers l'ancien domaine. Les deux variables publiques de domaine doivent être configurées pour cette branche en Preview puis reconstruites. Tentative du connecteur Vercel : 403 ; aucune variable modifiée.
+- Audit du build 40da98d : 88 destinations, 357 entrées, 330 correspondances, 317 propriétés distinctes, 27 manquantes, aucune ambiguïté. Les 27 lignes NUITEE_UNMAPPED ont été récupérées. Aucun nouvel identifiant attribué sans consultation fournisseur authentifiée.
+
+### Stockage newsletter autorisé et créé
+- Accord explicite du propriétaire reçu pour ajouter uniquement l'espace newsletter dans Bosphoras Property Desk (`udbzytlmcnljlegmolcx`), sans nouveau projet ni frais engagés.
+- Correction du délimiteur PL/pgSQL du journal de consentement : commit `0239c87d90baa179f386dd0ee420cf2a9f59e541`. Son build Preview est READY : https://bosphoras-7uyufioyy-cihans-projects-effb03c3.vercel.app.
+- Schéma corrigé validé dans une transaction annulée, puis appliqué : quatre tables `travel_newsletter_subscribers`, `travel_newsletter_limits`, `travel_newsletter_global_limits`, `travel_newsletter_consent_events`. Deux fonctions SECURITY INVOKER et un déclencheur dédiés. Aucun objet préexistant de Property Desk modifié.
+- RLS activée, aucun droit de lecture anon/authenticated sur les quatre tables. Absence de politiques publiques volontaire : accès serveur service_role uniquement. L'avis INFO RLS sans politique est donc attendu (https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+- Tests SQL réussis, tous annulés : demande/confirmation/désinscription et historique, délai de renvoi, abonné déjà confirmé, limite IP 5/h, limite globale 100/h, confirmation expirée, désinscription répétée sans doublon de preuve. Aucune adresse réelle utilisée, zéro abonné et zéro événement conservés.
+- Pas de connexion Vercel à ce stockage configurée : modification des variables refusée par le connecteur. Aucune clé récupérée ou exposée inutilement.
+- Newsletter toujours désactivée. Expéditeur SMTP dédié, authentification du domaine d'envoi, secrets serveur, politique de conservation et nettoyage, parcours HTTP complet et envoi contrôlé à contact@bosphoras.com restent à valider avant activation. Aucun courriel ni campagne envoyé. Ne pas confondre tests SQL avec validation du double opt-in par courriel.
+- Pas de transfert marketing Nuitée. Une synchronisation future doit exiger une preuve de consentement newsletter indépendante, sa version et sa date, et propager les désinscriptions/suppressions.
+
+### Accès membre officiellement documenté
+- Documentation officielle consultée : https://docs.nuitee.com/docs/single-sign-on-deep-link-guide.
+- Mécanisme officiel SSO : POST serveur sur `https://{domaine}/v1/guest/auth/external-auth`, profil utilisateur identifié, timestamp et signature HMAC ; retour d'un lien magique à usage unique. Le même mécanisme traite inscription et connexion.
+- Prérequis : Customer Login et SSO activés côté fournisseur, URL de repli, identité Bosphoras réellement authentifiée et secret serveur. Ces prérequis ne sont pas mis en place ici ; ne jamais signer une identité issue d'une simple saisie non authentifiée.
+- Aucune route publique séparée connexion/inscription/historique n'a été confirmée. Le bouton membre reste dirigé vers l'accueil fournisseur avec sa connexion native ; cette solution ne constitue pas l'accès direct final demandé. Aucun compte client créé.
+
+### Identité visuelle, assistance commerciale et limites
+- SVG original accessible, 451264 octets, SHA-256 `85e6116bd1206f5bf14aff297a7698fb75abe79c05f00997e5866520cf674bea`. Masque et écriture inchangés. L'animation est autonome en CSS ; ni script ni ressource distante. Import et conservation effective de l'animation non testés.
+- Le fournisseur documente SVG jusqu'à 5 Mo (https://docs.nuitee.com/docs/customizing-appearance), sans garantir la conservation des animations. L'enregistrement d'apparence s'applique immédiatement au site : attendre la validation des nouvelles modifications.
+- Chrome ne peut plus être piloté : délai de connexion puis échec de capture. Le disque local signale ENOSPC même pour un petit fichier. Les contrôles visuels nouveaux desktop/mobile, l'import SVG et l'assistance Connect sont bloqués ; les captures plus anciennes ne prouvent pas cette nouvelle branche.
+- LAS-3651 / Lina Elkhettar : relance non envoyée durant cette reprise en raison de ce blocage. Validation commerciale inchangée, expiration le **2 décembre 2026 à 00:00 UTC**. Ne pas prolonger sans réponse réelle.
+- Demande à transmettre au dossier : reconfirmer liens directs, attribution et commissions actuelles, MoR/support/remboursements/chargebacks et frais ; rétablir les anciens liens avec chemin/paramètres ; préciser activation des activités sans option payante non autorisée ; fournir accès directs officiels connexion/inscription/historique ou prérequis SSO ; confirmer export/API/webhooks marketing et gestion du consentement/désinscription ; confirmer SVG animé, CSS et JavaScript personnalisés.
+- Aucune nouvelle modification publiée en production. Présenter les résultats et obtenir la validation finale lorsque les blocages ci-dessus sont levés.
