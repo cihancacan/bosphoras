@@ -104,35 +104,36 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
    </div>
  );
  return <>
-  <header lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e5e9ec] bg-white/95 shadow-[0_4px_24px_rgba(20,49,70,0.035)] backdrop-blur-md" aria-label={label.book}>
-   <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px]">
-    <Link href={bookingPageHref(locale)} className="inline-flex shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674]" aria-label="Bosphoras">
-      <Image src="/images/brand/logo-bosphoras-travel.png" width={452} height={78} alt="Bosphoras" unoptimized className="h-auto w-[155px] shrink-0 object-contain sm:w-[200px] lg:w-[230px]"/>
+  <header lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
+   <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px] lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:font-sans lg:text-[#161616]">
+    <Link href={bookingPageHref(locale)} className="inline-flex w-fit shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] lg:justify-self-start" aria-label="Bosphoras">
+      <Image src="/images/brand/logo-bosphoras-travel.png" width={452} height={78} alt="Bosphoras" unoptimized className="h-auto w-[155px] shrink-0 object-contain sm:w-[200px] lg:w-[184px] xl:w-[210px]"/>
     </Link>
-    <nav aria-label={label.book} className="hidden items-center gap-7 lg:flex">
+    <nav aria-label={label.book} className="hidden items-center justify-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
       {serviceNavigation?primaryServices.map(({id,title,active})=>
         <a key={id} href={bookingPageHref(locale,id)} aria-current={active?'page':undefined}
-          className={'inline-flex min-h-11 items-center text-sm hover:text-[#175d74] '+(active?'font-bold text-[#175d74]':'font-semibold text-[#3f5867]')}>{title}</a>
-      ):<button type="button" onClick={searchClick} className="min-h-11 text-sm font-semibold text-[#172f3f] hover:text-[#C23674]">{label.search}</button>}
-      <Link href={exploreHref} className="inline-flex min-h-11 items-center text-sm font-medium text-[#4a6271] hover:text-[#C23674]">{label.destinations}</Link>
-      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="min-h-11 text-sm font-medium text-[#4a6271] hover:text-[#C23674]">{privateLabel}</button>}
+          className={'relative inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] transition-colors hover:text-black '+(active?'text-[#141414] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[#C23674]':'text-[#565656]')}>{title}</a>
+      ):<button type="button" onClick={searchClick} className="min-h-11 text-[14px] font-medium tracking-[-0.015em] text-[#161616] hover:text-[#922555]">{label.search}</button>}
+      <Link href={exploreHref} className="inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] text-[#565656] transition-colors hover:text-black">{label.destinations}</Link>
+      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="min-h-11 text-[14px] font-medium tracking-[-0.015em] text-[#565656] hover:text-black">{privateLabel}</button>}
     </nav>
-    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-     <a href={loginHref || getNuiteeMemberHref(locale) || undefined} aria-label={loginHref?memberAction.login:memberLabels[locale]} title={loginHref?memberAction.login:memberLabels[locale]}
-       className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#203b4c] transition-colors hover:bg-[#fff0f6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] md:border md:border-[#e4eaee] md:px-3">
-       <UserRound size={20} strokeWidth={1.8} className="shrink-0 text-[#C23674]" aria-hidden="true"/>
-       <span className="hidden md:inline">{loginHref?memberAction.login:memberLabels[locale]}</span>
-     </a>
-     {registerHref&&<a href={registerHref} className="hidden min-h-11 items-center rounded-lg bg-[#C23674] px-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23674] xl:inline-flex">{memberAction.register}</a>}
-     <div className="relative hidden sm:block">
-      <button type="button" aria-expanded={languagesOpen} aria-label={label.languages} aria-controls="bosphoras-travel-languages"
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:justify-self-end lg:gap-2.5">
+     <div className="relative hidden sm:block lg:order-first">
+      <button type="button" aria-expanded={languagesOpen} aria-label={label.languages+' — '+keyForLanguage(locale)} aria-controls="bosphoras-travel-languages"
         onClick={()=>{setLanguagesOpen(v=>!v);setMenuOpen(false);}}
-        className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[#e4eaee] px-2.5 text-sm font-medium text-[#26414f] transition-colors hover:border-[#C23674] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] sm:px-3">
-       <Globe2 size={17} strokeWidth={1.8} className="text-[#C23674]"/><span>{keyForLanguage(locale)}</span><ChevronDown size={14} className="hidden sm:block"/>
+        className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[#e4eaee] px-2.5 text-sm font-medium text-[#26414f] transition-colors hover:border-[#C23674] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] sm:px-3 lg:gap-2 lg:rounded-full lg:border-transparent lg:px-2.5 lg:text-[#161616] lg:hover:border-transparent lg:hover:bg-[#f4f4f4]">
+       <Globe2 size={20} strokeWidth={1.65} className="text-[#C23674] lg:text-[#161616]" aria-hidden="true"/><span className="text-[13px] font-medium tracking-[0.035em]">{keyForLanguage(locale)}</span><ChevronDown size={14} className="hidden sm:block lg:hidden" aria-hidden="true"/>
       </button>
-      {languagesOpen&&<div id="bosphoras-travel-languages" className={'absolute top-[calc(100%+8px)] z-[60] w-[325px] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-[#e0e8ed] bg-white shadow-[0_18px_45px_rgba(20,49,70,0.13)] '+(locale==='ar'?'left-0':'right-0')}>{languages}</div>}
+      {languagesOpen&&<div id="bosphoras-travel-languages" className={'absolute top-[calc(100%+8px)] z-[60] w-[325px] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-[#e6e6e6] bg-white shadow-[0_18px_45px_rgba(0,0,0,0.1)] '+(locale==='ar'?'left-0':'right-0')}>{languages}</div>}
      </div>
-     <a href={helpHref} aria-label={helpLabel} title={helpLabel} className="hidden min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#526c7a] transition-colors hover:bg-[#f5f8fa] lg:flex"><Headphones size={17} className="text-[#C23674]"/>{helpLabel}</a>
+     <a href={helpHref} aria-label={helpLabel} title={helpLabel} className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#161616] transition-colors hover:bg-[#f4f4f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] lg:flex"><Headphones size={20} strokeWidth={1.65} aria-hidden="true"/></a>
+     <span aria-hidden="true" className="hidden h-6 w-px bg-[#e6e6e6] lg:block"/>
+     <a href={loginHref || getNuiteeMemberHref(locale) || undefined} aria-label={loginHref?memberAction.login:memberLabels[locale]} title={loginHref?memberAction.login:memberLabels[locale]}
+       className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#203b4c] transition-colors hover:bg-[#fff0f6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] md:border md:border-[#e4eaee] md:px-3 lg:rounded-full lg:border-[#dedede] lg:px-3 lg:font-medium lg:text-[#161616] lg:hover:border-[#b5b5b5] lg:hover:bg-[#f8f8f8] xl:px-4">
+       <UserRound size={19} strokeWidth={1.65} className="shrink-0 text-[#C23674] lg:text-[#161616]" aria-hidden="true"/>
+       <span className="hidden whitespace-nowrap md:inline lg:hidden 2xl:inline">{loginHref?memberAction.login:memberLabels[locale]}</span>
+     </a>
+     {registerHref&&<a href={registerHref} className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-[#161616] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#373737] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23674] xl:inline-flex">{memberAction.register}</a>}
      <button type="button" onClick={()=>{setMenuOpen(v=>!v);setLanguagesOpen(false);setMenuLanguagesOpen(false);}} aria-expanded={menuOpen} aria-controls="bosphoras-travel-mobile-menu" aria-label={menuOpen?label.close:label.menu}
       className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#203b4c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C23674] lg:hidden">
       {menuOpen?<X size={24}/>:<Menu size={24}/>}
