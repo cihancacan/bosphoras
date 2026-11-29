@@ -14,15 +14,15 @@
 /* Flight is a sequence of lift, climb, banking, glide and soft touchdown.
    Both halves hinge at the original centre, and return flat at landing. */
 .logo[data-ready="true"][data-motion="arrival"] .mask{animation:arrival 3.45s linear both;}
-.logo[data-ready="true"][data-motion="rest"] .mask{animation:restFlight 3.4s linear both;}
+.logo[data-ready="true"][data-motion="rest"] .mask{animation:restFlight 3.2s ease-in-out both;}
 .logo[data-ready="true"][data-motion="search"] .mask{animation:searchFlight 2.15s linear infinite;}
 .logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="search"],[data-motion="rest"]) .restMask{opacity:0;}
 .logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="rest"],[data-motion="search"]) .leftWing{opacity:1;}
 .logo[data-ready="true"]:is([data-motion="arrival"],[data-motion="rest"],[data-motion="search"]) .rightWing{opacity:1;}
 .logo[data-ready="true"][data-motion="arrival"] .leftWing{animation:articulatedLeft 3.45s linear both;}
 .logo[data-ready="true"][data-motion="arrival"] .rightWing{animation:articulatedRight 3.45s linear both;}
-.logo[data-ready="true"][data-motion="rest"] .leftWing{animation:articulatedLeft 3.4s linear both;}
-.logo[data-ready="true"][data-motion="rest"] .rightWing{animation:articulatedRight 3.4s linear both;}
+.logo[data-ready="true"][data-motion="rest"] .leftWing{animation:articulatedLeft 3.2s linear both;}
+.logo[data-ready="true"][data-motion="rest"] .rightWing{animation:articulatedRight 3.2s linear both;}
 .logo[data-ready="true"][data-motion="search"] .leftWing{animation:articulatedLeft 2.15s linear infinite;}
 .logo[data-ready="true"][data-motion="search"] .rightWing{animation:articulatedRight 2.15s linear infinite;}
 @keyframes arrival{
@@ -35,16 +35,7 @@
  94%{transform:translate3d(-4%,4%,0) rotate(2deg);animation-timing-function:ease-out;}
  100%{transform:translate3d(0,0,0) rotate(0);opacity:1;}
 }
-@keyframes restFlight{
- 0%{transform:translate3d(0,0,0) rotate(0);animation-timing-function:ease-in;}
- 12%{transform:translate3d(-4%,5%,0) rotate(3deg);animation-timing-function:ease-out;}
- 29%{transform:translate3d(50%,-38%,0) rotate(-13deg);animation-timing-function:ease-out;}
- 47%{transform:translate3d(155%,-43%,0) rotate(8deg);animation-timing-function:ease-in-out;}
- 63%{transform:translate3d(112%,22%,0) rotate(15deg);animation-timing-function:ease-in-out;}
- 83%{transform:translate3d(24%,-12%,0) rotate(-7deg);animation-timing-function:ease-out;}
- 94%{transform:translate3d(-3%,3%,0) rotate(2deg);animation-timing-function:ease-out;}
- 100%{transform:translate3d(0,0,0) rotate(0);}
-}
+@keyframes restFlight{0%,100%{transform:translate3d(0,0,0) rotate(0);}20%{transform:translate3d(2%,-12%,0) rotate(-4deg);}48%{transform:translate3d(30%,-23%,0) rotate(6deg);}75%{transform:translate3d(-4%,-10%,0) rotate(-3deg);}90%{transform:translate3d(0,2%,0) rotate(1deg);}}
 @keyframes searchFlight{
  0%,100%{transform:translate3d(0,0,0) rotate(0);}
  13%{transform:translate3d(12%,-15%,0) rotate(-10deg);animation-timing-function:ease-out;}
