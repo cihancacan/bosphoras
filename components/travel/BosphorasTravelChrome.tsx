@@ -74,8 +74,8 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  const helpLabel=bookingSupport?reservationSupportLabel(locale):label.support;
  const privateLabel=serviceNavigation?privateTravelLabels[locale]:label.private;
  const primaryServices=[
-   {id:'flights',title:label.flights,Icon:PlaneTakeoff,active:activeService==='flights'},
    {id:'hotels',title:hotelLabel,Icon:BedDouble,active:['hotels','villas','chalets'].includes(activeService)},
+   {id:'flights',title:label.flights,Icon:PlaneTakeoff,active:activeService==='flights'},
  ];
  const privateClick=()=>{
    setMenuOpen(false);setLanguagesOpen(false);

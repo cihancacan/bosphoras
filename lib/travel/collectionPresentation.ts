@@ -6,30 +6,62 @@ export const collectionBookingEnabled = process.env.NEXT_PUBLIC_VERCEL_ENV === '
 // Keep the existing partner integrations available for future activation.
 export const additionalBookingServicesPaused = collectionBookingEnabled;
 
-export const travelCollectionTitles: Record<TravelLocale, string> = {
-  fr: "Vous avez trouvé votre voyage. Et le bon prix ?",
-  en: "Found your trip. Found the right price?",
-  de: "Ihre Reise steht fest. Stimmt auch der Preis?",
-  tr: "Seyahatinizi buldunuz. Peki ya doğru fiyatı?",
-  es: "Ya encontraste tu viaje. ¿Y el mejor precio?",
-  it: "Hai trovato il tuo viaggio. E il prezzo giusto?",
-  pt: "Já encontrou sua viagem. E o melhor preço?",
-  ru: "Поездку уже выбрали. А выгодную цену?",
-  ar: "وجدت رحلتك. فهل وجدت السعر الأنسب؟",
-  zh: "行程选好了，价格也合适吗？",
+export const travelCollectionTitleLines: Record<TravelLocale, readonly [string, string]> = {
+  "fr": [
+    "Pourquoi payer plus ?",
+    "Voyagez au bon prix."
+  ],
+  "en": [
+    "Why pay more?",
+    "Travel at the right price."
+  ],
+  "de": [
+    "Warum mehr zahlen?",
+    "Reisen zum fairen Preis."
+  ],
+  "tr": [
+    "Neden daha çok ödeyesiniz?",
+    "Uygun fiyata seyahat edin."
+  ],
+  "es": [
+    "¿Por qué pagar más?",
+    "Viaja al precio justo."
+  ],
+  "it": [
+    "Perché pagare di più?",
+    "Viaggia al giusto prezzo."
+  ],
+  "pt": [
+    "Por que pagar mais?",
+    "Viaje pelo preço certo."
+  ],
+  "ru": [
+    "Зачем платить больше?",
+    "Путешествуйте выгодно."
+  ],
+  "ar": [
+    "لماذا تدفع أكثر؟",
+    "سافر بالسعر المناسب."
+  ],
+  "zh": [
+    "何必多花钱？",
+    "以合适的价格旅行。"
+  ]
 };
 
+export const travelCollectionTitles = Object.fromEntries(Object.entries(travelCollectionTitleLines).map(([locale, parts])=>[locale,parts.join(' ')])) as Record<TravelLocale,string>;
+
 export const collectionIntroductions: Record<TravelLocale, string> = {
-  fr: "Retrouvez le vol ou l’hôtel que vous avez repéré. Pour les mêmes dates, voyez si vous pouvez réserver moins cher avec Bosphoras.",
-  en: "Find the flight or hotel you have your eye on. Check the same dates to see if you could book for less with Bosphoras.",
-  de: "Suchen Sie den Flug oder das Hotel, das Sie bereits gefunden haben. Prüfen Sie, ob Sie für dieselben Daten bei Bosphoras günstiger buchen können.",
-  tr: "Beğendiğiniz uçuşu veya oteli yeniden arayın. Aynı tarihler için Bosphoras ile daha uygun fiyata rezervasyon yapıp yapamayacağınızı görün.",
-  es: "Busca el vuelo o el hotel que te interesa. Comprueba si puedes reservar por menos con Bosphoras para las mismas fechas.",
-  it: "Cerca il volo o l’hotel che hai scelto. Per le stesse date, scopri se puoi prenotare a meno con Bosphoras.",
-  pt: "Busque o voo ou o hotel que você escolheu. Para as mesmas datas, veja se pode reservar por menos com a Bosphoras.",
-  ru: "Найдите выбранный рейс или отель. Проверьте, можно ли забронировать на те же даты дешевле с Bosphoras.",
-  ar: "ابحث عن رحلة الطيران أو الفندق الذي اخترته. تحقّق مما إذا كان بإمكانك الحجز بسعر أقل مع بوسفوراس للتواريخ نفسها.",
-  zh: "搜索您看中的航班或酒店，选择相同日期，看看通过 Bosphoras 预订是否更划算。",
+  "fr": "Vos hôtels et vos vols à des tarifs privilégiés. Comparez par vous-même.",
+  "en": "Your hotels and flights at preferred rates. Compare for yourself.",
+  "de": "Hotels und Flüge zu Vorteilspreisen. Vergleichen Sie selbst.",
+  "tr": "Oteller ve uçuşlar avantajlı fiyatlarla. Kendiniz karşılaştırın.",
+  "es": "Tus hoteles y vuelos a tarifas preferentes. Compara por ti mismo.",
+  "it": "Hotel e voli a tariffe privilegiate. Confronta tu stesso.",
+  "pt": "Seus hotéis e voos com tarifas privilegiadas. Compare você mesmo.",
+  "ru": "Отели и авиабилеты по выгодным тарифам. Сравните сами.",
+  "ar": "فنادقك ورحلاتك الجوية بأسعار تفضيلية. قارن بنفسك.",
+  "zh": "酒店和航班专享优惠价，亲自比较。"
 };
 
 export const hotelBookingLabels: Record<TravelLocale, string> = {

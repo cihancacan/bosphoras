@@ -18,7 +18,7 @@ import { getSlugForPage } from '@/data/pages/types';
 import { getNuiteeWhiteLabelSearchHref, getNuiteeExperiencesHref, NUITEE_WHITE_LABEL_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
 import { withAssessmentContext } from '@/lib/assessmentContext';
 import { getApprovedPartnerUrl, getPrivateTravelPartnerName, type PrivateTravelPartnerService } from '@/lib/travel/privateTravelSupplierGateways';
-import { additionalBookingServicesPaused, bookingCollectionPath, collectionBookingEnabled, collectionIntroductions, hotelBookingLabels, travelCollectionTitles } from '@/lib/travel/collectionPresentation';
+import { additionalBookingServicesPaused, bookingCollectionPath, collectionBookingEnabled, collectionIntroductions, hotelBookingLabels, travelCollectionTitleLines } from '@/lib/travel/collectionPresentation';
 import presentation from './TravelCollectionPresentation.module.css';
 
 type Service = 'flights' | 'hotels' | 'villas' | 'chalets' | 'cars' | 'transfers' | 'jets' | 'helicopters' | 'yachts' | 'activities';
@@ -39,7 +39,7 @@ const kiwitaxiPriceLabel: Record<Locale, string> = {
 const flightsTab = {id:'flights' as const,icon:PlaneTakeoff};
 const staysTab = {id:'hotels' as const,icon:BedDouble};
 const mainServices: { id: Service; icon: typeof Home }[] = [
- ...(collectionBookingEnabled ? [flightsTab, staysTab] : [staysTab, flightsTab]),
+ staysTab, flightsTab,
  ...(additionalBookingServicesPaused ? [] : [{id:'cars' as const,icon:CarFront},{id:'activities' as const,icon:Ticket}])
 ];
 const privateServices: { id: Service; icon: typeof Home }[] = [
@@ -256,7 +256,7 @@ const fieldClass = 'block h-[58px] w-full min-w-0 rounded-xl border border-[#dde
 const labelClass = 'mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#536575]';
 
 export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
-  const [service,setService]=useState<Service>(collectionBookingEnabled ? 'flights' : 'hotels');
+  const [service,setService]=useState<Service>('hotels');
   const [flightArrival,setFlightArrival]=useState('');
   const [destination,setDestination]=useState('');
   const [origin,setOrigin]=useState('');
@@ -461,11 +461,12 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
             aria-hidden="true"
             style={{backgroundImage:"linear-gradient(180deg,rgba(7,30,45,0.69) 0%,rgba(9,38,53,0.42) 58%,#FAF8F9 100%),url('/images/travel/saint-tropez-premium/destination/saint-tropez-pampelonne-bay.webp')"}}/>
           <div className="container-editorial relative z-10">
-            <div className="mb-6 md:mb-8">
-              <h1 className="max-w-5xl text-[2rem] font-bold leading-[1.12] tracking-[-0.035em] text-white drop-shadow-[0_3px_18px_rgba(5,20,30,0.24)] sm:text-[2.5rem] md:text-[3.3rem]">
-                {locale === 'fr' ? <>{'Vous avez trouvé votre voyage. ' }<span className="md:block">Et le bon prix ?</span></> : travelCollectionTitles[locale]}
+            <div className="mb-6 text-center md:mb-8 md:text-start">
+              <h1 className="max-w-5xl text-[clamp(19px,6.25vw,26px)] font-bold leading-[1.15] tracking-[-0.035em] text-white drop-shadow-[0_3px_18px_rgba(5,20,30,0.35)] sm:text-[2.5rem] md:text-[3.3rem]">
+                <span className="block whitespace-nowrap">{travelCollectionTitleLines[locale][0]}</span>{' '}
+                <span className="block whitespace-nowrap text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
               </h1>
-              <p className="mt-3 max-w-[790px] text-sm leading-6 text-white/90 md:text-base">{collectionIntroductions[locale]}</p>
+              <p className="mt-3 max-w-[790px] text-sm leading-5 text-white md:text-base md:leading-6">{collectionIntroductions[locale]}</p>
             </div>
 
             <div className={'rounded-2xl border border-[#e2e9ee] bg-white shadow-[0_18px_55px_rgba(20,49,70,0.08)] '+
