@@ -1,11 +1,24 @@
 'use strict';
 // Public editorial identities only; no network request, supplier API key or traveler data.
-// Evaluate before the known commercial deadline to separate mapping coverage from current approval.
+// Validate mapping coverage and continuous activation beyond the former deadline.
 const assert=require('node:assert/strict');
 const {featuredCityGuides}=require('../data/travel/featuredCityGuides');
-const {getNuiteeHotelLinks}=require('../lib/travel/nuiteeLaunch');
+const {getNuiteeHotelLinks,isNuiteeBookingLive,getNuiteeSearchConnection,getNuiteeProviders}=require('../lib/travel/nuiteeLaunch');
+const {getNuiteeSearchHandoff}=require('../lib/travel/nuiteeSearchHandoff');
 const {hotelPartnerKey}=require('../lib/travel/hotelPartners');
-const at=Date.parse('2026-11-29T12:00:00Z');
+const at=Date.parse('2026-12-03T12:00:00Z');
+if(process.env.NUITEE_BOOKING_DISABLED!=='true'){
+ for(const day of ['2026-12-02','2027-12-02','2036-12-02']){
+  const now=Date.parse(day+'T12:00:00Z');
+  assert.equal(isNuiteeBookingLive(now),true,'continuous activation '+day);
+  const connection=getNuiteeSearchConnection(now);assert.equal(connection.reviewBy,null);
+  const request={destinationKey:connection.destinations[0].key,checkin:day,checkout:day.slice(0,8)+'04',locale:'fr',rooms:[{adults:2,children:[]}]};
+  assert.equal(getNuiteeSearchHandoff(request,connection,getNuiteeProviders(now),now).status,'ready');
+  assert.equal(getNuiteeSearchHandoff(request,{...connection,reviewBy:day+'T00:00:00Z'},getNuiteeProviders(now),now).status,'blocked');
+ }
+ const previous=process.env.NUITEE_BOOKING_DISABLED;
+ try{process.env.NUITEE_BOOKING_DISABLED='true';assert.equal(isNuiteeBookingLive(at),false);assert.equal(getNuiteeSearchConnection(at),null);}finally{if(previous===undefined)delete process.env.NUITEE_BOOKING_DISABLED;else process.env.NUITEE_BOOKING_DISABLED=previous;}
+}
 const rows=Object.values(featuredCityGuides).flatMap(city=>city.hotels.map(hotel=>({
  destination:city.slug,name:hotel.name,country:city.country,officialUrl:hotel.officialUrl,
 })));

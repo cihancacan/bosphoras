@@ -45,7 +45,8 @@ export type HotelPartnerLink = {
   supportUrl: string;
   termsUrl: string;
   verifiedAt: string;
-  reviewBy: string;
+  /** Null is reserved for explicitly continuous Nuitée links. */
+  reviewBy: string | null;
   propertyMatchEvidence: string;
   deepLinkEvidence: string;
   /** Dashboard click attribution evidence; an invented query parameter is not proof. */
@@ -72,12 +73,13 @@ export function isVerifiedHotelLink(link: HotelPartnerLink, provider: HotelProvi
       !['tracked-redirect', 'supplier-hosted'].includes(provider.mode) || provider.merchantOfRecord !== 'supplier' ||
       !provider.agreementReference.trim() || !supplierResponsibilities.every(key => provider.responsibilities[key] === true)) return false;
   const verified = Date.parse(link.verifiedAt);
-  const review = Date.parse(link.reviewBy);
+  const review = link.reviewBy === null ? null : Date.parse(link.reviewBy);
+  const reviewValid = review === null ? provider.id === 'nuitee-connect' : Number.isFinite(review) && review > now && review > verified;
   return Boolean(link.id.trim() && link.hotelKey.trim() && link.bookingBrand.trim() &&
     link.sellerLegalName.trim() && link.supplierAgreementReference.trim() &&
     supplierResponsibilities.every(key => link.supplierResponsibilities[key] === true) &&
     link.propertyMatchEvidence.trim() && link.deepLinkEvidence.trim() && link.attributionEvidence.trim() &&
-    Number.isFinite(verified) && Number.isFinite(review) && verified <= now && review > now && review > verified &&
+    Number.isFinite(now) && Number.isFinite(verified) && verified <= now && reviewValid &&
     httpsUrl(link.url, provider.bookingHosts) && httpsUrl(link.supportUrl) && httpsUrl(link.termsUrl));
 }
 

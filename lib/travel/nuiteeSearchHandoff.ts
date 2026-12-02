@@ -30,7 +30,8 @@ export type NuiteeSearchConnection = {
   /** Documented clientReference tag verified in the account, not an affiliate credential. */
   clientReference: string;
   verifiedAt: string;
-  reviewBy: string;
+  /** Null: explicitly approved continuous activation; suspension remains independent. */
+  reviewBy: string | null;
   destinations: readonly { key: string; placeId: string; displayName: string; matchEvidence: string }[];
   hotels?: readonly { hotelId: string; destination: string; name: string; matchEvidence: string }[];
 };
@@ -69,13 +70,14 @@ export function getNuiteeSearchHandoff(
       !supplierResponsibilities.every(key => provider.responsibilities[key] === true) || !Number.isFinite(now)) return blocked;
   const origin = httpsUrl(connection.origin);
   const verified = Date.parse(connection.verifiedAt);
-  const review = Date.parse(connection.reviewBy);
+  const review = connection.reviewBy === null ? null : Date.parse(connection.reviewBy);
+  const reviewValid = review === null || (Number.isFinite(review) && review > now && review > verified);
   if (!origin || origin.pathname !== '/' || origin.search || !provider.bookingHosts.includes(origin.hostname) ||
       !httpsUrl(connection.supportUrl) || !httpsUrl(connection.termsUrl) || !connection.sellerLegalName.trim() ||
       !connection.mappingPermissionReference.trim() || !connection.deepLinkEvidence.trim() ||
       !connection.attributionEvidence.trim() || !connection.liveApprovalReference.trim() ||
       !/^[a-zA-Z0-9_-]{1,64}$/.test(connection.clientReference) ||
-      !Number.isFinite(verified) || !Number.isFinite(review) || verified > now || review <= now || review <= verified) return blocked;
+      !Number.isFinite(verified) || verified > now || !reviewValid) return blocked;
 
   const hotel = request.hotelId
     ? connection.hotels?.find(item => item.hotelId === request.hotelId &&

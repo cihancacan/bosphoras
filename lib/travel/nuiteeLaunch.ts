@@ -29,10 +29,14 @@ export const nuiteeLaunch = {
   paymentModelReference: 'LAS-3651: supplier-hosted Whitelabel MoR and traveler support confirmed; owner completed required card onboarding and requested connection, 2026-11-02. Bosphoras makes no booking/payment API calls.',
   attributionEvidence: 'Account-owned host verified in Connect and live site. Rome search 2026-11-05/06 through official widget: clientReference=bosphoras_search persists on supplier listing and hotel page, with supplier session/tracking IDs. LAS-3651 confirms the method; no completed sale or payout tested.',
   verifiedAt: '2026-11-02T00:00:00Z',
-  reviewBy: '2026-12-02T00:00:00Z',
+  // Owner explicitly requested continuous activation on 2026-12-02.
+  // This is an internal operational setting, not a new supplier verification.
+  enabled: true,
+  reviewBy: null,
 };
 
 export function isNuiteeBookingLive(now = Date.now()): boolean {
+  if (!nuiteeLaunch.enabled || process.env.NUITEE_BOOKING_DISABLED === 'true' || !Number.isFinite(now)) return false;
   let origin: URL;
   try { origin = new URL(nuiteeLaunch.origin); } catch { return false; }
   if (origin.protocol !== 'https:' || !bookingHosts.includes(origin.hostname) || origin.pathname !== '/' ||
@@ -40,7 +44,7 @@ export function isNuiteeBookingLive(now = Date.now()): boolean {
   const production = Date.parse(nuiteeLaunch.productionVerifiedAt);
   return Boolean(nuiteeLaunch.paymentModelReference.trim() && nuiteeLaunch.attributionEvidence.trim() &&
     nuiteeLaunch.ownerApprovalReference.trim() && Number.isFinite(production) && production <= now &&
-    Date.parse(nuiteeLaunch.verifiedAt) <= now && Date.parse(nuiteeLaunch.reviewBy) > now);
+    Date.parse(nuiteeLaunch.verifiedAt) <= now);
 }
 
 export function getNuiteeProviders(now = Date.now()): readonly HotelProvider[] {
