@@ -50,11 +50,23 @@ test('both booking origins retain verified hotel, listing, support and search co
  assert.equal(d.origin,expected);assert.equal(d.searchParams.get('name'),'Istanbul');
  const p=getNuiteeSearchHandoff({destinationKey:'istanbul',checkin:'2026-11-20',checkout:'2026-11-24',locale:'de',rooms:[{adults:2,children:[3]}]},getNuiteeSearchConnection(now),getNuiteeProviders(now),now);
  assert.equal(p.status,'ready');const q=new URL(p.url);assert.equal(q.origin,expected);assert.equal(q.searchParams.get('language'),'de');assert.equal(q.searchParams.get('adults'),'2');assert.equal(q.searchParams.get('checkin'),'2026-11-20');
- assert.equal(isNuiteeBookingLive(Date.parse('2026-12-02T00:00:00Z')),false);
+ // Explicitly approved continuous activation: keep both origins functional after the former cutoff.
+ for(const day of ['2026-12-02','2027-12-02','2036-12-02']){
+  const later=Date.parse(day+'T12:00:00Z');
+  assert.equal(isNuiteeBookingLive(later),true);
+  assert.ok(getNuiteeHotelLinks('istanbul:peninsula','fr',later).length);
+  assert.equal(new URL(getNuiteeReservationStart('en',{destination:'istanbul'},later)).origin,expected);
+  const result=getNuiteeSearchHandoff({destinationKey:'istanbul',checkin:day,checkout:day.slice(0,8)+'04',locale:'fr',rooms:[{adults:2,children:[]}]},getNuiteeSearchConnection(later),getNuiteeProviders(later),later);
+  assert.equal(result.status,'ready');
+ }
+ process.env.NUITEE_BOOKING_DISABLED='true';
+ assert.equal(isNuiteeBookingLive(now),false);
+ assert.equal(getNuiteeHotelLinks('istanbul:peninsula','fr',now).length,0);
+ assert.equal(getNuiteeSearchConnection(now),null);
  `;
  for(const verified of ['false','true']){
   const expected=verified==='true'?NUITEE_CUSTOM_ORIGIN:NUITEE_LEGACY_ORIGIN;
-  execFileSync(process.execPath,['-r','./scripts/register-ts.cjs','-e',child],{stdio:'pipe',env:{...process.env,EXPECTED_NUITEE_ORIGIN:expected,NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN:NUITEE_CUSTOM_ORIGIN,NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED:verified,NEXT_PUBLIC_NUITEE_ACCOUNT_URL:''}});
+  execFileSync(process.execPath,['-r','./scripts/register-ts.cjs','-e',child],{stdio:'pipe',env:{...process.env,NUITEE_BOOKING_DISABLED:'false',EXPECTED_NUITEE_ORIGIN:expected,NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN:NUITEE_CUSTOM_ORIGIN,NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED:verified,NEXT_PUBLIC_NUITEE_ACCOUNT_URL:''}});
  }
 });
 
