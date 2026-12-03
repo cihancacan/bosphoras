@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "seoul",
+    "city": "Seoul",
+    "publisher": "Korea Tourism Organization / Seoul Tourism Organization",
+    "cityPages": [
+      "https://english.visitseoul.net/dongdaemunarea/Find-the-Past--Present-of-Shopping-and-Fashion-at-the-Dongdaemun-Fashion-Cluster/ENN032570"
+    ],
+    "subjects": [
+      "gyeongbokgung|gyeongbok palace",
+      "bukchon|hanok village",
+      "myeongdong|myeong-dong",
+      "n seoul tower|namsan tower",
+      "dongdaemun gate|heunginjimun",
+      "seokchon|lotte world tower",
+      "bongeunsa",
+      "cheonggyecheon",
+      "hongdae|hongik"
+    ],
+    "hotels": [
+      [
+        "four-seasons",
+        "Four Seasons Hotel Seoul",
+        [
+          "https://www.fourseasons.com/seoul/photos-and-videos/",
+          "https://press.fourseasons.com/seoul/hotel-images/",
+          "https://www.fourseasons.com/en/seoul/",
+          "https://www.fourseasons.com/seoul/accommodations/"
+        ]
+      ],
+      [
+        "signiel",
+        "SIGNIEL Seoul",
+        [
+          "https://app.lottehotel.com/seoul-signiel/en/about/gallery",
+          "https://app.lottehotel.com/seoul-signiel/en/about/information",
+          "https://app.lottehotel.com/seoul-signiel/en/rooms/premier-room",
+          "https://app.lottehotel.com/seoul-signiel/en/rooms/signiel-premier-room"
+        ]
+      ],
+      [
+        "josun-palace",
+        "Josun Palace, a Luxury Collection Hotel, Seoul Gangnam",
+        [
+          "https://www.marriott.com/en-us/hotels/sellc-josun-palace-a-luxury-collection-hotel-seoul-gangnam/photos/"
+        ]
+      ],
+      [
+        "shilla",
+        "The Shilla Seoul",
+        [
+          "https://www.shilla.net/seoul/index.do?lang=en",
+          "https://www.shilla.net/seoul/accommodation/viewAccommo.do?lang=en"
+        ]
+      ]
+    ]
+  }
+]

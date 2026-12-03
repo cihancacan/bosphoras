@@ -1,3 +1,5 @@
+import {madridDraftFaq,madridDraftSeo} from '@/data/travel/madridDraftGuide';
+import {madridSchemaSafePhotos} from '@/data/travel/madridPremiumEditorial';
 import {jaipurDraftFaq} from '@/data/travel/jaipurDraftFaq';
 import {galleDraftFaq} from '@/data/travel/galleDraftFaq';
 import {tangalleDraftFaq} from '@/data/travel/tangalleDraftFaq';
@@ -9,6 +11,16 @@ import {kohRongDraftFaq} from '@/data/travel/kohRongDraftFaq';
 import {luangPrabangDraftFaq} from '@/data/travel/luangPrabangDraftFaq';
 import {langkawiDraftFaq} from '@/data/travel/langkawiDraftFaq';
 import {desaruCoastDraftFaq} from '@/data/travel/desaruCoastDraftGuide';
+import {londonDraftFaq,londonDraftSeo} from '@/data/travel/londonDraftGuide';
+import {lasVegasDraftFaq,lasVegasDraftSeo} from '@/data/travel/lasVegasDraftGuide';
+import {romeDraftFaq,romeDraftSeo} from '@/data/travel/romeDraftGuide';
+import {cancunDraftFaq,cancunDraftSeo} from '@/data/travel/cancunDraftGuide';
+import {seoulDraftFaq,seoulDraftSeo} from '@/data/travel/seoulDraftGuide';
+import {osakaDraftFaq,osakaDraftSeo} from '@/data/travel/osakaDraftGuide';
+import {kualaLumpurDraftFaq,kualaLumpurDraftSeo} from '@/data/travel/kualaLumpurDraftGuide';
+import {hongKongDraftFaq,hongKongDraftSeo} from '@/data/travel/hongKongDraftGuide';
+import {orlandoDraftFaq,orlandoDraftSeo} from '@/data/travel/orlandoDraftGuide';
+import {barcelonaDraftFaq,barcelonaDraftSeo} from '@/data/travel/barcelonaDraftGuide';
 import {rajasthanDraftFaq} from '@/data/travel/rajasthanDraftFaq';
 import {jaipurSchemaSafePhotos} from '@/data/travel/jaipurPremiumEditorial';
 import {galleSchemaSafePhotos} from '@/data/travel/gallePremiumEditorial';
@@ -20,6 +32,16 @@ import {kohRongSchemaSafePhotos} from '@/data/travel/kohRongPremiumEditorial';
 import {luangPrabangSchemaSafePhotos} from '@/data/travel/luangPrabangPremiumEditorial';
 import {langkawiSchemaSafePhotos} from '@/data/travel/langkawiPremiumEditorial';
 import {desaruCoastSchemaSafePhotos} from '@/data/travel/desaruCoastPremiumEditorial';
+import {londonSchemaSafePhotos} from '@/data/travel/londonPremiumEditorial';
+import {lasVegasSchemaSafePhotos} from '@/data/travel/lasVegasPremiumEditorial';
+import {romeSchemaSafePhotos} from '@/data/travel/romePremiumEditorial';
+import {cancunSchemaSafePhotos} from '@/data/travel/cancunPremiumEditorial';
+import {seoulSchemaSafePhotos} from '@/data/travel/seoulPremiumEditorial';
+import {osakaSchemaSafePhotos} from '@/data/travel/osakaPremiumEditorial';
+import {kualaLumpurSchemaSafePhotos} from '@/data/travel/kualaLumpurPremiumEditorial';
+import {hongKongSchemaSafePhotos} from '@/data/travel/hongKongPremiumEditorial';
+import {orlandoSchemaSafePhotos} from '@/data/travel/orlandoPremiumEditorial';
+import {barcelonaSchemaSafePhotos} from '@/data/travel/barcelonaPremiumEditorial';
 import {rajasthanSchemaSafePhotos} from '@/data/travel/rajasthanPremiumEditorial';
 import {udaipurDraftFaq} from '@/data/travel/udaipurDraftFaq';
 import {udaipurSchemaSafePhotos} from '@/data/travel/udaipurPremiumEditorial';
@@ -277,6 +299,119 @@ function isApproved(route: TravelRoute, locale: TravelLocale): boolean {
   }
   return false;
 }
+// Destination-specific, independently written search snippets for the 89–99 series.
+const recentSearchDescriptions: Record<string,{fr:[string,string];en:[string,string]}> = {
+  "london": {
+    "fr": [
+      "Mayfair, Covent Garden ou Kensington ? Découvrez où séjourner à Londres, les quartiers les plus pratiques et quatre hôtels de luxe à comparer.",
+      "Claridge’s, Savoy, Peninsula ou Shangri-La ? Comparez les hôtels de luxe de Londres, leurs chambres, vues et conditions de réservation."
+    ],
+    "en": [
+      "Mayfair, Covent Garden or Kensington? Find the right London neighbourhood, discover four luxury hotels and plan your stay from Heathrow.",
+      "Claridge’s, The Savoy, Peninsula or Shangri-La? Compare London luxury hotels, room types, views and booking conditions."
+    ]
+  },
+  "las-vegas": {
+    "fr": [
+      "Au cœur du Strip ou au calme ? Choisissez où dormir à Las Vegas selon vos spectacles, piscines et budget total, frais de resort compris.",
+      "Bellagio, Wynn, Venetian ou Fontainebleau ? Comparez suites, piscines, emplacement et frais de resort avant de réserver à Las Vegas."
+    ],
+    "en": [
+      "On the Strip or somewhere quieter? Find the right Las Vegas location for shows, pools and your budget, including resort fees.",
+      "Bellagio, Wynn, Venetian or Fontainebleau? Compare suites, pools, locations and mandatory resort fees before booking in Las Vegas."
+    ]
+  },
+  "rome": {
+    "fr": [
+      "Du Panthéon à la Piazza di Spagna, trouvez le quartier idéal pour découvrir Rome à pied. Hôtels de luxe, visites et conseils de séjour.",
+      "Bvlgari Roma, Hotel de Russie, Hassler ou Eden ? Comparez quatre hôtels de luxe à Rome, leurs chambres, vues et emplacements."
+    ],
+    "en": [
+      "From the Pantheon to the Spanish Steps, find the best area for exploring Rome on foot. Discover luxury hotels and practical stay tips.",
+      "Bvlgari Roma, Hotel de Russie, Hassler or Eden? Compare four luxury hotels in Rome, their rooms, views and locations."
+    ]
+  },
+  "barcelona": {
+    "fr": [
+      "Eixample, quartier gothique ou bord de mer ? Trouvez où dormir à Barcelone selon vos visites, vos envies de plage et votre style de séjour.",
+      "Mandarin Oriental, Hotel Arts, Majestic ou Cotton House ? Comparez quatre hôtels de luxe à Barcelone, du centre-ville au bord de mer."
+    ],
+    "en": [
+      "Eixample, Gothic Quarter or the beach? Find where to stay in Barcelona for sightseeing, seaside escapes and your preferred pace.",
+      "Mandarin Oriental, Hotel Arts, Majestic or Cotton House? Compare four Barcelona luxury hotels from the city centre to the waterfront."
+    ]
+  },
+  "cancun": {
+    "fr": [
+      "Plages turquoise, séjour en famille ou escapade entre adultes ? Découvrez les zones de Cancún et comparez les resorts et formules tout compris.",
+      "NIZUC, Le Blanc, Hyatt Ziva ou Coral Beach ? Comparez les resorts de Cancún, plages, chambres, formules et conditions de séjour."
+    ],
+    "en": [
+      "Turquoise beaches, a family holiday or an adults-only escape? Discover Cancún’s hotel zones and compare resorts and all-inclusive options.",
+      "NIZUC, Le Blanc, Hyatt Ziva or Coral Beach? Compare Cancún resorts, beaches, rooms, meal plans and stay conditions."
+    ]
+  },
+  "orlando": {
+    "fr": [
+      "Disney, Universal ou un resort au calme ? Choisissez où dormir à Orlando selon vos parcs, les navettes et le budget de votre famille.",
+      "Four Seasons, Waldorf Astoria, Ritz-Carlton ou Loews Portofino Bay ? Comparez quatre resorts d’Orlando, chambres et accès aux parcs."
+    ],
+    "en": [
+      "Disney, Universal or a quiet resort? Find where to stay in Orlando based on your theme parks, shuttle options and family budget.",
+      "Four Seasons, Waldorf Astoria, Ritz-Carlton or Loews Portofino Bay? Compare Orlando resorts, rooms and theme park access."
+    ]
+  },
+  "hong-kong": {
+    "fr": [
+      "Central, Kowloon ou vue sur Victoria Harbour ? Découvrez les quartiers de Hong Kong, quatre palaces et les trajets utiles à votre séjour.",
+      "Rosewood, Four Seasons, Peninsula ou Mandarin Oriental ? Comparez les hôtels de luxe à Hong Kong, leurs chambres et vues sur la baie."
+    ],
+    "en": [
+      "Central, Kowloon or Victoria Harbour views? Explore Hong Kong’s neighbourhoods, four luxury hotels and practical transport options.",
+      "Rosewood, Four Seasons, Peninsula or Mandarin Oriental? Compare Hong Kong luxury hotels, room types and harbour views."
+    ]
+  },
+  "kuala-lumpur": {
+    "fr": [
+      "KLCC, Bukit Bintang ou Chinatown ? Trouvez le quartier idéal à Kuala Lumpur entre tours Petronas, shopping et hôtels de luxe.",
+      "Mandarin Oriental, Four Seasons, The RuMa ou EQ ? Comparez quatre hôtels de luxe à Kuala Lumpur, leurs vues, chambres et piscines."
+    ],
+    "en": [
+      "KLCC, Bukit Bintang or Chinatown? Find the right Kuala Lumpur neighbourhood for the Petronas Towers, shopping and luxury stays.",
+      "Mandarin Oriental, Four Seasons, The RuMa or EQ? Compare four Kuala Lumpur luxury hotels, skyline views, rooms and pools."
+    ]
+  },
+  "osaka": {
+    "fr": [
+      "Umeda, Namba ou Nakanoshima ? Choisissez où dormir à Osaka entre gastronomie, shopping et excursions au Japon. Découvrez les hôtels à comparer.",
+      "Conrad, Four Seasons, Ritz-Carlton ou W Osaka ? Comparez quatre hôtels de luxe à Osaka, leurs chambres, vues et accès aux quartiers."
+    ],
+    "en": [
+      "Umeda, Namba or Nakanoshima? Find where to stay in Osaka for food, shopping and day trips across Japan. Discover four luxury hotels.",
+      "Conrad, Four Seasons, Ritz-Carlton or W Osaka? Compare four luxury hotels in Osaka, rooms, views and neighbourhood access."
+    ]
+  },
+  "seoul": {
+    "fr": [
+      "Palais de Jongno, boutiques de Myeongdong ou Gangnam ? Trouvez où dormir à Séoul et comparez quatre hôtels de luxe selon votre itinéraire.",
+      "Four Seasons, SIGNIEL, Josun Palace ou The Shilla ? Comparez quatre hôtels de luxe à Séoul, chambres, vues et quartiers."
+    ],
+    "en": [
+      "Jongno palaces, Myeongdong shopping or Gangnam? Find where to stay in Seoul and compare four luxury hotels for your itinerary.",
+      "Four Seasons, SIGNIEL, Josun Palace or The Shilla? Compare four Seoul luxury hotels, rooms, views and neighbourhoods."
+    ]
+  },
+  "madrid": {
+    "fr": [
+      "Sol, Retiro ou Salamanca ? Trouvez où dormir à Madrid entre musées, palais et shopping. Découvrez les quartiers et quatre hôtels de luxe.",
+      "Ritz, Four Seasons, Rosewood ou The Madrid EDITION ? Comparez quatre hôtels de luxe à Madrid, leurs chambres, quartiers et prestations."
+    ],
+    "en": [
+      "Sol, Retiro or Salamanca? Find where to stay in Madrid for museums, palaces and shopping. Explore neighbourhoods and four luxury hotels.",
+      "Ritz, Four Seasons, Rosewood or The Madrid EDITION? Compare four Madrid luxury hotels, room types, neighbourhoods and facilities."
+    ]
+  }
+};
 export function travelPageMetadata(locale: TravelLocale, parts: string[] = []): Metadata {
   const route = resolveTravelRoute(parts);
   if (!route) return { title: 'Not found', robots: { index: false } };
@@ -313,7 +448,18 @@ export function travelPageMetadata(locale: TravelLocale, parts: string[] = []): 
     : route.kind === 'last-minute' ? t.lastMinute
     : route.kind === 'private-collection' ? t.privateCollection
     : t.slogan;
-  const pageTitle = route.kind==='directory' ? directorySearchMetadata(locale).title
+  const londonSeo = featureGuide?.slug==='london' ? londonDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const madridSeo = featureGuide?.slug==='madrid' ? madridDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const seoulSeo = featureGuide?.slug==='seoul' ? seoulDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const osakaSeo = featureGuide?.slug==='osaka' ? osakaDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const kualaLumpurSeo = featureGuide?.slug==='kuala-lumpur' ? kualaLumpurDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const hongKongSeo = featureGuide?.slug==='hong-kong' ? hongKongDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const orlandoSeo = featureGuide?.slug==='orlando' ? orlandoDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const barcelonaSeo = featureGuide?.slug==='barcelona' ? barcelonaDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const cancunSeo = featureGuide?.slug==='cancun' ? cancunDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const romeSeo = featureGuide?.slug==='rome' ? romeDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const lasVegasSeo = featureGuide?.slug==='las-vegas' ? lasVegasDraftSeo[locale==='fr'?'fr':'en'] : undefined;
+  const pageTitle = madridSeo ? (isFeaturedHotelGuide?madridSeo.hotelTitle:madridSeo.title) : seoulSeo ? (isFeaturedHotelGuide?seoulSeo.hotelTitle:seoulSeo.title) : osakaSeo ? (isFeaturedHotelGuide?osakaSeo.hotelTitle:osakaSeo.title) : kualaLumpurSeo ? (isFeaturedHotelGuide?kualaLumpurSeo.hotelTitle:kualaLumpurSeo.title) : hongKongSeo ? (isFeaturedHotelGuide?hongKongSeo.hotelTitle:hongKongSeo.title) : orlandoSeo ? (isFeaturedHotelGuide?orlandoSeo.hotelTitle:orlandoSeo.title) : barcelonaSeo ? (isFeaturedHotelGuide?barcelonaSeo.hotelTitle:barcelonaSeo.title) : cancunSeo ? (isFeaturedHotelGuide?cancunSeo.hotelTitle:cancunSeo.title) : romeSeo ? (isFeaturedHotelGuide?romeSeo.hotelTitle:romeSeo.title) : lasVegasSeo ? (isFeaturedHotelGuide?lasVegasSeo.hotelTitle:lasVegasSeo.title) : londonSeo ? (isFeaturedHotelGuide?londonSeo.hotelTitle:londonSeo.title) : route.kind==='directory' ? directorySearchMetadata(locale).title
     : route.kind==='destination'&&route.destination ? destinationSearchTitle(locale,route.destination.slug,nativeTravelName(route.destination.slug,locale,route.destination.name),editorialTitle)
     : route.kind==='keyword'&&route.category==='hotels'&&route.destination ? hotelSearchTitle(locale,route.destination.slug,nativeTravelName(route.destination.slug,locale,route.destination.name),editorialTitle)
     : editorialTitle;
@@ -331,7 +477,8 @@ export function travelPageMetadata(locale: TravelLocale, parts: string[] = []): 
     : localizedIntro
     ? (pageTitle + '. ' + localizedIntro)
     : (route.destination ? pageTitle + '. ' + t.value + ' ' + t.approach : t.slogan + ' ' + t.value);
-  const description = route.kind==='directory' ? directorySearchMetadata(locale).description : route.kind==='destination'&&route.destination ? destinationSearchDescription(locale,route.destination.slug,seoSnippet(rawDescription)) : route.kind==='keyword'&&route.category==='hotels'&&route.destination ? hotelSearchDescription(locale,route.destination.slug,seoSnippet(rawDescription)) : seoSnippet(rawDescription);
+  const recentCopy = route.destination && (locale==='fr'||locale==='en') && (route.kind==='destination'||(route.kind==='keyword'&&route.category==='hotels')) ? recentSearchDescriptions[route.destination.slug]?.[locale] : undefined;
+  const description = recentCopy?.[route.kind==='keyword'?1:0] ?? (seoulSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Four Seasons, SIGNIEL, Josun Palace et The Shilla à Séoul : quartiers, chambres et prestations.':'Compare Four Seasons, SIGNIEL, Josun Palace and The Shilla in Seoul: neighbourhoods, rooms and facilities.') : seoulSeo.description) : osakaSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Conrad, Four Seasons, Ritz-Carlton et W Osaka : quartiers, chambres, vues et prestations.':'Compare Conrad, Four Seasons, Ritz-Carlton and W Osaka: neighbourhoods, rooms, views and facilities.') : osakaSeo.description) : kualaLumpurSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Mandarin Oriental, Four Seasons, The RuMa et EQ à Kuala Lumpur : KLCC, chambres, vues et piscines.':'Compare Mandarin Oriental, Four Seasons, The RuMa and EQ in Kuala Lumpur: KLCC, rooms, views and pools.') : kualaLumpurSeo.description) : hongKongSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Rosewood, Four Seasons, Peninsula et Mandarin Oriental à Hong Kong : quartiers, vue sur la baie et chambres.':'Compare Rosewood, Four Seasons, Peninsula and Mandarin Oriental in Hong Kong: neighbourhoods, harbour views and rooms.') : hongKongSeo.description) : orlandoSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Four Seasons, Waldorf Astoria, Ritz-Carlton et Loews Portofino Bay : parcs, chambres et navettes.':'Compare Four Seasons, Waldorf Astoria, Ritz-Carlton and Loews Portofino Bay: parks, rooms and shuttles.') : orlandoSeo.description) : barcelonaSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?"Comparez Mandarin Oriental, Hotel Arts, Majestic et Cotton House : quartiers, chambres et prestations.":"Compare Mandarin Oriental, Hotel Arts, Majestic and Cotton House: neighbourhoods, rooms and facilities.") : barcelonaSeo.description) : cancunSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?"Comparez NIZUC, Le Blanc, Hyatt Ziva et Coral Beach : plages, tout compris et séjours en famille.":"Compare NIZUC, Le Blanc, Hyatt Ziva and Coral Beach: beaches, all-inclusive and family stays.") : cancunSeo.description) : romeSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Bvlgari, de Russie, Hassler et Eden : quartiers, chambres, vues et conditions de réservation.':'Compare Bvlgari, de Russie, Hassler and Eden: neighbourhoods, rooms, views and booking conditions.') : romeSeo.description) : lasVegasSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Bellagio, Wynn, Venetian et Fontainebleau : suites, piscines, localisation et frais de séjour.':'Compare Bellagio, Wynn, Venetian and Fontainebleau: suites, pools, locations and mandatory resort fees.') : lasVegasSeo.description) : londonSeo ? (isFeaturedHotelGuide ? seoSnippet(locale==='fr'?'Comparez Claridge’s, le Savoy, le Peninsula et le Shangri-La : quartiers, chambres, prestations et conditions de réservation.':'Compare Claridge’s, the Savoy, Peninsula and Shangri-La: neighbourhoods, rooms, facilities and booking conditions.') : londonSeo.description) : route.kind==='directory' ? directorySearchMetadata(locale).description : route.kind==='destination'&&route.destination ? destinationSearchDescription(locale,route.destination.slug,seoSnippet(rawDescription)) : route.kind==='keyword'&&route.category==='hotels'&&route.destination ? hotelSearchDescription(locale,route.destination.slug,seoSnippet(rawDescription)) : seoSnippet(rawDescription));
   const approvedPhotos=featureGuide?getApprovedDestinationPhotos(featureGuide):[];
   const sharePhoto=featureGuide?(approvedPhotos.find(photo=>photo.src===featureGuide.photos[featureGuide.hero]?.src)||approvedPhotos[0]):undefined;
   const shareImages=sharePhoto?[{url:new URL(sharePhoto.src,ORIGIN).href,alt:featureGuide?.name||pageTitle}]:undefined;
@@ -465,6 +612,17 @@ function Schema({ locale, route }: { locale: TravelLocale; route: TravelRoute })
   const isKohRongGuide = kohGuide?.slug==='koh-rong' && (locale==='fr'||locale==='en');
   const isLuangPrabangGuide = kohGuide?.slug==='luang-prabang' && (locale==='fr'||locale==='en');
   const isLangkawiGuide = kohGuide?.slug==='langkawi' && (locale==='fr'||locale==='en');
+  const isMadridGuide = kohGuide?.slug==='madrid' && (locale==='fr'||locale==='en');
+  const isSeoulGuide = kohGuide?.slug==='seoul' && (locale==='fr'||locale==='en');
+  const isOsakaGuide = kohGuide?.slug==='osaka' && (locale==='fr'||locale==='en');
+  const isKualaLumpurGuide = kohGuide?.slug==='kuala-lumpur' && (locale==='fr'||locale==='en');
+  const isHongKongGuide = kohGuide?.slug==='hong-kong' && (locale==='fr'||locale==='en');
+  const isOrlandoGuide = kohGuide?.slug==='orlando' && (locale==='fr'||locale==='en');
+  const isBarcelonaGuide = kohGuide?.slug==='barcelona' && (locale==='fr'||locale==='en');
+  const isCancunGuide = kohGuide?.slug==='cancun' && (locale==='fr'||locale==='en');
+  const isRomeGuide = kohGuide?.slug==='rome' && (locale==='fr'||locale==='en');
+  const isLasVegasGuide = kohGuide?.slug==='las-vegas' && (locale==='fr'||locale==='en');
+  const isLondonGuide = kohGuide?.slug==='london' && (locale==='fr'||locale==='en');
   const isDesaruCoastGuide = kohGuide?.slug==='desaru-coast' && (locale==='fr'||locale==='en');
   const isRajasthanGuide = kohGuide?.slug==='rajasthan' && (locale==='fr'||locale==='en');
   const isUdaipurGuide = kohGuide?.slug==='udaipur' && (locale==='fr'||locale==='en');
@@ -490,7 +648,7 @@ function Schema({ locale, route }: { locale: TravelLocale; route: TravelRoute })
   const alpineFaq = kohGuide?.slug==='st-moritz'?stMoritzDraftFaq:kohGuide?.slug==='aspen'?aspenDraftFaq:kohGuide?.slug==='megeve'?megeveDraftFaq:kohGuide?.slug==='jackson-hole'?jacksonHoleDraftFaq:kohGuide?.slug==='big-sky'?bigSkyDraftFaq:kohGuide?.slug==='val-disere'?valDisereDraftFaq:kohGuide?.slug==='verbier'?verbierDraftFaq:kohGuide?.slug==='gstaad'?gstaadDraftFaq:kohGuide?.slug==='zermatt'?zermattDraftFaq:kohGuide?.slug==='monaco'?monacoDraftFaq:kohGuide?.slug==='saint-jean-cap-ferrat'?saintJeanCapFerratDraftFaq:kohGuide?.slug==='cap-dantibes'?capDAntibesDraftFaq:kohGuide?.slug==='lake-como'?lakeComoDraftFaq:kohGuide?.slug==='capri'?capriDraftFaq:kohGuide?.slug==='positano'?positanoDraftFaq:kohGuide?.slug==='ravello'?ravelloDraftFaq:kohGuide?.slug==='mykonos'?mykonosDraftFaq:kohGuide?.slug==='antiparos'?antiparosDraftFaq:kohGuide?.slug==='ibiza'?ibizaDraftFaq:kohGuide?.slug==='formentera'?formenteraDraftFaq:kohGuide?.slug==='deia'?deiaDraftFaq:kohGuide?.slug==='port-andratx'?portAndratxDraftFaq:kohGuide?.slug==='comporta'?comportaDraftFaq:kohGuide?.slug==='melides'?melidesDraftFaq:kohGuide?.slug==='tivat'?tivatDraftFaq:kohGuide?.slug==='the-hamptons'?theHamptonsDraftFaq:kohGuide?.slug==='palm-beach'?palmBeachDraftFaq:kohGuide?.slug==='nantucket'?nantucketDraftFaq:kohGuide?.slug==='harbour-island'?harbourIslandDraftFaq:kohGuide?.slug==='turks-and-caicos'?turksAndCaicosDraftFaq:kohGuide?.slug==='canouan'?canouanDraftFaq:kohGuide?.slug==='necker-island'?neckerIslandDraftFaq:kohGuide?.slug==='north-island-seychelles'?northIslandSeychellesDraftFaq:kohGuide?.slug==='pamalican-island'?pamalicanIslandDraftFaq:kohGuide?.slug==='laucala-island'?laucalaIslandDraftFaq:kohGuide?.slug==='costa-careyes'?costaCareyesDraftFaq:kohGuide?.slug==='punta-mita'?puntaMitaDraftFaq:kohGuide?.slug==='okavango-delta'?okavangoDeltaDraftFaq:kohGuide?.slug==='jumby-bay'?jumbyBayDraftFaq:nisekoDraftFaq;
   const isPortoCervo = kohGuide?.slug==='porto-cervo' && (locale==='fr'||locale==='en');
   // Unapproved alpine hotel and destination photos are excluded from JSON-LD as well as the UI.
-  const clearedImageSet = kohGuide?.slug==='jaipur' ? jaipurSchemaSafePhotos : kohGuide?.slug==='galle' ? galleSchemaSafePhotos : kohGuide?.slug==='tangalle' ? tangalleSchemaSafePhotos : kohGuide?.slug==='paro' ? paroSchemaSafePhotos : kohGuide?.slug==='gangtey' ? gangteySchemaSafePhotos : kohGuide?.slug==='siem-reap' ? siemReapSchemaSafePhotos : kohGuide?.slug==='desaru-coast' ? desaruCoastSchemaSafePhotos : kohGuide?.slug==='langkawi' ? langkawiSchemaSafePhotos :kohGuide?.slug==='luang-prabang' ? luangPrabangSchemaSafePhotos : kohGuide?.slug==='koh-rong' ? kohRongSchemaSafePhotos : kohGuide?.slug==='rajasthan' ? rajasthanSchemaSafePhotos : kohGuide?.slug==='udaipur' ? udaipurSchemaSafePhotos : kohGuide?.slug==='sentosa' ? sentosaSchemaSafePhotos : kohGuide?.slug==='singapore' ? singaporeSchemaSafePhotos : kohGuide?.slug==='phu-quoc' ? phuQuocSchemaSafePhotos : kohGuide?.slug==='hoi-an' ? hoiAnSchemaSafePhotos : kohGuide?.slug==='da-nang' ? daNangSchemaSafePhotos : kohGuide?.slug==='vinh-hy-bay' ? vinhHyBaySchemaSafePhotos : kohGuide?.slug==='hakone' ? hakoneSchemaSafePhotos : kohGuide?.slug==='kyoto' ? kyotoSchemaSafePhotos : kohGuide?.slug==='tokyo' ? tokyoSchemaSafePhotos : kohGuide?.slug==='palawan' ? palawanSchemaSafePhotos : kohGuide?.slug==='sumba' ? sumbaSchemaSafePhotos : kohGuide?.slug==='chiang-mai' ? chiangMaiSchemaSafePhotos : kohGuide?.slug==='bangkok' ? bangkokSchemaSafePhotos : kohGuide?.slug==='koh-yao-noi' ? kohYaoNoiSchemaSafePhotos : kohGuide?.slug==='krabi' ? krabiSchemaSafePhotos : kohGuide?.slug==='san-miguel-de-allende' ? sanMiguelSchemaSafePhotos : kohGuide?.slug==='mayakoba' ? mayakobaSchemaSafePhotos : kohGuide?.slug==='los-angeles' ? losAngelesSchemaSafePhotos : kohGuide?.slug==='miami' ? miamiSchemaSafePhotos : kohGuide?.slug==='new-york' ? newYorkSchemaSafePhotos : kohGuide?.slug==='istanbul' ? istanbulSchemaSafePhotos : kohGuide?.slug==='monaco' ? confirmedMonacoAssets : kohGuide?.slug==='saint-jean-cap-ferrat' ? confirmedCapFerratAssets : kohGuide?.slug==='cap-dantibes' ? confirmedCapDAntibesAssets : kohGuide?.slug==='lake-como' ? confirmedLakeComoAssets : kohGuide?.slug==='capri' ? confirmedCapriAssets : kohGuide?.slug==='positano' ? confirmedPositanoAssets : kohGuide?.slug==='ravello' ? confirmedRavelloAssets : kohGuide?.slug==='mykonos' ? confirmedMykonosAssets : kohGuide?.slug==='antiparos' ? confirmedAntiparosAssets : kohGuide?.slug==='ibiza' ? confirmedIbizaAssets : kohGuide?.slug==='formentera' ? confirmedFormenteraAssets : kohGuide?.slug==='deia' ? confirmedDeiaAssets : kohGuide?.slug==='port-andratx' ? confirmedPortAndratxAssets : kohGuide?.slug==='comporta' ? confirmedComportaAssets : kohGuide?.slug==='melides' ? confirmedMelidesAssets : kohGuide?.slug==='tivat' ? confirmedTivatAssets : kohGuide?.slug==='the-hamptons' ? confirmedTheHamptonsAssets : kohGuide?.slug==='palm-beach' ? confirmedPalmBeachAssets : kohGuide?.slug==='nantucket' ? confirmedNantucketAssets : kohGuide?.slug==='harbour-island' ? confirmedHarbourIslandAssets : kohGuide?.slug==='turks-and-caicos' ? confirmedTurksAndCaicosAssets : kohGuide?.slug==='canouan' ? confirmedCanouanAssets : kohGuide?.slug==='necker-island' ? confirmedNeckerIslandAssets : kohGuide?.slug==='north-island-seychelles' ? confirmedNorthIslandSeychellesAssets : kohGuide?.slug==='pamalican-island' ? confirmedPamalicanIslandAssets : kohGuide?.slug==='laucala-island' ? confirmedLaucalaIslandAssets : kohGuide?.slug==='costa-careyes' ? confirmedCostaCareyesPreviewAssets : kohGuide?.slug==='punta-mita' ? confirmedPuntaMitaPreviewAssets : kohGuide?.slug==='okavango-delta' ? confirmedOkavangoDeltaPreviewAssets : kohGuide?.slug==='jumby-bay' ? confirmedJumbyBayAssets : kohGuide && Object.prototype.hasOwnProperty.call(alpineAvailablePhotoPathsByCity,kohGuide.slug)
+  const clearedImageSet = kohGuide?.slug==='jaipur' ? jaipurSchemaSafePhotos : kohGuide?.slug==='galle' ? galleSchemaSafePhotos : kohGuide?.slug==='tangalle' ? tangalleSchemaSafePhotos : kohGuide?.slug==='paro' ? paroSchemaSafePhotos : kohGuide?.slug==='gangtey' ? gangteySchemaSafePhotos : kohGuide?.slug==='siem-reap' ? siemReapSchemaSafePhotos : kohGuide?.slug==='madrid' ? madridSchemaSafePhotos : kohGuide?.slug==='seoul' ? seoulSchemaSafePhotos : kohGuide?.slug==='osaka' ? osakaSchemaSafePhotos : kohGuide?.slug==='kuala-lumpur' ? kualaLumpurSchemaSafePhotos : kohGuide?.slug==='hong-kong' ? hongKongSchemaSafePhotos : kohGuide?.slug==='orlando' ? orlandoSchemaSafePhotos : kohGuide?.slug==='barcelona' ? barcelonaSchemaSafePhotos : kohGuide?.slug==='cancun' ? cancunSchemaSafePhotos : kohGuide?.slug==='rome' ? romeSchemaSafePhotos : kohGuide?.slug==='las-vegas' ? lasVegasSchemaSafePhotos : kohGuide?.slug==='london' ? londonSchemaSafePhotos : kohGuide?.slug==='desaru-coast' ? desaruCoastSchemaSafePhotos : kohGuide?.slug==='langkawi' ? langkawiSchemaSafePhotos :kohGuide?.slug==='luang-prabang' ? luangPrabangSchemaSafePhotos : kohGuide?.slug==='koh-rong' ? kohRongSchemaSafePhotos : kohGuide?.slug==='rajasthan' ? rajasthanSchemaSafePhotos : kohGuide?.slug==='udaipur' ? udaipurSchemaSafePhotos : kohGuide?.slug==='sentosa' ? sentosaSchemaSafePhotos : kohGuide?.slug==='singapore' ? singaporeSchemaSafePhotos : kohGuide?.slug==='phu-quoc' ? phuQuocSchemaSafePhotos : kohGuide?.slug==='hoi-an' ? hoiAnSchemaSafePhotos : kohGuide?.slug==='da-nang' ? daNangSchemaSafePhotos : kohGuide?.slug==='vinh-hy-bay' ? vinhHyBaySchemaSafePhotos : kohGuide?.slug==='hakone' ? hakoneSchemaSafePhotos : kohGuide?.slug==='kyoto' ? kyotoSchemaSafePhotos : kohGuide?.slug==='tokyo' ? tokyoSchemaSafePhotos : kohGuide?.slug==='palawan' ? palawanSchemaSafePhotos : kohGuide?.slug==='sumba' ? sumbaSchemaSafePhotos : kohGuide?.slug==='chiang-mai' ? chiangMaiSchemaSafePhotos : kohGuide?.slug==='bangkok' ? bangkokSchemaSafePhotos : kohGuide?.slug==='koh-yao-noi' ? kohYaoNoiSchemaSafePhotos : kohGuide?.slug==='krabi' ? krabiSchemaSafePhotos : kohGuide?.slug==='san-miguel-de-allende' ? sanMiguelSchemaSafePhotos : kohGuide?.slug==='mayakoba' ? mayakobaSchemaSafePhotos : kohGuide?.slug==='los-angeles' ? losAngelesSchemaSafePhotos : kohGuide?.slug==='miami' ? miamiSchemaSafePhotos : kohGuide?.slug==='new-york' ? newYorkSchemaSafePhotos : kohGuide?.slug==='istanbul' ? istanbulSchemaSafePhotos : kohGuide?.slug==='monaco' ? confirmedMonacoAssets : kohGuide?.slug==='saint-jean-cap-ferrat' ? confirmedCapFerratAssets : kohGuide?.slug==='cap-dantibes' ? confirmedCapDAntibesAssets : kohGuide?.slug==='lake-como' ? confirmedLakeComoAssets : kohGuide?.slug==='capri' ? confirmedCapriAssets : kohGuide?.slug==='positano' ? confirmedPositanoAssets : kohGuide?.slug==='ravello' ? confirmedRavelloAssets : kohGuide?.slug==='mykonos' ? confirmedMykonosAssets : kohGuide?.slug==='antiparos' ? confirmedAntiparosAssets : kohGuide?.slug==='ibiza' ? confirmedIbizaAssets : kohGuide?.slug==='formentera' ? confirmedFormenteraAssets : kohGuide?.slug==='deia' ? confirmedDeiaAssets : kohGuide?.slug==='port-andratx' ? confirmedPortAndratxAssets : kohGuide?.slug==='comporta' ? confirmedComportaAssets : kohGuide?.slug==='melides' ? confirmedMelidesAssets : kohGuide?.slug==='tivat' ? confirmedTivatAssets : kohGuide?.slug==='the-hamptons' ? confirmedTheHamptonsAssets : kohGuide?.slug==='palm-beach' ? confirmedPalmBeachAssets : kohGuide?.slug==='nantucket' ? confirmedNantucketAssets : kohGuide?.slug==='harbour-island' ? confirmedHarbourIslandAssets : kohGuide?.slug==='turks-and-caicos' ? confirmedTurksAndCaicosAssets : kohGuide?.slug==='canouan' ? confirmedCanouanAssets : kohGuide?.slug==='necker-island' ? confirmedNeckerIslandAssets : kohGuide?.slug==='north-island-seychelles' ? confirmedNorthIslandSeychellesAssets : kohGuide?.slug==='pamalican-island' ? confirmedPamalicanIslandAssets : kohGuide?.slug==='laucala-island' ? confirmedLaucalaIslandAssets : kohGuide?.slug==='costa-careyes' ? confirmedCostaCareyesPreviewAssets : kohGuide?.slug==='punta-mita' ? confirmedPuntaMitaPreviewAssets : kohGuide?.slug==='okavango-delta' ? confirmedOkavangoDeltaPreviewAssets : kohGuide?.slug==='jumby-bay' ? confirmedJumbyBayAssets : kohGuide && Object.prototype.hasOwnProperty.call(alpineAvailablePhotoPathsByCity,kohGuide.slug)
     ? (alpineAvailablePhotoPathsByCity as Record<string, Set<string>>)[kohGuide.slug] : undefined;
   const schemaHeroPhoto = kohGuide ? kohGuide.photos[kohGuide.hero] : undefined;
   const schemaHeroIsCleared = Boolean(schemaHeroPhoto && (!clearedImageSet || clearedImageSet.has(schemaHeroPhoto.src)));
@@ -525,7 +683,7 @@ function Schema({ locale, route }: { locale: TravelLocale; route: TravelRoute })
           }))
         }
       ] : []),
-      ...((isJaipurGuide || isGalleGuide || isTangalleGuide || isParoGuide || isGangteyGuide || isSiemReapGuide || isDesaruCoastGuide || isLangkawiGuide ||isLuangPrabangGuide || isKohRongGuide || isRajasthanGuide || isUdaipurGuide || isSentosaGuide || isSingaporeGuide || isPhuQuocGuide || isHoiAnGuide || isDaNangGuide || isVinhHyBayGuide || isHakoneGuide || isKyotoGuide || isTokyoGuide || isPalawanGuide || isSanMiguelGuide || isKohSamui || isMaldives || isLosCabos || isSaintBarth || isPortoCervo || isMustique || isCourchevel || isAlpine || isMonaco || isCapFerrat || isCapDAntibes || isLakeComo || isCapri || isPositano || isRavello || isMykonos || isAntiparos || isIbiza || isFormentera || isDeia || isPortAndratx || isComporta || isMelides || isTivat || isTheHamptons || isPalmBeach || isNantucket || isHarbourIsland || isOkavangoDelta || isPuntaMita || isCostaCareyes || isIstanbulDestination || isNewYorkDestination) && kohGuide ? [
+      ...((isJaipurGuide || isGalleGuide || isTangalleGuide || isParoGuide || isGangteyGuide || isSiemReapGuide || isMadridGuide || isSeoulGuide || isOsakaGuide || isKualaLumpurGuide || isHongKongGuide || isOrlandoGuide || isBarcelonaGuide || isCancunGuide || isRomeGuide || isLasVegasGuide || isLondonGuide || isDesaruCoastGuide || isLangkawiGuide ||isLuangPrabangGuide || isKohRongGuide || isRajasthanGuide || isUdaipurGuide || isSentosaGuide || isSingaporeGuide || isPhuQuocGuide || isHoiAnGuide || isDaNangGuide || isVinhHyBayGuide || isHakoneGuide || isKyotoGuide || isTokyoGuide || isPalawanGuide || isSanMiguelGuide || isKohSamui || isMaldives || isLosCabos || isSaintBarth || isPortoCervo || isMustique || isCourchevel || isAlpine || isMonaco || isCapFerrat || isCapDAntibes || isLakeComo || isCapri || isPositano || isRavello || isMykonos || isAntiparos || isIbiza || isFormentera || isDeia || isPortAndratx || isComporta || isMelides || isTivat || isTheHamptons || isPalmBeach || isNantucket || isHarbourIsland || isOkavangoDelta || isPuntaMita || isCostaCareyes || isIstanbulDestination || isNewYorkDestination) && kohGuide ? [
         { '@type':'Article', '@id':base+'#editorial-guide',
           headline:locale==='fr'?((isTangalleGuide||isParoGuide||isRajasthanGuide||isUdaipurGuide||isSentosaGuide||isSingaporeGuide||isPhuQuocGuide||isHoiAnGuide||isDaNangGuide||isVinhHyBayGuide||isHakoneGuide||isKyotoGuide||isTokyoGuide||isPalawanGuide||isCapFerrat||isCapDAntibes||isLakeComo||isCapri||isPositano||isRavello||isMykonos||isAntiparos||isIbiza||isFormentera||isDeia||isPortAndratx||isComporta||isMelides||isTivat||isTheHamptons||isPalmBeach||isNantucket||isHarbourIsland||isTurksAndCaicos||isCanouan||isNeckerIsland||isNorthIslandSeychelles||isPamalicanIsland||isLaucalaIsland||isJumbyBay||isOkavangoDelta||isPuntaMita||isCostaCareyes||isIstanbulDestination||isNewYorkDestination||isMiamiDestination||isLosAngelesDestination||isSanMiguelGuide||isMayakobaDestination)?kohGuide.headingFr:isAlpine?kohGuide.headingFr:isCourchevel?'Courchevel 1850 : quatre palaces et cinq secteurs':isMustique?'Mustique : un hôtel et trois villas':isPortoCervo?'Porto Cervo : quatre hôtels et cinq façons de séjourner':isSaintBarth?'Saint-Barth : quatre hôtels d’exception et cinq secteurs':isLosCabos?'Hôtels de luxe à Los Cabos : quatre resorts et cinq zones':isMaldives?'Hôtels de luxe aux Maldives : quatre îles et cinq façons de séjourner':'Hôtels de luxe à Koh Samui : quatre adresses et cinq secteurs'):((isTangalleGuide||isParoGuide||isRajasthanGuide||isUdaipurGuide||isSentosaGuide||isSingaporeGuide||isPhuQuocGuide||isHoiAnGuide||isDaNangGuide||isVinhHyBayGuide||isHakoneGuide||isKyotoGuide||isTokyoGuide||isPalawanGuide||isCapFerrat||isCapDAntibes||isLakeComo||isCapri||isPositano||isRavello||isMykonos||isAntiparos||isIbiza||isFormentera||isDeia||isPortAndratx||isComporta||isMelides||isTivat||isTheHamptons||isPalmBeach||isNantucket||isHarbourIsland||isTurksAndCaicos||isCanouan||isNeckerIsland||isNorthIslandSeychelles||isPamalicanIsland||isLaucalaIsland||isJumbyBay||isOkavangoDelta||isPuntaMita||isCostaCareyes||isIstanbulDestination||isNewYorkDestination||isMiamiDestination||isLosAngelesDestination||isSanMiguelGuide||isMayakobaDestination)?kohGuide.headingEn:isAlpine?kohGuide.headingEn:isCourchevel?'Courchevel 1850: four luxury palaces and five areas':isMustique?'Mustique: one hotel and three private villas':isPortoCervo?'Luxury hotels in Porto Cervo: four stays and five areas':isSaintBarth?'Luxury hotels in St Barth: four island hotels and five areas':isLosCabos?'Luxury hotels in Los Cabos: four resorts and five areas':isMaldives?'Luxury hotels in the Maldives: four resorts and five ways to stay':'Luxury hotels in Koh Samui: four hotels and five areas'),
           description:locale==='fr'?kohGuide.introFr:kohGuide.introEn,
@@ -542,7 +700,7 @@ function Schema({ locale, route }: { locale: TravelLocale; route: TravelRoute })
           }))
         },
         { '@type':'FAQPage', '@id':base+'#faq',
-          mainEntity:(isJaipurGuide?jaipurDraftFaq:isGalleGuide?galleDraftFaq:isTangalleGuide?tangalleDraftFaq:isParoGuide?paroDraftFaq:isPunakhaGuide?punakhaDraftFaq:isGangteyGuide?gangteyDraftFaq:isSiemReapGuide?siemReapDraftFaq:isDesaruCoastGuide?desaruCoastDraftFaq:isLangkawiGuide?langkawiDraftFaq:isLuangPrabangGuide?luangPrabangDraftFaq:isKohRongGuide?kohRongDraftFaq:isRajasthanGuide?rajasthanDraftFaq:isUdaipurGuide?udaipurDraftFaq:isSentosaGuide?sentosaDraftFaq:isSingaporeGuide?singaporeDraftFaq:isPhuQuocGuide?phuQuocDraftFaq:isHoiAnGuide?hoiAnDraftFaq:isDaNangGuide?daNangDraftFaq:isVinhHyBayGuide?vinhHyBayDraftFaq:isHakoneGuide?hakoneDraftFaq:isKyotoGuide?kyotoDraftFaq:isTokyoGuide?tokyoDraftFaq:isPalawanGuide?palawanDraftFaq:isLakeComo?lakeComoDraftFaq:isCapri?capriDraftFaq:isPositano?positanoDraftFaq:isRavello?ravelloDraftFaq:isMykonos?mykonosDraftFaq:isAntiparos?antiparosDraftFaq:isIbiza?ibizaDraftFaq:isFormentera?formenteraDraftFaq:isDeia?deiaDraftFaq:isPortAndratx?portAndratxDraftFaq:isComporta?comportaDraftFaq:isMelides?melidesDraftFaq:isTivat?tivatDraftFaq:isTheHamptons?theHamptonsDraftFaq:isPalmBeach?palmBeachDraftFaq:isNantucket?nantucketDraftFaq:isHarbourIsland?harbourIslandDraftFaq:isTurksAndCaicos?turksAndCaicosDraftFaq:isCanouan?canouanDraftFaq:isNeckerIsland?neckerIslandDraftFaq:isNorthIslandSeychelles?northIslandSeychellesDraftFaq:isPamalicanIsland?pamalicanIslandDraftFaq:isLaucalaIsland?laucalaIslandDraftFaq:isPalawanGuide?palawanDraftFaq:isSumbaGuide?sumbaDraftFaq:isChiangMaiGuide?chiangMaiDraftFaq:isBangkokGuide?bangkokDraftFaq:isKohYaoNoiGuide?kohYaoNoiDraftFaq:isKrabiGuide?krabiDraftFaq:isSanMiguelGuide?sanMiguelDeAllendeDraftFaq:isMayakobaDestination?mayakobaDraftFaq:isLosAngelesDestination?losAngelesDraftFaq:isMiamiDestination?miamiDraftFaq:isNewYorkDestination?newYorkDraftFaq:isIstanbulDestination?istanbulDestinationFaq:isCostaCareyes?costaCareyesDraftFaq:isPuntaMita?puntaMitaDraftFaq:isOkavangoDelta?okavangoDeltaDraftFaq:isJumbyBay?jumbyBayDraftFaq:isTurksAndCaicos?turksAndCaicosDraftFaq:isCanouan?canouanDraftFaq:isNeckerIsland?neckerIslandDraftFaq:isNorthIslandSeychelles?northIslandSeychellesDraftFaq:isPamalicanIsland?pamalicanIslandDraftFaq:isLaucalaIsland?laucalaIslandDraftFaq:isJumbyBay?jumbyBayDraftFaq:isCapDAntibes?capDAntibesDraftFaq:isCapFerrat?saintJeanCapFerratDraftFaq:isMonaco?monacoDraftFaq:isAlpine?alpineFaq:isCourchevel?courchevel1850Faq:isMustique?mustiqueFaq:isPortoCervo?portoCervoFaq:isSaintBarth?saintBarthelemyFaq:isLosCabos?losCabosFaq:isMaldives?maldivesFaq:kohSamuiFaq)[locale as 'fr'|'en'].map(faq=>({
+          mainEntity:(isJaipurGuide?jaipurDraftFaq:isGalleGuide?galleDraftFaq:isTangalleGuide?tangalleDraftFaq:isParoGuide?paroDraftFaq:isPunakhaGuide?punakhaDraftFaq:isGangteyGuide?gangteyDraftFaq:isSiemReapGuide?siemReapDraftFaq:isMadridGuide?madridDraftFaq:isSeoulGuide?seoulDraftFaq:isOsakaGuide?osakaDraftFaq:isKualaLumpurGuide?kualaLumpurDraftFaq:isHongKongGuide?hongKongDraftFaq:isOrlandoGuide?orlandoDraftFaq:isBarcelonaGuide?barcelonaDraftFaq:isCancunGuide?cancunDraftFaq:isRomeGuide?romeDraftFaq:isLasVegasGuide?lasVegasDraftFaq:isLondonGuide?londonDraftFaq:isDesaruCoastGuide?desaruCoastDraftFaq:isLangkawiGuide?langkawiDraftFaq:isLuangPrabangGuide?luangPrabangDraftFaq:isKohRongGuide?kohRongDraftFaq:isRajasthanGuide?rajasthanDraftFaq:isUdaipurGuide?udaipurDraftFaq:isSentosaGuide?sentosaDraftFaq:isSingaporeGuide?singaporeDraftFaq:isPhuQuocGuide?phuQuocDraftFaq:isHoiAnGuide?hoiAnDraftFaq:isDaNangGuide?daNangDraftFaq:isVinhHyBayGuide?vinhHyBayDraftFaq:isHakoneGuide?hakoneDraftFaq:isKyotoGuide?kyotoDraftFaq:isTokyoGuide?tokyoDraftFaq:isPalawanGuide?palawanDraftFaq:isLakeComo?lakeComoDraftFaq:isCapri?capriDraftFaq:isPositano?positanoDraftFaq:isRavello?ravelloDraftFaq:isMykonos?mykonosDraftFaq:isAntiparos?antiparosDraftFaq:isIbiza?ibizaDraftFaq:isFormentera?formenteraDraftFaq:isDeia?deiaDraftFaq:isPortAndratx?portAndratxDraftFaq:isComporta?comportaDraftFaq:isMelides?melidesDraftFaq:isTivat?tivatDraftFaq:isTheHamptons?theHamptonsDraftFaq:isPalmBeach?palmBeachDraftFaq:isNantucket?nantucketDraftFaq:isHarbourIsland?harbourIslandDraftFaq:isTurksAndCaicos?turksAndCaicosDraftFaq:isCanouan?canouanDraftFaq:isNeckerIsland?neckerIslandDraftFaq:isNorthIslandSeychelles?northIslandSeychellesDraftFaq:isPamalicanIsland?pamalicanIslandDraftFaq:isLaucalaIsland?laucalaIslandDraftFaq:isPalawanGuide?palawanDraftFaq:isSumbaGuide?sumbaDraftFaq:isChiangMaiGuide?chiangMaiDraftFaq:isBangkokGuide?bangkokDraftFaq:isKohYaoNoiGuide?kohYaoNoiDraftFaq:isKrabiGuide?krabiDraftFaq:isSanMiguelGuide?sanMiguelDeAllendeDraftFaq:isMayakobaDestination?mayakobaDraftFaq:isLosAngelesDestination?losAngelesDraftFaq:isMiamiDestination?miamiDraftFaq:isNewYorkDestination?newYorkDraftFaq:isIstanbulDestination?istanbulDestinationFaq:isCostaCareyes?costaCareyesDraftFaq:isPuntaMita?puntaMitaDraftFaq:isOkavangoDelta?okavangoDeltaDraftFaq:isJumbyBay?jumbyBayDraftFaq:isTurksAndCaicos?turksAndCaicosDraftFaq:isCanouan?canouanDraftFaq:isNeckerIsland?neckerIslandDraftFaq:isNorthIslandSeychelles?northIslandSeychellesDraftFaq:isPamalicanIsland?pamalicanIslandDraftFaq:isLaucalaIsland?laucalaIslandDraftFaq:isJumbyBay?jumbyBayDraftFaq:isCapDAntibes?capDAntibesDraftFaq:isCapFerrat?saintJeanCapFerratDraftFaq:isMonaco?monacoDraftFaq:isAlpine?alpineFaq:isCourchevel?courchevel1850Faq:isMustique?mustiqueFaq:isPortoCervo?portoCervoFaq:isSaintBarth?saintBarthelemyFaq:isLosCabos?losCabosFaq:isMaldives?maldivesFaq:kohSamuiFaq)[locale as 'fr'|'en'].map(faq=>({
             '@type':'Question',name:faq.q,acceptedAnswer:{'@type':'Answer',text:faq.a}
           }))
         }

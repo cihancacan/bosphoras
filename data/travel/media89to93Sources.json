@@ -1,0 +1,522 @@
+[
+  {
+    "slug": "london",
+    "city": "Londres",
+    "publisher": "Visit London / London & Partners",
+    "cityPages": [
+      "https://www.mayfairldn.com/mount-street/",
+      "https://www.bondstreet.co.uk/articles/explore-these-green-spaces-near-bond-street",
+      "https://www.bondstreet.co.uk/your-visit/albemarle-street",
+      "https://www.bondstreet.co.uk/articles/bond-streets-captivating-origin-story",
+      "https://www.bondstreet.co.uk/explore",
+      "https://www.stpauls.co.uk/explore",
+      "https://newwestend.com/our-district/",
+      "https://www.coventgarden.london/experience/visit/the-market-building-and-piazza",
+      "https://www.royalparks.org.uk/visit/parks/hyde-park",
+      "https://www.stpauls.co.uk/press-and-media",
+      "https://www.stpauls.co.uk/",
+      "https://boroughmarket.org.uk/visit-us/",
+      "https://www.bondstreet.co.uk/your-visit/discover-the-area",
+      "https://www.visitbritain.com/en/things-to-do/londons-markets",
+      "https://www.visitbritain.com/en/things-to-do/britains-luxury-shopping-spots",
+      "https://www.visitlondon.com/things-to-do",
+      "https://www.visitlondon.com/things-to-do/sightseeing/best-views-in-london",
+      "https://www.visitbritain.com/en/things-to-do/visit-bridget-jones-filming-locations",
+      "https://www.visitbritain.com/en/things-to-do/visit-mary-poppins-returns-filming-locations",
+      "https://www.towerbridge.org.uk/",
+      "https://www.visitbritain.org/destinations/london",
+      "https://www.visitbritain.com/en/itineraries/london-film-and-tv-itinerary",
+      "https://www.visitbritain.com/en/itineraries/5-days-and-around-london",
+      "https://www.visitbritain.com/en/things-to-do/free-things-do-london",
+      "https://www.visitbritain.com/en/destinations/england/london",
+      "https://www.londonandpartners.com/newsroom/essential-info",
+      "https://www.londonandpartners.com/what-we-do/travel-trade",
+      "https://www.visitbritain.com/en/things-to-do/top-royal-attractions",
+      "https://www.visitlondon.com/things-to-do/sightseeing/top-10-photo-opportunities-in-london",
+      "https://www.visitlondon.com/things-to-do/sightseeing/famous-landmarks-london",
+      "https://www.visitlondon.com/things-to-do/london-areas/westminster",
+      "https://www.visitlondon.com/things-to-do/london-areas/london-bridge/top-things-to-do-in-london-bridge",
+      "https://www.visitlondon.com/things-to-do/sightseeing/london-attraction/top-ten-attractions",
+      "https://www.visitlondon.com/things-to-do/sightseeing/best-london-sightseeing-route",
+      "https://www.visitlondon.com/things-to-do/london-areas/mayfair",
+      "https://www.visitlondon.com/things-to-do/london-areas/city-of-london/things-to-do-in-the-city-of-london",
+      "https://www.visitlondon.com/things-to-do/london-attractions-map",
+      "https://www.visitlondon.com/things-to-do/shopping/top-shopping-destinations",
+      "https://www.visitlondon.com/things-to-do/visiting-london-for-the-first-time/firsttime-visitors-itinerary",
+      "https://www.visitlondon.com/things-to-do/budget-london/free-things-to-do-in-london",
+      "https://www.visitlondon.com/things-to-do/sightseeing/old-london",
+      "https://www.visitlondon.com/things-to-do/openspace/best-parks-in-london",
+      "https://www.visitlondon.com/things-to-do/openspace/101-things-to-do-outdoors-in-london",
+      "https://www.visitlondon.com/things-to-do/london-areas/covent-garden/things-to-do-covent-garden",
+      "https://www.visitlondon.com/things-to-do/london-areas/kensington-and-south-kensington/things-to-do-south-kensington"
+    ],
+    "subjects": [
+      "westminster|parliament|big ben",
+      "tower bridge",
+      "covent garden",
+      "hyde park|kensington gardens",
+      "buckingham palace",
+      "st paul",
+      "borough market",
+      "mayfair|bond street|mount street|grosvenor square",
+      "thames|london skyline"
+    ],
+    "hotels": [
+      [
+        "claridges",
+        "Claridge’s",
+        [
+          "https://www.maybourne.com/en/hotels/claridges/about",
+          "https://www.maybourne.com/en/hotels/claridges/suites-rooms",
+          "https://www.maybourne.com/en/hotels/claridges"
+        ]
+      ],
+      [
+        "savoy",
+        "The Savoy",
+        [
+          "https://www.thesavoylondon.com/savoy-experience",
+          "https://www.thesavoylondon.com/savoy-edit",
+          "https://press.thesavoylondon.com/the-savoy-exterior/?lang=en",
+          "https://all.accor.com/hotel/A597/index.en.shtml",
+          "https://press.thesavoylondon.com/beauty-amp-fitness-gym/?lang=en",
+          "https://press.thesavoylondon.com/section/images/",
+          "https://www.thesavoylondon.com/wellness",
+          "https://www.thesavoylondon.com/image-library",
+          "https://press.thesavoylondon.com/new-rooms-and-suites-the-savoy/?lang=en",
+          "https://press.thesavoylondon.com/section/filters/rooms-suites/?lang=en",
+          "https://www.thesavoylondon.com/rooms",
+          "https://www.thesavoylondon.com/rooms-and-suites/savoy-suite",
+          "https://www.thesavoylondon.com/",
+          "https://www.thesavoylondon.com/rooms-and-suites/"
+        ]
+      ],
+      [
+        "peninsula",
+        "The Peninsula London",
+        [
+          "https://www.peninsula.com/en/london/photos-and-videos",
+          "https://www.peninsula.com/en/london/wellness/pool",
+          "https://www.peninsula.com/en/london/wellness/luxury-hotel-spa",
+          "https://www.peninsula.com/en/london/5-star-luxury-hotel-belgravia",
+          "https://www.peninsula.com/en/london/luxury-hotel-room-suite-types"
+        ]
+      ],
+      [
+        "shangri-la",
+        "Shangri-La The Shard, London",
+        [
+          "https://www.the-shard.com/about/vision/",
+          "https://www.the-shard.com/shangri-la-the-shard-london/hotel-amenities",
+          "https://www.the-shard.com/shangri-la-the-shard-london",
+          "https://www.the-shard.com/about/level-guide",
+          "https://www.shangrilaexperiences.com/london",
+          "https://www.the-shard.com/news-events/events/2026/summer-above-the-clouds-at-shangri-la",
+          "https://www.the-shard.com/about/level-guide/",
+          "https://www.the-shard.com/contact-us/shangri-la-hotel",
+          "https://www.the-shard.com/news-events/news-events/2014/infinity-pool-opens-as-vertical-city-vision-becomes-a-reality",
+          "https://www.shangri-la.com/london/shangrila/photos-videos/",
+          "https://www.the-shard.com/shangri-la-the-shard-london/",
+          "https://www.the-shard.com/shangri-la-the-shard-london/rooms-suites",
+          "https://www.shangri-la.com/en/london/shangrila/",
+          "https://www.shangri-la.com/en/london/shangrila/rooms-suites/"
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "las-vegas",
+    "city": "Las Vegas",
+    "publisher": "Visit Las Vegas / LVCVA",
+    "cityPages": [
+      "https://www.venetianlasvegas.com/resort/attractions.html",
+      "https://www.venetianlasvegas.com/about/story-of-the-venetian.html",
+      "https://www.visitlasvegas.com/downtown-las-vegas/",
+      "https://www.visitlasvegas.com/experience/post/unique-and-exciting-things-to-do-on-fremont-street-and-in-downtown-las-vegas/",
+      "https://www.visitlasvegas.com/experience/post/no-plans-no-problem-48-hours-in-las-vegas-guide/",
+      "https://www.visitlasvegas.com/experience/post/free-things-to-do-in-las-vegas/",
+      "https://www.visitlasvegas.com/experience/post/a-monthly-guide-of-things-to-do-in-las-vegas/",
+      "https://www.visitlasvegas.com/experience/post/excursions-from-vegas/",
+      "https://www.blm.gov/visit/red-rock-canyon-national-conservation-area",
+      "https://www.visitlasvegas.com/experience/post/beginners-guide-to-the-las-vegas-downtown-arts-scene/",
+      "https://www.visitlasvegas.com/experience/post/national-plan-for-vacation-day/",
+      "https://www.visitlasvegas.com/experience/post/intro-to-the-18b-arts-district/",
+      "https://www.visitlasvegas.com/experience/post/vegas-weekend-getaway/",
+      "https://www.visitlasvegas.com/experience/post/running-in-las-vegas-strip-routes-trails-races/",
+      "https://www.visitlasvegas.com/experience/post/climbing-red-rock-canyon/",
+      "https://www.visitlasvegas.com/experience/post/a-brief-history-of-the-welcome-to-fabulous-las-vegas-sign/",
+      "https://www.visitlasvegas.com/experience/post/how-to-vegas-the-three-day-weekend-itinerary/",
+      "https://www.visitlasvegas.com/experience/post/outdoor-fun-in-las-vegas/",
+      "https://www.visitlasvegas.com/experience/post/how-to-vegas-have-a-picture-perfect-getaway/",
+      "https://www.visitlasvegas.com/experience/post/the-strip-the-vegas-way/",
+      "https://www.visitlasvegas.com/experience/post/walking-the-las-vegas-strip/",
+      "https://www.visitlasvegas.com/experience/post/things-to-do-downtown/",
+      "https://www.visitlasvegas.com/experience/post/social-media-worthy-places-and-activities-in-las-vegas/"
+    ],
+    "subjects": [
+      "strip|skyline",
+      "bellagio|fountains",
+      "sphere",
+      "venetian|gondola",
+      "fremont",
+      "arts district",
+      "red rock",
+      "las vegas sign",
+      "downtown|container park|gateway arches|neon boneyard"
+    ],
+    "hotels": [
+      [
+        "bellagio",
+        "Bellagio",
+        [
+          "https://www.marriott.com/en-us/hotels/lasbl-bellagio-a-luxury-collection-resort-and-casino-las-vegas/photos/",
+          "https://newsroom.mgmresorts.com/bellagio/latest-news/bellagio",
+          "https://newsroom.mgmresorts.com/bellagio/latest-news/media-gallery",
+          "https://bellagio.mgmresorts.com/en/hotel.html",
+          "https://bellagio.mgmresorts.com/en.html"
+        ]
+      ],
+      [
+        "wynn",
+        "Wynn Las Vegas",
+        [
+          "https://www.newsroom.wynnresorts.com/en/wynnresorts/wynn-las-vegas-resort-fact-sheet/s/d68e3fea-7a3a-44d1-8a15-c445ecfedc30",
+          "https://www.wynnlasvegas.com/stories/most-instagrammable-spots-at-wynn-las-vegas",
+          "https://www.wynnlasvegas.com/stories/why-wynn-las-vegas-sets-luxury-hospitality-standard",
+          "https://www.wynnlasvegas.com/experiences/pools",
+          "https://www.wynnlasvegas.com/rooms-and-suites",
+          "https://www.wynnlasvegas.com/"
+        ]
+      ],
+      [
+        "venetian",
+        "The Venetian Resort Las Vegas",
+        [
+          "https://www.venetianlasvegas.com/media/press-kit/photos.html",
+          "https://www.venetianlasvegas.com/media.html",
+          "https://www.venetianlasvegas.com/resort/pools/pool-garden.html",
+          "https://www.venetianlasvegas.com/resort/pools/venetian-pools.html",
+          "https://www.venetianlasvegas.com/resort/pools.html",
+          "https://www.venetianlasvegas.com/hotel/suites.html",
+          "https://www.venetianlasvegas.com/"
+        ]
+      ],
+      [
+        "fontainebleau",
+        "Fontainebleau Las Vegas",
+        [
+          "https://www.fontainebleaulasvegas.com/about/",
+          "https://www.fontainebleaulasvegas.com/rooms-and-suites/all-accommodations/",
+          "https://www.fontainebleaulasvegas.com/"
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "rome",
+    "city": "Rome",
+    "publisher": "Turismo Roma / Roma Capitale",
+    "cityPages": [
+      "https://turismoroma.it/en/places/spanish-steps",
+      "https://www.turismoroma.it/en/node/1509",
+      "https://www.turismoroma.it/en/places/saint-peter%E2%80%99s-square",
+      "https://www.basilicasanpietro.va/en/san-pietro/the-square",
+      "https://www.turismoroma.it/en/page/rione-ii-trevi",
+      "https://turismoroma.it/en/node/1286",
+      "https://turismoroma.it/en/places/navona-square",
+      "https://www.turismoroma.it/en/places/villa-borghese",
+      "https://www.turismoroma.it/en/tipo-luogo/monuments",
+      "https://www.italia.it/en/lazio/rome/things-to-do/rome-the-eternal-city",
+      "https://www.italia.it/en/lazio/rome/guide-history-facts",
+      "https://www.turismoroma.it/en/itineraries/rome-four-days-four-faces-eternal-city",
+      "https://www.turismoroma.it/en/itineraries/rome-72-hours",
+      "https://www.turismoroma.it/en/places/piazza-di-spagna",
+      "https://www.turismoroma.it/en/node/31551",
+      "https://www.turismoroma.it/en/node/31552",
+      "https://www.turismoroma.it/en/places/flavian-amphitheatre-colosseum"
+    ],
+    "subjects": [
+      "colosseum|colosseo",
+      "trevi",
+      "pantheon",
+      "navona",
+      "spagna|spanish steps|scalinata di trinit",
+      "borghese",
+      "trastevere",
+      "san pietro|st peter|saint peter",
+      "roma|rome|panorama"
+    ],
+    "hotels": [
+      [
+        "bvlgari",
+        "Bvlgari Hotel Roma",
+        [
+          "https://www.bulgari.com/fr-fr/stories/bvlgari-hotel-roma",
+          "https://www.marriott.com/en-gb/destinations/italy/rome.mi",
+          "https://www.lvmh.com/it/novita-lvmh/bulgari-apre-un-hotel-a-roma-unode-al-patrimonio-della-maison",
+          "https://www.bulgarihotels.com/en-US/rome/spa-and-fitness/the-bvlgari-spa",
+          "https://www.lvmh.com/en/news-lvmh/bulgari-opens-hotel-in-rome-a-celebration-of-the-maisons-heritage",
+          "https://www.bulgarihotels.com/en-US/rome/image-gallery",
+          "https://www.bulgarihotels.com/it_IT/rome/image-gallery",
+          "https://www.bulgarihotels.com/en_US/rome/image-gallery",
+          "https://www.bulgarihotels.com/en_US/rome/accommodation/Rooms",
+          "https://www.bulgarihotels.com/en_US/rome.html",
+          "https://www.bulgarihotels.com/en-US/rome/the-hotel",
+          "https://www.bulgarihotels.com/en-US/rome/rooms-and-suites"
+        ]
+      ],
+      [
+        "de-russie",
+        "Hotel de Russie",
+        [
+          "https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/story/",
+          "https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/hotel-information/",
+          "https://press.roccofortehotels.com/summer-suite-shopping-in-rome/?lang=en",
+          "https://press.roccofortehotels.com/hotel-de-russie-launches-a-new-irene-forte-spa-in-rome/?lang=en",
+          "https://press.roccofortehotels.com/tiber-and-foliage-the-eternal-citys-autumn-at-hotel-de-russie/?lang=en",
+          "https://press.roccofortehotels.com/rocco-forte-hotels-unveils-new-design-at-hotel-savoy-in-florence-and-hotel-de-russie-in-rome/?lang=en",
+          "https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/gallery/",
+          "https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/",
+          "https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/accommodation/"
+        ]
+      ],
+      [
+        "hassler",
+        "Hassler Roma",
+        [
+          "https://www.lhw.com/hotel/Hassler-Roma-Rome-Italy",
+          "https://www.hotelhasslerroma.com/stay/",
+          "https://www.hotelhasslerroma.com/"
+        ]
+      ],
+      [
+        "eden",
+        "Hotel Eden",
+        [
+          "https://www.dorchestercollection.com/worldwide-sales",
+          "https://www.dorchestercollection.com/rome/hotel-eden/about",
+          "https://media.dorchestercollection.com/hotel-eden-1/?lang=eng",
+          "https://media.dorchestercollection.com/hotel-eden/?lang=eng",
+          "https://media.dorchestercollection.com/section/our-portfolio/hotel-eden-rome/?lang=eng",
+          "https://www.dorchestercollection.com/rome/hotel-eden",
+          "https://www.dorchestercollection.com/rome/hotel-eden/rooms-suites"
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "barcelona",
+    "city": "Barcelone",
+    "publisher": "Turisme de Barcelona",
+    "cityPages": [
+      "https://commons.wikimedia.org/wiki/File:Marina_del_Reial_Club_Mar%C3%ADtim_de_Barcelona,_Port_Vell.jpg",
+      "https://commons.wikimedia.org/wiki/File:Port_Vell_-_Barcelona_-_panoramio.jpg",
+      "https://commons.wikimedia.org/wiki/File:Port_Vell.jpg",
+      "https://commons.wikimedia.org/wiki/File:Barcelona_(5534801186).jpg",
+      "https://commons.wikimedia.org/wiki/File:Gracia_District,_Barcelona_(18080740361).jpg",
+      "https://commons.wikimedia.org/wiki/File:Plaça_de_la_Vila_de_Gràcia.jpg",
+      "https://www.meet.barcelona/en/points-interest-city/gracia",
+      "https://www.meet.barcelona/en/visit-and-love-it/charming-corners",
+      "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Barceloneta_Beach_and_Port_Vell_in_Barcelona,_Spain.jpg",
+      "https://commons.wikimedia.org/wiki/File:Barcelona_Barceloneta_Port_01.jpg",
+      "https://commons.wikimedia.org/wiki/File:Pla%C3%A7a_de_la_Vila_de_Gr%C3%A0cia_01.jpg",
+      "https://www.meet.barcelona/en/visit-and-love-it/points-interest-city",
+      "https://www.meet.barcelona/en/visit-and-love-it/barcelona-and-identity/identity",
+      "https://parkguell.barcelona/en",
+      "https://www.spain.info/en/beach/barceloneta/",
+      "https://www.spain.info/en/destination/barcelona/",
+      "https://www.spain.info/en/route/barcelona-two-days/",
+      "https://www.spain.info/en/top/barcelona-art-nouveau-gaudi/",
+      "https://www.spain.info/en/top/best-views-barcelona/",
+      "https://bid.barcelonaturisme.com/wv3/en/page/610/basilica-of-la-sagrada-familia.html",
+      "https://bid.barcelonaturisme.com/wv3/en/page/4505/barcelona-s-architectural-heritage.html",
+      "https://bid.barcelonaturisme.com/wv3/en/enjoy/45/barcelona-a-bird-s-eye-view.html",
+      "https://bid.barcelonaturisme.com/wv3/en/prods/3/barcelona-top-attractions.html",
+      "https://bid.barcelonaturisme.com/wv3/en/",
+      "https://bid.barcelonaturisme.com/wv3/en/page/167/quadrat-d-or.html",
+      "https://bid.barcelonaturisme.com/wv3/en/page/1071/gothic-quarter.html",
+      "https://bid.barcelonaturisme.com/wv3/en/page/3495/barceloneta-beach.html",
+      "https://bid.barcelonaturisme.com/wv3/en/page/2213/the-barceloneta.html",
+      "https://bid.barcelonaturisme.com/wv3/en/page/2199/maritime-barcelona-route.html",
+      "https://bid.barcelonaturisme.com/wv3/en/enjoy/173/barcelona-and-sustainability-a-true-commitment.html"
+    ],
+    "subjects": [
+      "sagrada",
+      "eixample|passeig|batllo|batlló|pedrera",
+      "gothic|gotic|gòtic|catedral",
+      "barceloneta|beach|platja",
+      "montju",
+      "port vell|port olimpic",
+      "gracia|gràcia",
+      "guell|güell",
+      "panoram|skyline"
+    ],
+    "hotels": [
+      [
+        "mandarin",
+        "Mandarin Oriental, Barcelona",
+        [
+          "https://www.mandarinoriental.com/en/barcelona/passeig-de-gracia/about",
+          "https://www.businesstravelnews.com/Hotels/Barcelona/Mandarin-Oriental-Barcelona/Images-p3074705",
+          "https://registration.forbestravelguide.com/hotels/barcelona-spain/mandarin-oriental-barcelona",
+          "https://hotelvideos.com/mandarin-oriental/",
+          "https://hotelessencephotography.com/hotel/mandarin-oriental-barcelona/",
+          "https://theluxurytravelexpert.com/photos-mandarin-oriental-barcelona/",
+          "https://www.mandarinoriental.com/en/barcelona/passeig-de-gracia/gallery",
+          "https://www.mandarinoriental.com.cn/zh-cn/barcelona/passeig-de-gracia/gallery",
+          "https://www.mandarinoriental.com/es-es/barcelona/passeig-de-gracia/gallery",
+          "https://press.mandarinoriental.com/barcelona-year-of-gaudi/",
+          "https://press.mandarinoriental.com/section/our-hotels/europe/barcelona/?lang=eng",
+          "https://www.mandarinoriental.com/en/barcelona/passeig-de-gracia",
+          "https://www.mandarinoriental.com/en/barcelona/passeig-de-gracia/stay"
+        ]
+      ],
+      [
+        "arts",
+        "Hotel Arts Barcelona",
+        [
+          "https://www.ritzcarlton.com/en/hotels/bcnrz-hotel-arts-barcelona/photos/",
+          "https://www.ritzcarlton.com/en/hotels/bcnrz-hotel-arts-barcelona/rooms/",
+          "https://www.marriott.com/en-us/hotels/bcnrz-hotel-arts-barcelona/photos/",
+          "https://www.marriott.com/es/hotels/bcnrz-hotel-arts-barcelona/photos/",
+          "https://www.ritzcarlton.com/en/hotels/bcnrz-hotel-arts-barcelona/overview/",
+          "https://www.hotelartsbarcelona.com/"
+        ]
+      ],
+      [
+        "majestic",
+        "Majestic Hotel & Spa Barcelona",
+        [
+          "https://commons.wikimedia.org/wiki/File:084_Hotel_Majestic,_pg._de_Gr%C3%A0cia_68_(Barcelona),_cantonada_c._Val%C3%A8ncia.jpg",
+          "https://commons.wikimedia.org/wiki/File:Hotel_Majestic,_Barcelona,_December_2014.JPG",
+          "https://commons.wikimedia.org/wiki/File:069_Hotel_Majestic,_pg._de_Gràcia_68_(Barcelona).jpg",
+          "https://commons.wikimedia.org/wiki/File:475_Hotel_Majestic,_pg._de_Gràcia_68_(Barcelona).jpg",
+          "https://majestichotelgroup.com/es/barcelona/hotel-majestic/galeria-fotos-videos",
+          "https://myconciergehotel.com/en/hotel/majestic-hotel-and-spa-barcelona",
+          "https://www.pressbeyond.com/hotels/spain/barcelona/majestic-hotel-and-spa",
+          "https://commons.wikimedia.org/wiki/File:Majestic_Hotel_%26_Spa_Barcelona_5%2A_GL.jpg",
+          "https://majestichotelgroup.com/en/barcelona/hotel-majestic/gallery-photos-videos",
+          "https://majestichotelgroup.com/en/barcelona/hotel-majestic/introduction",
+          "https://majestichotelgroup.com/en/barcelona/hotel-majestic/gallery",
+          "https://majestichotelgroup.com/en/barcelona/hotel-majestic"
+        ]
+      ],
+      [
+        "cotton-house",
+        "Cotton House Hotel, Autograph Collection",
+        [
+          "https://www.marriott.com/en-us/hotels/bcnak-cotton-house-hotel-autograph-collection/photos/",
+          "https://hotelcottonhouse.com/en/hotel/",
+          "https://hotelcottonhouse.com/en/"
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "cancun",
+    "city": "Cancún",
+    "publisher": "Mexican Caribbean / Quintana Roo tourism",
+    "cityPages": [
+      "https://commons.wikimedia.org/wiki/File:Punta_Canc%C3%BAn,_Quintana_Roo_(30530674653).jpg",
+      "https://commons.wikimedia.org/wiki/File:Another_lighthouse_(6902886929).jpg",
+      "https://commons.wikimedia.org/wiki/File:Evento_Parque_Palapas_Cancun.JPG",
+      "https://commons.wikimedia.org/wiki/File:Parque_de_las_Palapas_3.jpg",
+      "https://commons.wikimedia.org/wiki/File:Playa_Delfines.jpg",
+      "https://commons.wikimedia.org/wiki/File:Playa_Delfines,_Canc%C3%BAn_-_Panorama.jpg",
+      "https://commons.wikimedia.org/wiki/File:Playa_Tortugas_cancun.jpg",
+      "https://commons.wikimedia.org/wiki/File:Parque_de_las_Palapas_1.jpg",
+      "https://commons.wikimedia.org/wiki/File:Parque_de_las_Palapas_2.jpg",
+      "https://commons.wikimedia.org/wiki/File:Cancun-Central-Square.jpg",
+      "https://commons.wikimedia.org/wiki/File:Canc%C3%BAn_M%C3%A9xico.jpg",
+      "https://commons.wikimedia.org/wiki/File:Laguna_Nichupt%C3%A9.jpg",
+      "https://commons.wikimedia.org/wiki/File:Canc%C3%BAn_-_Playa_Gaviota_Azul_-_Laguna_Canc%C3%BAn_y_Nichupt%C3%A9.jpg",
+      "https://mail.turismocancun.mx/beaches/",
+      "https://www.turismocancun.mx/en/blank-17",
+      "https://www.turismocancun.mx/en/el-ni%C3%B1o-1-1",
+      "https://www.turismocancun.mx/en/el-ni%C3%B1o-1-1-1",
+      "https://www.turismocancun.mx/en/el-ni%C3%B1o",
+      "https://www.turismocancun.mx/en/el-ni%C3%B1o-1-1-1-1",
+      "https://mexicancaribbean.travel/virtual-map/cancun",
+      "https://mexicancaribbean.travel/virtual-map/cancun/puerto-cancun",
+      "https://mexicancaribbean.travel/destinations/cancun",
+      "https://mexicancaribbean.travel/news/the-best-beaches-in-cancun-for-an-exclusive-getaway",
+      "https://mail.turismocancun.mx/es/playas/delfines",
+      "https://mail.turismocancun.mx/es/playas/chac-mool",
+      "https://mail.turismocancun.mx/es/playas/"
+    ],
+    "subjects": [
+      "cancun|cancún|hotel zone|zona hotelera",
+      "delfines",
+      "nizuc",
+      "punta canc|another lighthouse|faro de punta",
+      "lagoon|nichupt",
+      "caracol|tortugas",
+      "playa|beach",
+      "downtown|centro|parque de las palapas|parque palapas|central.square",
+      "caribbean|caribe"
+    ],
+    "hotels": [
+      [
+        "nizuc",
+        "NIZUC Resort & Spa",
+        [
+          "https://www.businesstravelnews.com/Hotels/Cancun/Nizuc-Resort-Spa/Images-p54477288",
+          "https://www.travelweekly.com/Hotels/Cancun/Nizuc-Resort-Spa-p6721792",
+          "https://www.nizuc.com/gallery/",
+          "https://www.fivestaralliance.com/gallery/nizuc-resort-and-spa-cancun-gallery-images",
+          "https://www.nizuc.com/accommodations/",
+          "https://www.nizuc.com/"
+        ]
+      ],
+      [
+        "le-blanc",
+        "Le Blanc Spa Resort Cancun",
+        [
+          "https://sportvac.com/en/hotels/le-blanc-spa-resort-adult-only/",
+          "https://www.forbestravelguide.com/hotels/cancun-mexico/le-blanc-spa-resort-cancun",
+          "https://teneohg.com/member-hotel/le-blanc-spa-resort/",
+          "https://registration.forbestravelguide.com/hotels/cancun-mexico/le-blanc-spa-resort-cancun",
+          "https://www.fivestaralliance.com/gallery/le-blanc-spa-resort-gallery-images",
+          "https://www.travelweekly.com/Hotels/Cancun/Le-Blanc-Spa-Resort-Cancun-p3711940",
+          "https://www.businesstravelnews.com/Hotels/Cancun/Le-Blanc-Spa-Resort-Cancun/Images-p3236606",
+          "https://www.expedia.com/Cancun-Hotels-Le-Blanc-Spa-Resort-Cancun-Adults-Only-All-Inclusive.h27301.Hotel-Information?equalTargetTab=tab-0",
+          "https://www.palaceproagents.com/destinations-resorts/le-blanc-spa-resort-cancun",
+          "https://www.palaceproagents.com/es/destinos-resorts/le-blanc-spa-resort-cancun",
+          "https://cancun.leblancsparesorts.com/es/galeria",
+          "https://cancun.leblancsparesorts.com/gallery",
+          "https://www.leblancsparesorts.com/gallery",
+          "https://cancun.leblancsparesorts.com/"
+        ]
+      ],
+      [
+        "hyatt-ziva",
+        "Hyatt Ziva Cancun",
+        [
+          "https://us.trip.com/hotels/cancun-hotel-detail-6495699/hyatt-ziva-cancun/photo.html",
+          "https://www.businesstravelnews.com/Hotels/Cancun/Hyatt-Ziva-Cancun/Images-p56569871",
+          "https://www.fivestaralliance.com/gallery/hyatt-ziva-cancun-gallery-images",
+          "https://www.fivestaralliance.com/luxury-hotels/cancun/hyatt-ziva-cancun",
+          "https://www.travelweekly.com/Hotels/Cancun/Hyatt-Ziva-Cancun-p56570042",
+          "https://www.trip.com/hotels/cancun-hotel-detail-6495699/hyatt-ziva-cancun/photo.html",
+          "https://www.expedia.com/Cancun-Hotels-Hyatt-Ziva-Cancun-All-Inclusive.h11669114.Hotel-Information?langid=1033",
+          "https://www.hyatt.com/en-US/hotel/mexico/hyatt-ziva-cancun/canif/photos-reviews",
+          "https://www.hyatt.com/en-US/hotel/mexico/hyatt-ziva-cancun/canif/rooms",
+          "https://newsroom.hyatt.com/media-gallery?cat=2774",
+          "https://www.resortsbyhyatt.com/ziva/ziva-cancun/gallery",
+          "https://www.hyatt.com/ziva/en-US/canif-hyatt-ziva-cancun/gallery",
+          "https://www.hyatt.com/ziva/en-US/canif-hyatt-ziva-cancun",
+          "https://www.hyatt.com/ziva/en-US/canif-hyatt-ziva-cancun/rooms"
+        ]
+      ],
+      [
+        "coral-beach",
+        "Grand Fiesta Americana Coral Beach Cancún",
+        [
+          "https://www.fiestamericanatravelty.com/en/grand-fiesta-americana/hotels/grand-fiesta-americana-coral-beach-cancun-all-inclusive-spa-resort/gallery",
+          "https://www.fiestamericanatravelty.com/en/grand-fiesta-americana/hotels/grand-fiesta-americana-coral-beach-cancun-all-inclusive-spa-resort/hotel-faq",
+          "https://www.coralbeachcancunresort.com/"
+        ]
+      ]
+    ]
+  }
+]
