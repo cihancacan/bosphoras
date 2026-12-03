@@ -878,5 +878,115 @@
       "ru": "Малайзия",
       "ar": "ماليزيا"
     }
+  },
+  "london": {
+    "en": "London",
+    "ru": "Лондон",
+    "ar": "لندن",
+    "country": {
+      "en": "United Kingdom",
+      "ru": "Великобритания",
+      "ar": "المملكة المتحدة"
+    }
+  },
+  "las-vegas": {
+    "en": "Las Vegas",
+    "ru": "Лас-Вегас",
+    "ar": "لاس فيغاس",
+    "country": {
+      "en": "United States",
+      "ru": "США",
+      "ar": "الولايات المتحدة"
+    }
+  },
+  "rome": {
+    "en": "Rome",
+    "ru": "Рим",
+    "ar": "روما",
+    "country": {
+      "en": "Italy",
+      "ru": "Италия",
+      "ar": "إيطاليا"
+    }
+  },
+  "barcelona": {
+    "en": "Barcelona",
+    "ru": "Барселона",
+    "ar": "برشلونة",
+    "country": {
+      "en": "Spain",
+      "ru": "Испания",
+      "ar": "إسبانيا"
+    }
+  },
+  "cancun": {
+    "en": "Cancún",
+    "ru": "Канкун",
+    "ar": "كانكون",
+    "country": {
+      "en": "Mexico",
+      "ru": "Мексика",
+      "ar": "المكسيك"
+    }
+  },
+  "orlando": {
+    "en": "Orlando",
+    "ru": "Орландо",
+    "ar": "أورلاندو",
+    "country": {
+      "en": "United States",
+      "ru": "США",
+      "ar": "الولايات المتحدة"
+    }
+  },
+  "hong-kong": {
+    "en": "Hong Kong",
+    "ru": "Гонконг",
+    "ar": "هونغ كونغ",
+    "country": {
+      "en": "Hong Kong",
+      "ru": "Гонконг",
+      "ar": "هونغ كونغ"
+    }
+  },
+  "kuala-lumpur": {
+    "en": "Kuala Lumpur",
+    "ru": "Куала-Лумпур",
+    "ar": "كوالالمبور",
+    "country": {
+      "en": "Malaysia",
+      "ru": "Малайзия",
+      "ar": "ماليزيا"
+    }
+  },
+  "osaka": {
+    "en": "Osaka",
+    "ru": "Осака",
+    "ar": "أوساكا",
+    "country": {
+      "en": "Japan",
+      "ru": "Япония",
+      "ar": "اليابان"
+    }
+  },
+  "seoul": {
+    "en": "Seoul",
+    "ru": "Сеул",
+    "ar": "سيول",
+    "country": {
+      "en": "South Korea",
+      "ru": "Южная Корея",
+      "ar": "كوريا الجنوبية"
+    }
+  },
+  "madrid": {
+    "en": "Madrid",
+    "ru": "Мадрид",
+    "ar": "مدريد",
+    "country": {
+      "en": "Spain",
+      "ru": "Испания",
+      "ar": "إسبانيا"
+    }
   }
 }

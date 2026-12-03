@@ -1,0 +1,507 @@
+{
+  "checkedDate": "2026-11-28",
+  "scope": "destinations 89–99",
+  "supplierOrigin": "https://bosphoras.nuitee.link",
+  "identityMethod": "Search authenticated static hotel data API or official white-label UI; verify name, address and city; never infer hotel ID.",
+  "existingMappingRows": 330,
+  "editorialHotels": 44,
+  "verifiedMappingCount": 42,
+  "hotels": [
+    {
+      "destination": "london",
+      "name": "Claridge’s",
+      "city": "London",
+      "countryCode": "GB",
+      "hotelId": "lp2a32c",
+      "status": "supplier_identity_verified",
+      "address": "41 - 43 Brook Street",
+      "supplierName": "Claridge's, Maybourne",
+      "officialAddressSource": "https://www.maybourne.com/en/hotels/claridges/about/getting-here"
+    },
+    {
+      "destination": "london",
+      "name": "The Savoy",
+      "city": "London",
+      "countryCode": "GB",
+      "hotelId": "lp2a32f",
+      "status": "supplier_identity_verified",
+      "address": "Strand"
+    },
+    {
+      "destination": "london",
+      "name": "The Peninsula London",
+      "city": "London",
+      "countryCode": "GB",
+      "hotelId": "lp656d2433",
+      "status": "supplier_identity_verified",
+      "address": "1 Grosvenor Place"
+    },
+    {
+      "destination": "london",
+      "name": "Shangri-La The Shard, London",
+      "city": "London",
+      "countryCode": "GB",
+      "hotelId": "lp6f715",
+      "status": "supplier_identity_verified",
+      "address": "31 St Thomas Street"
+    },
+    {
+      "destination": "las-vegas",
+      "name": "Bellagio",
+      "city": "Las Vegas",
+      "countryCode": "US",
+      "hotelId": "lp1d30e",
+      "status": "supplier_identity_verified",
+      "address": "3600 Las Vegas Boulevard South"
+    },
+    {
+      "destination": "las-vegas",
+      "name": "Wynn Las Vegas",
+      "city": "Las Vegas",
+      "countryCode": "US",
+      "hotelId": "lp37b49",
+      "status": "supplier_identity_verified",
+      "address": "3131 Las Vegas Boulevard"
+    },
+    {
+      "destination": "las-vegas",
+      "name": "The Venetian Resort Las Vegas",
+      "city": "Las Vegas",
+      "countryCode": "US",
+      "hotelId": "lp2408a",
+      "status": "supplier_identity_verified",
+      "address": "3355 Las Vegas Blvd S, Las Vegas, Nevada, 89109"
+    },
+    {
+      "destination": "las-vegas",
+      "name": "Fontainebleau Las Vegas",
+      "city": "Las Vegas",
+      "countryCode": "US",
+      "hotelId": "lp656bbd6b",
+      "status": "supplier_identity_verified",
+      "address": "2777 South Las Vegas Boulevard",
+      "supplierName": "Fontainebleau Las Vegas, MICHELIN Key Award Hotel",
+      "officialAddressSource": "https://www.fontainebleaulasvegas.com/information/business-center/"
+    },
+    {
+      "destination": "rome",
+      "name": "Bvlgari Hotel Roma",
+      "city": "Rome",
+      "countryCode": "IT",
+      "hotelId": "lp656cb317",
+      "status": "supplier_identity_verified",
+      "address": "Piazza Augusto Imperatore, 10"
+    },
+    {
+      "destination": "rome",
+      "name": "Hotel de Russie",
+      "city": "Rome",
+      "countryCode": "IT",
+      "hotelId": "lp60049",
+      "status": "supplier_identity_verified",
+      "address": "Via Del Babuino 9",
+      "supplierName": "Rocco Forte Hotel De Russie",
+      "officialAddressSource": "https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/"
+    },
+    {
+      "destination": "rome",
+      "name": "Hassler Roma",
+      "city": "Rome",
+      "countryCode": "IT",
+      "hotelId": "lpaab61",
+      "status": "supplier_identity_verified",
+      "address": "Piazza Trinita Dei Monti 6, Rome, RM, 00187"
+    },
+    {
+      "destination": "rome",
+      "name": "Hotel Eden",
+      "city": "Rome",
+      "countryCode": "IT",
+      "hotelId": "lp1aaed",
+      "status": "supplier_identity_verified",
+      "address": "Via Ludovisi 49",
+      "supplierName": "Hotel Eden - Dorchester Collection",
+      "officialAddressSource": "https://www.dorchestercollection.com/rome/hotel-eden/about"
+    },
+    {
+      "destination": "barcelona",
+      "name": "Mandarin Oriental, Barcelona",
+      "city": "Barcelona",
+      "countryCode": "ES",
+      "hotelId": "lp8a395",
+      "status": "supplier_identity_verified",
+      "address": "Passeig de Gràcia, 38 - 40"
+    },
+    {
+      "destination": "barcelona",
+      "name": "Hotel Arts Barcelona",
+      "city": "Barcelona",
+      "countryCode": "ES",
+      "hotelId": "lp1ed9f",
+      "status": "supplier_identity_verified",
+      "address": "Marina, 19-21"
+    },
+    {
+      "destination": "barcelona",
+      "name": "Majestic Hotel & Spa Barcelona",
+      "city": "Barcelona",
+      "countryCode": "ES",
+      "hotelId": "lp1c589",
+      "status": "supplier_identity_verified",
+      "address": "Passeig de Gracia, 68",
+      "supplierName": "Majestic Hotel & Spa Barcelona GL",
+      "officialAddressSource": "https://majestichotelgroup.com/en/barcelona/hotel-majestic/location-and-contact"
+    },
+    {
+      "destination": "barcelona",
+      "name": "Cotton House Hotel, Autograph Collection",
+      "city": "Barcelona",
+      "countryCode": "ES",
+      "hotelId": "lp7923a",
+      "status": "supplier_identity_verified",
+      "address": "Gran Vía de les Corts Catalanes, 670"
+    },
+    {
+      "destination": "cancun",
+      "name": "NIZUC Resort & Spa",
+      "city": "Cancun",
+      "countryCode": "MX",
+      "hotelId": "lp6799a",
+      "status": "supplier_identity_verified",
+      "address": "Boulevard Kukulcan Km 21 Punta Nizuc"
+    },
+    {
+      "destination": "cancun",
+      "name": "Le Blanc Spa Resort Cancun",
+      "city": "Cancun",
+      "countryCode": "MX",
+      "hotelId": "lp1d505",
+      "status": "supplier_identity_verified",
+      "address": "Boulevard Kukulcan Km 10 Hotel Zone",
+      "supplierName": "Le Blanc Spa Resort Cancun - Adults Only - All-Inclusive",
+      "officialAddressSource": "https://cancun.leblancsparesorts.com/"
+    },
+    {
+      "destination": "cancun",
+      "name": "Hyatt Ziva Cancun",
+      "city": "Cancun",
+      "countryCode": "MX",
+      "hotelId": null,
+      "status": "unresolved_no_exact_supplier_id",
+      "reason": "exact_property_not_returned_by_authenticated_supplier_catalogue",
+      "candidates": [
+        {
+          "id": "lp82eff",
+          "name": "Turquoize at Hyatt Ziva Cancun - Adults Only - All Inclusive",
+          "city": "Cancún",
+          "address": "Blvd. Kukulcan, Manzana 51, Lote 7"
+        },
+        {
+          "id": "lp36080",
+          "name": "Hyatt Ziva Los Cabos- All Inclusive",
+          "city": "San José del Cabo",
+          "address": "Paseo del Malecón l-5 D"
+        },
+        {
+          "id": "lp655d760f",
+          "name": "Hyatt Ziva Puerto Vallarta - All Inclusive",
+          "city": "Puerto Vallarta",
+          "address": "Playa Las Estacas  S/N, Puerto Vallarta Jalisco"
+        }
+      ]
+    },
+    {
+      "destination": "cancun",
+      "name": "Grand Fiesta Americana Coral Beach Cancún",
+      "city": "Cancun",
+      "countryCode": "MX",
+      "hotelId": "lp3536e",
+      "status": "supplier_identity_verified",
+      "address": "Boulevard Kukulcan Km 9.5",
+      "supplierName": "Grand Fiesta Americana Coral Beach Cancun - All Inclusive",
+      "officialAddressSource": "https://www.fiestamericanatravelty.com/en/grand-fiesta-americana/hotels/grand-fiesta-americana-coral-beach-cancun-all-inclusive-spa-resort"
+    },
+    {
+      "destination": "orlando",
+      "name": "Four Seasons Resort Orlando at Walt Disney World Resort",
+      "city": "Orlando",
+      "countryCode": "US",
+      "hotelId": "lp6dab6",
+      "status": "supplier_identity_verified",
+      "address": "10100 Dream Tree Boulevard"
+    },
+    {
+      "destination": "orlando",
+      "name": "Waldorf Astoria Orlando",
+      "city": "Orlando",
+      "countryCode": "US",
+      "hotelId": "lp4b248",
+      "status": "supplier_identity_verified",
+      "address": "14200 Bonnet Creek Resort Lane",
+      "supplierName": "Waldorf Astoria Orlando - An Official Walt Disney World Hotel",
+      "officialAddressSource": "https://www.waldorfastoriaorlando.com/map-and-directions/our-location/"
+    },
+    {
+      "destination": "orlando",
+      "name": "The Ritz-Carlton Orlando, Grande Lakes",
+      "city": "Orlando",
+      "countryCode": "US",
+      "hotelId": "lp2cc73",
+      "status": "supplier_identity_verified",
+      "address": "4012 Central Florida Parkway"
+    },
+    {
+      "destination": "orlando",
+      "name": "Loews Portofino Bay Hotel",
+      "city": "Orlando",
+      "countryCode": "US",
+      "hotelId": "lp2b6c7",
+      "status": "supplier_identity_verified",
+      "address": "5601 Universal Boulevard",
+      "supplierName": "Universal's Loews Portofino Bay Hotel",
+      "officialAddressSource": "https://www.loewshotels.com/portofino-bay-hotel"
+    },
+    {
+      "destination": "hong-kong",
+      "name": "Rosewood Hong Kong",
+      "city": "Hong Kong",
+      "countryCode": "HK",
+      "hotelId": "lp19a4d3",
+      "status": "supplier_identity_verified",
+      "address": "Victoria Dockside, 18 Salisbury Road, Tsim Sha Tsui, Kowloon"
+    },
+    {
+      "destination": "hong-kong",
+      "name": "Four Seasons Hotel Hong Kong",
+      "city": "Hong Kong",
+      "countryCode": "HK",
+      "hotelId": "lp38abd",
+      "status": "supplier_identity_verified",
+      "address": "8 Finance Street"
+    },
+    {
+      "destination": "hong-kong",
+      "name": "The Peninsula Hong Kong",
+      "city": "Hong Kong",
+      "countryCode": "HK",
+      "hotelId": "lp2a7d1",
+      "status": "supplier_identity_verified",
+      "address": "Salibury Road"
+    },
+    {
+      "destination": "hong-kong",
+      "name": "Mandarin Oriental, Hong Kong",
+      "city": "Hong Kong",
+      "countryCode": "HK",
+      "hotelId": "lp34358",
+      "status": "supplier_identity_verified",
+      "address": "5 Connaught Road, Central"
+    },
+    {
+      "destination": "kuala-lumpur",
+      "name": "Mandarin Oriental, Kuala Lumpur",
+      "city": "Kuala Lumpur",
+      "countryCode": "MY",
+      "hotelId": "lp1f707",
+      "status": "supplier_identity_verified",
+      "address": "Kuala Lumpur City Centre"
+    },
+    {
+      "destination": "kuala-lumpur",
+      "name": "Four Seasons Hotel Kuala Lumpur",
+      "city": "Kuala Lumpur",
+      "countryCode": "MY",
+      "hotelId": "lpc35fb",
+      "status": "supplier_identity_verified",
+      "address": "145 Jalan Ampang, Kuala Lumpur, Wp Kuala Lumpur, 50450"
+    },
+    {
+      "destination": "kuala-lumpur",
+      "name": "The RuMa Hotel and Residences",
+      "city": "Kuala Lumpur",
+      "countryCode": "MY",
+      "hotelId": "lpfe3b1",
+      "status": "supplier_identity_verified",
+      "address": "7 Jalan Kia Peng"
+    },
+    {
+      "destination": "kuala-lumpur",
+      "name": "EQ Kuala Lumpur",
+      "city": "Kuala Lumpur",
+      "countryCode": "MY",
+      "hotelId": "lp6556a9f4",
+      "status": "supplier_identity_verified",
+      "address": "Equatorial Plaza, Jalan Sultan Ismail"
+    },
+    {
+      "destination": "osaka",
+      "name": "Conrad Osaka",
+      "city": "Osaka",
+      "countryCode": "JP",
+      "hotelId": "lpa2346",
+      "status": "supplier_identity_verified",
+      "address": "Kita-ku Nakanoshima 3-2-4 Nakanoshima Festival Tower West"
+    },
+    {
+      "destination": "osaka",
+      "name": "Four Seasons Hotel Osaka",
+      "city": "Osaka",
+      "countryCode": "JP",
+      "hotelId": null,
+      "status": "unresolved_no_exact_supplier_id",
+      "reason": "exact_property_not_returned_by_authenticated_supplier_catalogue",
+      "candidates": [
+        {
+          "id": "lp6554d43a",
+          "name": "Four Seasons Hotel Tokyo at Otemachi",
+          "city": "Tokyo",
+          "address": "1-2-1 Otemachi"
+        },
+        {
+          "id": "lp94151",
+          "name": "Four Seasons Hotel Kyoto",
+          "city": "Kyoto",
+          "address": "445-3 Myohoin Maekawa-cho"
+        },
+        {
+          "id": "lp322a0",
+          "name": "Four Seasons Hotel Tokyo at Marunouchi",
+          "city": "Tokyo",
+          "address": "1-11-1 Marunouchi"
+        },
+        {
+          "id": "lp75b64",
+          "name": "Four Seasons Yuzawa Quattro",
+          "city": "Yuzawa",
+          "address": "1926-4 Yuzawa"
+        },
+        {
+          "id": "lp9805e",
+          "name": "Takayama City Hotel Four Seasons",
+          "city": "Takayama",
+          "address": "1-1 Kanda-machi"
+        },
+        {
+          "id": "lp6556f321",
+          "name": "Four Seasons Resort Kouri",
+          "city": "Nakijin",
+          "address": "187-1,187-4 Kouri"
+        },
+        {
+          "id": "lp656df052",
+          "name": "Four Seasons Oasis MIYAGI ZAO - Zao Sansuien - Gai - Vacation STAY 54220v",
+          "city": "To-katta",
+          "address": "4−263 HachiyamaTogattaonsen Zaomachi Four Seasons Oasis MIYAGI ZAO - Zao Sansuien - Gai"
+        },
+        {
+          "id": "lp657d780f",
+          "name": "Nasu Four Seasons House",
+          "city": "Nasu",
+          "address": "高久甲５６６３ー５"
+        },
+        {
+          "id": "lp65581d44",
+          "name": "FOUR SEASONS INN KYOTO",
+          "city": "Kyoto",
+          "address": "282-1 Higuchicho Shimogyo Ward"
+        }
+      ]
+    },
+    {
+      "destination": "osaka",
+      "name": "The Ritz-Carlton, Osaka",
+      "city": "Osaka",
+      "countryCode": "JP",
+      "hotelId": "lp1ebca",
+      "status": "supplier_identity_verified",
+      "address": "Kita-ku Umeda 2-5-25",
+      "supplierName": "The Ritz-Carlton Osaka",
+      "officialAddressSource": "https://www.ritzcarlton.com/en/hotels/osarz-the-ritz-carlton-osaka/overview/"
+    },
+    {
+      "destination": "osaka",
+      "name": "W Osaka",
+      "city": "Osaka",
+      "countryCode": "JP",
+      "hotelId": "lp6556de13",
+      "status": "supplier_identity_verified",
+      "address": "Chuo-ku Minami Semba 4-1-3"
+    },
+    {
+      "destination": "seoul",
+      "name": "Four Seasons Hotel Seoul",
+      "city": "Seoul",
+      "countryCode": "KR",
+      "hotelId": "lp87528",
+      "status": "supplier_identity_verified",
+      "address": "97, Saemunan-ro, Jongno-gu"
+    },
+    {
+      "destination": "seoul",
+      "name": "SIGNIEL Seoul",
+      "city": "Seoul",
+      "countryCode": "KR",
+      "hotelId": "lpa75d2",
+      "status": "supplier_identity_verified",
+      "address": "Lotte World Tower 76F-101F, 300 Olympic-ro, Songpa-gu, Seoul, 05551"
+    },
+    {
+      "destination": "seoul",
+      "name": "Josun Palace, a Luxury Collection Hotel, Seoul Gangnam",
+      "city": "Seoul",
+      "countryCode": "KR",
+      "hotelId": "lp6556b4e9",
+      "status": "supplier_identity_verified",
+      "address": "231 Teheran-ro, Gangnam-gu, Seoul, South Korea"
+    },
+    {
+      "destination": "seoul",
+      "name": "The Shilla Seoul",
+      "city": "Seoul",
+      "countryCode": "KR",
+      "hotelId": "lp22859",
+      "status": "supplier_identity_verified",
+      "address": "249, Dongho-ro, Jung-gu"
+    },
+    {
+      "destination": "madrid",
+      "name": "Mandarin Oriental Ritz, Madrid",
+      "city": "Madrid",
+      "countryCode": "ES",
+      "hotelId": "lp2a6ba",
+      "status": "supplier_identity_verified",
+      "address": "Plaza de la Lealtad, 5"
+    },
+    {
+      "destination": "madrid",
+      "name": "Four Seasons Hotel Madrid",
+      "city": "Madrid",
+      "countryCode": "ES",
+      "hotelId": "lp6554793d",
+      "status": "supplier_identity_verified",
+      "address": "Sevilla, 3"
+    },
+    {
+      "destination": "madrid",
+      "name": "Rosewood Villa Magna",
+      "city": "Madrid",
+      "countryCode": "ES",
+      "hotelId": "lp1e041",
+      "status": "supplier_identity_verified",
+      "address": "Paseo de la Castellana, 22"
+    },
+    {
+      "destination": "madrid",
+      "name": "The Madrid EDITION",
+      "city": "Madrid",
+      "countryCode": "ES",
+      "hotelId": "lp6557a0c0",
+      "status": "supplier_identity_verified",
+      "address": "Plaza de Celenque 2"
+    }
+  ],
+  "remainingCount": 2,
+  "sourceDeployment": "dpl_6mkw8W2ZFZTYBLsdcpPLHTpkrWoV",
+  "aliasSourceDeployment": "dpl_GX4SuuUZDenuyvVi5ongMq5DGnGc",
+  "finalAliasSourceDeployment": "dpl_4NMUrBwbSsWCQoY7htEGzDzzZNF2"
+}
