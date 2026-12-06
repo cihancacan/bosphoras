@@ -1,0 +1,13 @@
+.grid{position:absolute;inset:-56px;pointer-events:none;opacity:.2;background-image:linear-gradient(#53657e 1px,transparent 1px),linear-gradient(90deg,#53657e 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(to bottom,#000,transparent);animation:drift 18s linear infinite}
+.scan{position:absolute;inset:0;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.beam{position:absolute;left:0;right:0;height:100px;top:-100px;background:linear-gradient(to bottom,transparent,rgba(255,145,186,.045) 65%,rgba(255,145,186,.25) 98%,transparent);animation:sweep 8s ease-in-out infinite}
+.trace{position:absolute;top:var(--y);height:1px;width:30%;background:linear-gradient(90deg,transparent,#ff91ba,transparent);opacity:.45;animation:flow 7s linear infinite;animation-delay:var(--delay)}
+.node{position:absolute;left:var(--x);top:var(--y);width:4px;height:4px;border-radius:50%;background:#ff91ba;box-shadow:0 0 12px #ff91ba;animation:pulse 3s ease-in-out infinite;animation-delay:var(--delay)}
+.chartTrace{stroke-dasharray:950;stroke-dashoffset:0;animation:draw 5s ease-in-out infinite}
+.module{transition:transform .25s,border-color .25s,box-shadow .25s}.module:hover{transform:translateY(-4px);border-color:#bf0d51;box-shadow:0 12px 35px #bf0d5112}
+@keyframes drift{to{transform:translate(56px,56px)}}
+@keyframes sweep{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:.8}100%{transform:translateY(calc(100vh + 220px));opacity:0}}
+@keyframes flow{from{transform:translateX(-110%)}to{transform:translateX(440%)}}
+@keyframes pulse{0%,100%{opacity:.15}50%{opacity:.85}}
+@keyframes draw{0%{stroke-dashoffset:950}60%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.grid,.beam,.trace,.node,.chartTrace{animation:none}.beam,.trace{display:none}.module{transition:none}.module:hover{transform:none}}
