@@ -967,7 +967,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
   </section>
   <section className="border-b border-slate-200 bg-[#f8f9fb]">
    <div className="container-editorial py-10">
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
      {[{value:'2.9M+',label:k[0],Icon:BedDouble},{value:'190',label:k[1],Icon:Globe2},{value:'600+',label:k[2],Icon:Plane},{value:'24/7',label:k[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p>{value!=='24/7'&&<p className="mt-1 text-xs text-slate-500">{k[5]}</p>}</div>)}
     </div>
 
