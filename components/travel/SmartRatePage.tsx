@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, Radar, Zap, LockKeyhole, ShieldCheck, Globe2, Clock3 } from 'lucide-react';
+import { ArrowRight, Radar, Zap, LockKeyhole, Globe2, Clock3, Database, Activity, Cpu, CheckCircle2 } from 'lucide-react';
 import { travelHref, travelLanguageInfo, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import { BosphorasTravelGuideHeader, BosphorasTravelFooter } from './BosphorasTravelChrome';
 import { bookingCollectionPath } from '@/lib/travel/collectionPresentation';
@@ -200,85 +200,368 @@ const extra: Record<TravelLocale,string[]> = {
     "网络数据来源"
   ]
 };
+const engine:Record<TravelLocale,string[]> = {
+  "fr": [
+    "Les prix bougent. Notre ambition : les intercepter.",
+    "SmartRate est notre projet de moteur tarifaire : analyser en continu les prix et les disponibilités du réseau, repérer les opportunités, puis valider le tarif choisi avant la réservation.",
+    "Scan continu",
+    "Surveiller les variations de prix et de disponibilité, par destination et dates de séjour.",
+    "Capture intelligente",
+    "Identifier les offres compétitives à conditions comparables : chambre, taxes et annulation.",
+    "Validation & verrouillage",
+    "Lorsque le voyageur valide son choix, revérifier le tarif auprès du fournisseur. Si le prix est accepté en pré-réservation, il peut être maintenu pendant sa fenêtre de validité.",
+    "Du prix dynamique au prix confirmé",
+    "Avant validation, le prix peut évoluer. Après confirmation de la réservation, le tarif convenu s’applique selon les conditions acceptées.",
+    "Flux tarifaire simulé",
+    "Offre détectée",
+    "Validation fournisseur",
+    "Tarif temporairement maintenu",
+    "Marché dynamique",
+    "Prix validé",
+    "Un moteur pensé pour fonctionner sans interruption",
+    "Le projet SmartRate vise une analyse 24/7 des flux de disponibilité et de prix, avec normalisation des offres, détection des variations et contrôle au moment de réserver. Ce moteur propriétaire n’est pas encore en service.",
+    "Données du réseau",
+    "Offres comparables",
+    "Contrôle tarifaire",
+    "150+",
+    "Marchés sources du partenaire",
+    "Architecture cible",
+    "Le tarif affiché est-il garanti ?",
+    "Le tarif affiché n’est pas garanti avant validation. Si la pré-réservation retourne un prix différent, le voyageur doit l’accepter avant de confirmer. Une réservation confirmée conserve le prix convenu, sous réserve des conditions applicables."
+  ],
+  "en": [
+    "Prices move. Our ambition is to intercept them.",
+    "SmartRate is our pricing engine project: continuously analyse network rates and availability, identify opportunities and validate the selected rate before booking.",
+    "Continuous scan",
+    "Monitor price and availability changes by destination and stay dates.",
+    "Intelligent capture",
+    "Identify competitive offers with equivalent room, taxes and cancellation terms.",
+    "Validate & lock",
+    "When a traveller selects an offer, recheck the rate with the supplier. If accepted at prebooking, the price can be held during its validity window.",
+    "From dynamic to confirmed pricing",
+    "Before validation, prices may change. Once the booking is confirmed, the agreed rate applies under the accepted terms.",
+    "Simulated rate stream",
+    "Offer detected",
+    "Supplier validation",
+    "Rate temporarily held",
+    "Dynamic market",
+    "Validated rate",
+    "An engine designed for continuous operation",
+    "SmartRate aims to analyse availability and pricing streams 24/7, normalise offers, detect changes and recheck rates at booking. This proprietary engine is not yet operational.",
+    "Network data",
+    "Comparable offers",
+    "Rate validation",
+    "150+",
+    "Partner source markets",
+    "Target architecture",
+    "Is the displayed price guaranteed?",
+    "The displayed rate is not guaranteed before validation. If prebooking returns a different price, the traveller must accept it before confirming. A confirmed reservation retains the agreed price subject to applicable terms."
+  ],
+  "tr": [
+    "Fiyatlar değişir. Hedefimiz onları yakalamak.",
+    "SmartRate, ağdaki fiyat ve müsaitliği sürekli analiz etmeyi, fırsatları belirlemeyi ve seçilen fiyatı rezervasyon öncesinde doğrulamayı amaçlayan projemizdir.",
+    "Kesintisiz tarama",
+    "Destinasyon ve konaklama tarihlerine göre fiyat ve müsaitlik değişimlerini izle.",
+    "Akıllı yakalama",
+    "Oda, vergi ve iptal koşulları eşdeğer avantajlı teklifleri belirle.",
+    "Doğrula ve sabitle",
+    "Gezgin teklif seçtiğinde fiyatı sağlayıcıyla yeniden doğrula. Ön rezervasyonda kabul edilen fiyat geçerlilik süresince tutulabilir.",
+    "Dinamik fiyattan onaylı fiyata",
+    "Doğrulama öncesi fiyat değişebilir. Rezervasyon onaylanınca kabul edilen koşullardaki fiyat geçerlidir.",
+    "Örnek fiyat akışı",
+    "Teklif tespit edildi",
+    "Sağlayıcı doğrulaması",
+    "Fiyat geçici olarak tutuldu",
+    "Dinamik piyasa",
+    "Doğrulanmış fiyat",
+    "Kesintisiz çalışmak üzere tasarlanan motor",
+    "SmartRate projesi 7/24 fiyat ve müsaitlik analizi, teklif eşleştirme, değişim tespiti ve rezervasyon öncesi kontrolü hedefler. Bu özel motor henüz devrede değildir.",
+    "Ağ verileri",
+    "Eşdeğer teklifler",
+    "Fiyat doğrulaması",
+    "150+",
+    "İş ortağının kaynak pazarları",
+    "Hedef mimari",
+    "Gösterilen fiyat garantili mi?",
+    "Doğrulamadan önce garanti edilmez. Ön rezervasyonda farklı fiyat çıkarsa gezgin onaydan önce kabul etmelidir. Onaylanan rezervasyonda geçerli koşullara tabi anlaşılmış fiyat uygulanır."
+  ],
+  "de": [
+    "Preise bewegen sich. Wir wollen sie abfangen.",
+    "SmartRate ist unser Projekt für kontinuierliche Analyse von Preisen und Verfügbarkeit, Erkennung von Chancen und Tarifprüfung vor der Buchung.",
+    "Kontinuierlicher Scan",
+    "Preis- und Verfügbarkeitsänderungen nach Reiseziel und Datum beobachten.",
+    "Intelligente Erfassung",
+    "Attraktive Angebote mit vergleichbaren Zimmern, Steuern und Stornobedingungen erkennen.",
+    "Prüfen und halten",
+    "Bei Auswahl den Tarif beim Anbieter erneut prüfen. Ein bei der Vorbuchung bestätigter Tarif kann innerhalb seiner Gültigkeitsfrist gehalten werden.",
+    "Vom dynamischen zum bestätigten Preis",
+    "Vor der Prüfung können Preise schwanken. Nach Buchungsbestätigung gilt der vereinbarte Preis gemäß den akzeptierten Bedingungen.",
+    "Simulierter Preisfluss",
+    "Angebot erkannt",
+    "Anbieterprüfung",
+    "Tarif vorübergehend gehalten",
+    "Dynamischer Markt",
+    "Geprüfter Tarif",
+    "Für kontinuierlichen Betrieb konzipiert",
+    "SmartRate soll Preis- und Verfügbarkeitsdaten rund um die Uhr analysieren, Angebote abgleichen und Tarife vor Buchung prüfen. Die eigene Engine ist noch nicht in Betrieb.",
+    "Netzwerkdaten",
+    "Vergleichbare Angebote",
+    "Tarifprüfung",
+    "150+",
+    "Quellmärkte des Partners",
+    "Zielarchitektur",
+    "Ist der angezeigte Preis garantiert?",
+    "Vor der Prüfung nicht. Ändert sich der Preis bei der Vorbuchung, muss er vor der Bestätigung akzeptiert werden. Nach Bestätigung gilt der vereinbarte Preis gemäß den geltenden Bedingungen."
+  ],
+  "es": [
+    "Los precios cambian. Queremos capturarlos.",
+    "SmartRate es nuestro proyecto de motor de precios para analizar continuamente tarifas y disponibilidad, detectar oportunidades y validar la tarifa elegida antes de reservar.",
+    "Escaneo continuo",
+    "Seguir los cambios de precio y disponibilidad por destino y fechas.",
+    "Captura inteligente",
+    "Detectar ofertas competitivas con habitación, impuestos y condiciones equivalentes.",
+    "Validar y bloquear",
+    "Al seleccionar una oferta, volver a verificar la tarifa con el proveedor. Si se acepta en la prereserva, puede mantenerse durante su plazo de validez.",
+    "Del precio dinámico al confirmado",
+    "Antes de validar, el precio puede cambiar. Una vez confirmada la reserva, se aplica el precio acordado según las condiciones aceptadas.",
+    "Flujo de precios simulado",
+    "Oferta detectada",
+    "Validación del proveedor",
+    "Tarifa retenida temporalmente",
+    "Mercado dinámico",
+    "Tarifa validada",
+    "Un motor diseñado para funcionar sin interrupción",
+    "SmartRate aspira a analizar precios y disponibilidad 24/7, normalizar ofertas, detectar cambios y verificar tarifas antes de reservar. El motor propio aún no está operativo.",
+    "Datos de la red",
+    "Ofertas equivalentes",
+    "Validación de tarifa",
+    "150+",
+    "Mercados de origen del socio",
+    "Arquitectura objetivo",
+    "¿Está garantizado el precio mostrado?",
+    "No antes de validarlo. Si la prereserva devuelve otro precio, debe aceptarse antes de confirmar. La reserva confirmada mantiene el precio acordado sujeto a las condiciones aplicables."
+  ],
+  "it": [
+    "I prezzi cambiano. Vogliamo intercettarli.",
+    "SmartRate è il nostro progetto di motore tariffario per analizzare continuamente prezzi e disponibilità, individuare opportunità e convalidare la tariffa prima della prenotazione.",
+    "Scansione continua",
+    "Monitorare prezzi e disponibilità per destinazione e date.",
+    "Cattura intelligente",
+    "Individuare offerte competitive a parità di camera, tasse e condizioni.",
+    "Convalida e blocco",
+    "Quando il viaggiatore sceglie, verificare nuovamente la tariffa con il fornitore. Se accettata in pre-prenotazione, può essere mantenuta entro la validità.",
+    "Dal prezzo dinamico al prezzo confermato",
+    "Prima della convalida il prezzo può cambiare. Dopo la conferma vale il prezzo concordato secondo le condizioni accettate.",
+    "Flusso tariffario simulato",
+    "Offerta rilevata",
+    "Verifica del fornitore",
+    "Tariffa temporaneamente mantenuta",
+    "Mercato dinamico",
+    "Tariffa convalidata",
+    "Un motore progettato per operare senza interruzioni",
+    "SmartRate mira ad analizzare prezzi e disponibilità 24/7, normalizzare offerte, rilevare cambiamenti e verificare le tariffe prima di prenotare. Il motore proprietario non è ancora operativo.",
+    "Dati della rete",
+    "Offerte comparabili",
+    "Verifica tariffa",
+    "150+",
+    "Mercati di origine del partner",
+    "Architettura obiettivo",
+    "Il prezzo mostrato è garantito?",
+    "Non prima della verifica. Se la pre-prenotazione restituisce un prezzo diverso, va accettato prima della conferma. La prenotazione confermata mantiene il prezzo concordato secondo le condizioni applicabili."
+  ],
+  "pt": [
+    "Os preços mudam. Queremos capturá-los.",
+    "SmartRate é nosso projeto de motor tarifário para analisar continuamente preços e disponibilidade, identificar oportunidades e validar a tarifa antes da reserva.",
+    "Busca contínua",
+    "Acompanhar mudanças de preço e disponibilidade por destino e datas.",
+    "Captura inteligente",
+    "Identificar ofertas competitivas com quarto, impostos e condições equivalentes.",
+    "Validar e bloquear",
+    "Ao selecionar uma oferta, verificar novamente a tarifa com o fornecedor. Se aceita na pré-reserva, pode ser mantida dentro do prazo de validade.",
+    "Do preço dinâmico ao confirmado",
+    "Antes da validação, o preço pode mudar. Após confirmar a reserva, vale o preço acordado conforme as condições aceitas.",
+    "Fluxo de preços simulado",
+    "Oferta detectada",
+    "Validação do fornecedor",
+    "Tarifa mantida temporariamente",
+    "Mercado dinâmico",
+    "Tarifa validada",
+    "Um motor projetado para operação contínua",
+    "SmartRate busca analisar preços e disponibilidade 24/7, normalizar ofertas, detectar mudanças e verificar tarifas antes da reserva. O motor próprio ainda não está em operação.",
+    "Dados da rede",
+    "Ofertas equivalentes",
+    "Validação de tarifa",
+    "150+",
+    "Mercados de origem do parceiro",
+    "Arquitetura pretendida",
+    "O preço exibido é garantido?",
+    "Não antes da validação. Se a pré-reserva retornar um preço diferente, ele deve ser aceito antes da confirmação. A reserva confirmada mantém o preço acordado conforme as condições aplicáveis."
+  ],
+  "ru": [
+    "Цены меняются. Наша цель — перехватывать их.",
+    "SmartRate — проект системы непрерывного анализа цен и наличия, поиска выгодных предложений и проверки выбранного тарифа перед бронированием.",
+    "Непрерывное сканирование",
+    "Отслеживать цены и наличие по направлениям и датам.",
+    "Умный перехват",
+    "Находить выгодные предложения с сопоставимыми номерами, налогами и условиями отмены.",
+    "Проверка и фиксация",
+    "При выборе предложения повторно проверить тариф у поставщика. Если он подтверждён при предварительном бронировании, его можно удерживать в пределах срока действия.",
+    "От динамической цены к подтверждённой",
+    "До проверки цена может меняться. После подтверждения бронирования действует согласованная цена на принятых условиях.",
+    "Имитация потока цен",
+    "Предложение найдено",
+    "Проверка поставщиком",
+    "Тариф временно удерживается",
+    "Динамический рынок",
+    "Проверенный тариф",
+    "Система для непрерывной работы",
+    "SmartRate нацелен на круглосуточный анализ цен и наличия, сопоставление предложений, обнаружение изменений и проверку тарифов. Собственная система ещё не запущена.",
+    "Данные сети",
+    "Сопоставимые предложения",
+    "Проверка тарифа",
+    "150+",
+    "Рынки происхождения партнёра",
+    "Целевая архитектура",
+    "Гарантирована ли отображаемая цена?",
+    "До проверки — нет. Если при предварительном бронировании цена изменилась, её нужно принять до подтверждения. После подтверждения действует согласованная цена согласно применимым условиям."
+  ],
+  "ar": [
+    "الأسعار تتحرك. وطموحنا اقتناصها.",
+    "SmartRate مشروع محرك تسعير لتحليل الأسعار والتوافر باستمرار، واكتشاف الفرص والتحقق من السعر المختار قبل الحجز.",
+    "مسح مستمر",
+    "متابعة تغيرات الأسعار والتوافر حسب الوجهة والتواريخ.",
+    "اقتناص ذكي",
+    "تحديد العروض التنافسية المتكافئة في الغرفة والضرائب وشروط الإلغاء.",
+    "التحقق والتثبيت",
+    "عند اختيار العرض يُعاد التحقق من السعر لدى المورد. إذا قُبل في الحجز المسبق، يمكن الاحتفاظ به خلال فترة صلاحيته.",
+    "من السعر المتغير إلى السعر المؤكد",
+    "قد يتغير السعر قبل التحقق. بعد تأكيد الحجز يسري السعر المتفق عليه وفق الشروط المقبولة.",
+    "محاكاة تدفق الأسعار",
+    "اكتشاف العرض",
+    "تحقق المورد",
+    "تثبيت مؤقت للسعر",
+    "سوق متغير",
+    "سعر متحقق منه",
+    "محرك مصمم للعمل المستمر",
+    "يهدف SmartRate إلى تحليل الأسعار والتوافر على مدار الساعة، ومطابقة العروض واكتشاف التغيرات والتحقق من الأسعار. المحرك الخاص بنا لم يدخل الخدمة بعد.",
+    "بيانات الشبكة",
+    "عروض متكافئة",
+    "التحقق من السعر",
+    "150+",
+    "أسواق المصدر لدى الشريك",
+    "البنية المستهدفة",
+    "هل السعر المعروض مضمون؟",
+    "ليس قبل التحقق. إذا أعاد الحجز المسبق سعراً مختلفاً، يجب قبوله قبل التأكيد. يحتفظ الحجز المؤكد بالسعر المتفق عليه وفق الشروط السارية."
+  ],
+  "zh": [
+    "价格不断变化。我们的目标是及时捕捉。",
+    "SmartRate 是我们的定价引擎项目，旨在持续分析网络价格与库存、发现优惠机会，并在预订前核实所选价格。",
+    "持续扫描",
+    "按目的地和入住日期追踪价格及库存变化。",
+    "智能捕捉",
+    "识别房型、税费及取消条件相同的优惠报价。",
+    "核价与锁定",
+    "旅客选择报价时，向供应商重新核实价格。预订前核价成功后，可在有效期内暂时保留价格。",
+    "从动态价格到确认价格",
+    "核价前价格可能变化。预订确认后，按已接受的条款执行约定价格。",
+    "模拟价格流",
+    "发现报价",
+    "供应商核价",
+    "暂时保留价格",
+    "动态市场",
+    "已核实价格",
+    "为持续运行而设计的引擎",
+    "SmartRate 旨在全天候分析价格与库存、匹配报价、发现变化并在预订前核价。自研引擎尚未投入运行。",
+    "网络数据",
+    "同等报价",
+    "价格核实",
+    "150+",
+    "合作伙伴客源市场",
+    "目标架构",
+    "显示的价格有保证吗？",
+    "核价前没有保证。如果预订前核价返回不同价格，旅客必须在确认前接受。已确认的预订按照适用条款保留约定价格。"
+  ]
+};
 export const smartRateLabel = (locale: TravelLocale) => copy[locale][0];
 export function smartRateMetadata(locale:TravelLocale): Metadata {
  const t=copy[locale], origin='https://www.bosphoras.com';
  const canonical=origin+travelHref(locale,'smartrate');
  const title='Bosphoras SmartRate™ | '+t[0];
- return {title,description:t[3],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:t[3],url:canonical,type:'website'},robots:{index:true,follow:true}};
+ return {title,description:engine[locale][1],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:engine[locale][1],url:canonical,type:'website'},robots:{index:true,follow:true}};
 }
 export function SmartRatePage({locale}:{locale:TravelLocale}){
- const t=copy[locale], e=extra[locale], icons=[Radar,Zap,LockKeyhole,ShieldCheck];
- const faq=[[e[9],e[10]],[e[11],e[12]],[e[13],e[14]]];
+ const t=copy[locale], e=extra[locale], v=engine[locale];
+ const stages=[{name:'SCAN',Icon:Radar,title:v[2],desc:v[3]},{name:'CAPTURE',Icon:Zap,title:v[4],desc:v[5]},{name:'VALIDATE & LOCK',Icon:LockKeyhole,title:v[6],desc:v[7]}];
+ const faq=[[v[24],v[25]],[e[11],e[12]],[e[13],e[14]]];
+ const href=bookingCollectionPath(locale)+'?service=hotels';
  return <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white text-[#203b4d]">
  <BosphorasTravelGuideHeader locale={locale} slug="smartrate" allowedLanguages={travelLanguageInfo.map(l=>l.code)}/>
  <main>
-  <section className="overflow-hidden bg-[#111c29] text-white">
-   <div className="container-editorial grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
+  <section className="relative overflow-hidden bg-[#0b1421] text-white">
+   <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20" style={{backgroundImage:'linear-gradient(#43526a 1px,transparent 1px),linear-gradient(90deg,#43526a 1px,transparent 1px)',backgroundSize:'56px 56px',maskImage:'linear-gradient(to bottom,black,transparent)'}}/>
+   <div className="container-editorial relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
     <div>
-     <p className="mb-4 text-sm font-semibold tracking-widest text-[#ff91ba]">BOSPHORAS / SMART RATE</p>
-     <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Bosphoras SmartRate™</h1>
-     <p className="mt-3 text-sm tracking-wide text-white/65">Intelligent Travel Pricing Technology</p>
-     <h2 className="mt-8 text-2xl font-semibold sm:text-4xl">{e[0]}</h2><p className="mt-2 text-xl text-[#ff91ba]">{t[1]}</p>
-     <p className="mt-4 max-w-xl text-base leading-7 text-white/80">{t[3]}</p>
-     <Link href={bookingCollectionPath(locale)+'?service=hotels'} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
+     <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ff91ba]/30 px-4 py-2 text-xs font-semibold tracking-widest text-[#ff91ba]"><Cpu size={16}/> INTELLIGENT TRAVEL PRICING TECHNOLOGY</div>
+     <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Bosphoras <span className="text-[#ff91ba]">SmartRate™</span></h1>
+     <h2 className="mt-7 text-2xl font-semibold sm:text-4xl">{v[0]}</h2>
+     <p className="mt-4 max-w-xl text-base leading-8 text-slate-300">{v[1]}</p>
+     <p className="mt-5 text-xl font-semibold">Travel smarter. Pay less.</p>
+     <Link href={href} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
     </div>
-    <figure className="rounded-3xl border border-white/15 bg-white/5 p-5 sm:p-8" dir="ltr">
-     <div className="flex items-center justify-between"><span className="text-xs font-semibold tracking-widest text-white/70">SMART RATE / CONCEPT</span><span className="rounded-full border border-[#ff91ba]/50 px-3 py-1 text-xs text-[#ff91ba]">DEMO</span></div>
-     <svg viewBox="0 0 440 250" className="mt-6 w-full" role="img" aria-label={t[4]}>
+    <figure className="rounded-3xl border border-slate-600 bg-[#101e30] p-5 shadow-2xl sm:p-7" dir="ltr">
+     <div className="flex flex-wrap items-center justify-between gap-2"><span className="flex items-center gap-2 text-xs font-semibold tracking-widest text-slate-300"><Activity size={16} className="text-[#ff91ba]"/> SMART RATE / ENGINE</span><span className="rounded-full border border-[#ff91ba]/50 px-3 py-1 text-xs text-[#ff91ba]">DEMO</span></div>
+     <svg viewBox="0 0 440 250" className="mt-6 w-full" role="img" aria-label={v[10]}>
       {[40,90,140,190].map(y=><line key={y} x1="15" x2="425" y1={y} y2={y} stroke="white" opacity=".13"/>)}
+      {[75,135,195,255,315,375].map(x=><line key={x} x1={x} x2={x} y1="20" y2="230" stroke="white" opacity=".07"/>)}
+      <rect x="258" y="20" width="167" height="210" rx="8" fill="#ff91ba" opacity=".07"/>
       <path d="M15 70 L48 52 L83 100 L118 44 L153 79 L188 63 L223 174 L258 205 L293 108 L328 130 L363 52 L398 91 L425 69" fill="none" stroke="#a0acbd" strokeWidth="2.5" strokeLinejoin="round"/>
-      <rect x="236" y="20" width="44" height="210" rx="8" fill="#ff91ba" opacity=".12"/>
+      <path d="M258 205 H425" stroke="#ff91ba" strokeWidth="3" fill="none"/>
       <line x1="258" x2="258" y1="20" y2="230" stroke="#ff91ba" strokeDasharray="4 5"/>
-      <circle cx="258" cy="205" r="16" fill="#ff91ba" opacity=".25" className="motion-safe:animate-ping" style={{transformOrigin:'258px 205px'}}/>
-      <circle cx="258" cy="205" r="6" fill="#ff91ba"/>
-      <rect x="270" y="164" width="145" height="28" rx="7" fill="#BF0D51"/>
-      <text x="342" y="182" fill="white" fontSize="11" textAnchor="middle">SmartRate Capture</text>
+      <circle cx="258" cy="205" r="14" fill="#ff91ba" opacity=".2" className="motion-safe:animate-pulse"/>
+      <circle cx="258" cy="205" r="5" fill="#ff91ba"/>
+      <text x="15" y="28" fill="#a0acbd" fontSize="10">RATE / TIME</text><text x="270" y="194" fill="#ff91ba" fontSize="11">VALIDATED / HOLD</text>
      </svg>
-     <figcaption className="mt-3 text-center text-xs text-white/75" dir={locale==='ar'?'rtl':'ltr'}>{t[4]}</figcaption>
+     <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300"><span><span className="me-2 inline-block h-0.5 w-5 bg-slate-400 align-middle"/>{v[14]}</span><span><span className="me-2 inline-block h-0.5 w-5 bg-[#ff91ba] align-middle"/>{v[15]}</span></div>
+     <figcaption className="mt-4 border-t border-white/10 pt-3 text-xs text-slate-300" dir={locale==='ar'?'rtl':'ltr'}>{t[4]} · {v[10]}</figcaption>
     </figure>
    </div>
   </section>
-  <section className="border-b border-[#eadfe5] bg-[#f8f9fb]">
+  <section className="border-b border-slate-200 bg-[#f8f9fb]">
    <div className="container-editorial py-10">
-    <div className="grid gap-5 sm:grid-cols-3">
-     {[['2.9M+',e[1],Globe2],['190',e[2],Globe2],['24/7',e[3],Clock3]].map(([value,label,Icon],i)=>{const MetricIcon=Icon as typeof Globe2;return <div key={i} className="rounded-2xl border border-[#e3e6ea] bg-white p-6 text-center"><MetricIcon size={24} className="mx-auto text-[#BF0D51]"/><p className="mt-3 text-4xl font-bold tracking-tight text-[#203b4d]">{String(value)}</p><p className="mt-2 text-sm text-[#576b77]">{String(label)}</p></div>;})}
+    <div className="grid gap-4 sm:grid-cols-3">
+     {[{value:'2.9M+',label:e[1],Icon:Globe2},{value:v[21],label:v[22],Icon:Database},{value:'24/7',label:e[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p></div>)}
     </div>
-    <p className="mt-4 text-center text-xs text-[#576b77]"><a href="https://nuitee.com/" target="_blank" rel="noopener noreferrer" className="underline">{e[15]}: Nuitée</a></p>
+    <p className="mt-4 text-xs text-slate-600"><a href="https://nuitee.com/connect" target="_blank" rel="noopener noreferrer" className="underline">{e[15]}: Nuitée Connect</a></p>
    </div>
   </section>
   <section className="container-editorial py-14 md:py-20">
-   <p className="text-center text-sm font-semibold tracking-wider text-[#BF0D51]">DETECT / CAPTURE / LOCK / SECURE</p>
-   <h2 className="mt-3 text-center text-3xl font-bold">{t[11]}</h2>
-   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {icons.map((Icon,i)=><article key={i} className="rounded-2xl border border-[#eadfe5] p-6"><Icon className="mb-5 text-[#BF0D51]" size={32} strokeWidth={1.6}/><p className="text-xs font-semibold tracking-wider text-[#BF0D51]">0{i+1} / {['DETECT','CAPTURE','LOCK','SECURE'][i]}</p><h3 className="mt-2 text-xl font-bold">{i===3?e[4]:t[5+i*2]}</h3><p className="mt-2 leading-7 text-[#576b77]">{i===3?e[5]:t[6+i*2]}</p></article>)}
+   <p className="text-sm font-semibold tracking-widest text-[#BF0D51]">SMART RATE / 01—03</p>
+   <h2 className="mt-3 text-3xl font-bold md:text-4xl">{v[8]}</h2>
+   <div className="mt-8 grid gap-4 md:grid-cols-3">
+    {stages.map(({name,Icon,title,desc},i)=><article key={name} className="relative rounded-2xl border border-slate-200 p-6"><div className="flex items-center justify-between"><Icon className="text-[#BF0D51]" size={32} strokeWidth={1.6}/><span className="font-mono text-sm text-slate-400">0{i+1}</span></div><p className="mt-6 text-xs font-semibold tracking-wider text-[#BF0D51]">{name}</p><h3 className="mt-2 text-xl font-bold">{title}</h3><p className="mt-3 leading-7 text-slate-600">{desc}</p></article>)}
    </div>
-   <p className="mx-auto mt-8 max-w-3xl text-center leading-7 text-[#576b77]">{t[12]}</p>
+   <div className="mt-8 flex items-start gap-4 rounded-2xl border border-[#eadfe5] bg-[#fff5f8] p-6"><CheckCircle2 className="shrink-0 text-[#BF0D51]" size={26}/><p className="leading-7">{v[9]}</p></div>
   </section>
-  <section className="border-y border-[#eadfe5] bg-[#111c29] text-white">
-   <div className="container-editorial grid gap-8 py-14 md:grid-cols-2 md:items-center">
-    <div><p className="text-sm font-semibold tracking-widest text-[#ff91ba]">SMART RATE / VISION</p><h2 className="mt-4 text-3xl font-bold">{e[6]}</h2><p className="mt-4 leading-8 text-white/80">{e[7]}</p></div>
-    <div className="rounded-3xl border border-white/15 bg-white/5 p-7">
-     <div className="grid gap-3">{['DETECT','CAPTURE','LOCK','SECURE'].map((name,i)=>{const Icon=icons[i];return <div key={name} className="flex items-center gap-4 rounded-xl border border-white/10 p-4"><Icon size={22} className="text-[#ff91ba]"/><span className="text-xs font-semibold tracking-widest text-white/60">0{i+1}</span><span className="font-semibold">{name}</span><span className="ms-auto text-sm text-white/80">{i===3?e[4]:t[5+i*2]}</span></div>;})}</div>
-     <p className="mt-4 text-xs text-white/75">{t[4]}</p>
-    </div>
+  <section className="bg-[#0b1421] text-white">
+   <div className="container-editorial grid gap-10 py-14 md:py-20 lg:grid-cols-2 lg:items-center">
+    <div><p className="text-xs font-semibold tracking-widest text-[#ff91ba]">SMART RATE / ARCHITECTURE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{v[16]}</h2><p className="mt-4 leading-8 text-slate-300">{v[17]}</p><p className="mt-5 text-sm leading-7 text-slate-300">{t[12]}</p></div>
+    <figure className="rounded-3xl border border-slate-600 bg-[#101e30] p-6">
+     <div className="grid gap-3">
+      {[{Icon:Database,label:v[18],code:'INPUT'},{Icon:Cpu,label:v[19],code:'PROCESS'},{Icon:LockKeyhole,label:v[20],code:'VALIDATE'}].map(({Icon,label,code},i)=><div key={code} className="flex items-center gap-4 rounded-xl border border-slate-600 p-4"><Icon size={22} className="shrink-0 text-[#ff91ba]"/><span className="font-mono text-xs text-slate-400">{code}</span><span className="text-sm font-semibold">{label}</span></div>)}
+     </div>
+     <figcaption className="mt-4 text-xs text-slate-300">{v[23]} · {t[4]}</figcaption>
+    </figure>
    </div>
   </section>
   <section className="container-editorial py-14 md:py-20">
-   <h2 className="text-center text-3xl font-bold">{e[8]}</h2>
-   <div className="mx-auto mt-8 max-w-3xl divide-y divide-[#eadfe5] rounded-2xl border border-[#eadfe5] px-6">
-    {faq.map(([question,answer])=><details key={question} className="py-5"><summary className="cursor-pointer font-semibold text-[#203b4d]">{question}</summary><p className="mt-3 leading-7 text-[#576b77]">{answer}</p></details>)}
+   <h2 className="text-3xl font-bold">{e[8]}</h2>
+   <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 px-6">
+    {faq.map(([question,answer])=><details key={question} className="py-5"><summary className="cursor-pointer font-semibold">{question}</summary><p className="mt-3 leading-7 text-slate-600">{answer}</p></details>)}
    </div>
+   <a href="https://docs.nuitee.com/docs/valuation" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm text-[#9E0B43] underline">Nuitée Connect · Prebook API</a>
   </section>
   <section className="border-y border-[#eadfe5] bg-[#fff5f8]">
-   <div className="container-editorial py-12 text-center">
-    <p className="text-3xl font-bold tracking-tight md:text-4xl">Travel smarter. Pay less.</p>
-    {locale!=='en'&&<p className="mt-2 text-lg">{t[2]}</p>}
-    <Link href={bookingCollectionPath(locale)+'?service=hotels'} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white">{t[13]}<ArrowRight size={18}/></Link>
-    <p className="mt-3 text-xs text-[#576b77]">{t[14]}</p>
-   </div>
+   <div className="container-editorial py-12 text-center"><p className="text-3xl font-bold tracking-tight md:text-4xl">Travel smarter. Pay less.</p>{locale!=='en'&&<p className="mt-2 text-lg">{t[2]}</p>}<Link href={href} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white">{t[13]}<ArrowRight size={18}/></Link><p className="mt-3 text-xs text-slate-600">{t[14]}</p></div>
   </section>
- </main>
- <BosphorasTravelFooter locale={locale}/>
- </div>;
+ </main><BosphorasTravelFooter locale={locale}/></div>;
 }
