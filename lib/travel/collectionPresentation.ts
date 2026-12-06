@@ -67,93 +67,93 @@ export const collectionIntroductions: Record<TravelLocale, string> = {
 export const bosAlgoHomeCopy: Record<TravelLocale, readonly [string,string,string,string,string,string,string]> = {
   "fr": [
     "L’intelligence derrière nos prix.",
-    "Nous développons BosAlgo™ pour identifier les meilleures opportunités tarifaires à conditions comparables.",
+    "BosAlgo™ : une architecture algorithmique conçue pour détecter, comparer et optimiser les opportunités tarifaires.",
     "Découvrir la technologie BosAlgo™",
-    "Détecter les opportunités.",
-    "Analyser les offres comparables.",
-    "Sélectionner les tarifs pertinents.",
-    "Valider et sécuriser les tarifs éligibles."
+    "Détection des fluctuations.",
+    "Normalisation et analyse multicritère.",
+    "Scoring et hiérarchisation des offres.",
+    "Revalidation des tarifs éligibles."
   ],
   "en": [
     "The intelligence behind our prices.",
-    "We are developing BosAlgo™ to identify the best rate opportunities on like-for-like terms.",
+    "BosAlgo™: an algorithmic architecture designed to detect, compare and optimise pricing opportunities.",
     "Discover BosAlgo™ technology",
-    "Detect opportunities.",
-    "Analyse comparable offers.",
-    "Surface relevant rates.",
-    "Validate and hold eligible rates."
+    "Rate fluctuation detection.",
+    "Normalisation and multi-criteria analysis.",
+    "Offer scoring and ranking.",
+    "Eligible rate revalidation."
   ],
   "de": [
     "Die Intelligenz hinter unseren Preisen.",
-    "Wir entwickeln BosAlgo™, um attraktive Tarife zu vergleichbaren Bedingungen zu erkennen.",
+    "BosAlgo™: algorithmische Architektur zur Erkennung, zum Vergleich und zur Optimierung von Tarifchancen.",
     "BosAlgo™-Technologie entdecken",
-    "Chancen erkennen.",
-    "Vergleichbare Angebote analysieren.",
-    "Passende Tarife auswählen.",
-    "Geeignete Tarife prüfen und sichern."
+    "Preisschwankungen erkennen.",
+    "Normalisierung und multikriterielle Analyse.",
+    "Angebote bewerten und einordnen.",
+    "Geeignete Tarife erneut prüfen."
   ],
   "tr": [
     "Fiyatlarımızın arkasındaki zekâ.",
-    "BosAlgo™ teknolojisini eşdeğer koşullarda en avantajlı fiyat fırsatlarını belirlemek için geliştiriyoruz.",
+    "BosAlgo™: fiyat fırsatlarını tespit etmek, karşılaştırmak ve optimize etmek için tasarlanmış algoritmik mimari.",
     "BosAlgo™ teknolojisini keşfedin",
-    "Fırsatları tespit et.",
-    "Benzer teklifleri karşılaştır.",
-    "Uygun fiyatları öne çıkar.",
-    "Uygun fiyatları doğrula ve sabitle."
+    "Fiyat dalgalanmalarını tespit.",
+    "Normalizasyon ve çok kriterli analiz.",
+    "Teklif puanlama ve sıralama.",
+    "Uygun fiyatların yeniden doğrulanması."
   ],
   "es": [
     "La inteligencia detrás de nuestros precios.",
-    "Desarrollamos BosAlgo™ para identificar las mejores oportunidades tarifarias en condiciones equivalentes.",
+    "BosAlgo™: arquitectura algorítmica diseñada para detectar, comparar y optimizar oportunidades tarifarias.",
     "Descubre la tecnología BosAlgo™",
-    "Detectar oportunidades.",
-    "Analizar ofertas comparables.",
-    "Seleccionar tarifas relevantes.",
-    "Validar y asegurar tarifas elegibles."
+    "Detección de fluctuaciones.",
+    "Normalización y análisis multicriterio.",
+    "Puntuación y clasificación de ofertas.",
+    "Revalidación de tarifas elegibles."
   ],
   "it": [
     "L’intelligenza dietro i nostri prezzi.",
-    "Sviluppiamo BosAlgo™ per individuare le migliori opportunità tariffarie a condizioni equivalenti.",
+    "BosAlgo™: architettura algoritmica progettata per rilevare, confrontare e ottimizzare le opportunità tariffarie.",
     "Scopri la tecnologia BosAlgo™",
-    "Rilevare opportunità.",
-    "Analizzare offerte comparabili.",
-    "Selezionare tariffe pertinenti.",
-    "Convalidare e bloccare le tariffe idonee."
+    "Rilevamento delle variazioni.",
+    "Normalizzazione e analisi multicriterio.",
+    "Scoring e classificazione delle offerte.",
+    "Riconvalida delle tariffe idonee."
   ],
   "pt": [
     "A inteligência por trás dos nossos preços.",
-    "Estamos desenvolvendo BosAlgo™ para identificar as melhores oportunidades tarifárias em condições equivalentes.",
+    "BosAlgo™: arquitetura algorítmica concebida para detetar, comparar e otimizar oportunidades tarifárias.",
     "Conheça a tecnologia BosAlgo™",
-    "Detectar oportunidades.",
-    "Analisar ofertas comparáveis.",
-    "Selecionar tarifas relevantes.",
-    "Validar e manter tarifas elegíveis."
+    "Deteção de flutuações.",
+    "Normalização e análise multicritério.",
+    "Pontuação e classificação de ofertas.",
+    "Revalidação de tarifas elegíveis."
   ],
   "ru": [
     "Интеллект за нашими ценами.",
-    "Мы разрабатываем BosAlgo™ для поиска лучших тарифных предложений при сопоставимых условиях.",
+    "BosAlgo™ — алгоритмическая архитектура для выявления, сравнения и оптимизации тарифных предложений.",
     "Откройте для себя технологию BosAlgo™",
-    "Находить выгодные предложения.",
-    "Анализировать сопоставимые варианты.",
-    "Выбирать подходящие тарифы.",
-    "Проверять и фиксировать доступные тарифы."
+    "Выявление ценовых колебаний.",
+    "Нормализация и многокритериальный анализ.",
+    "Скоринг и ранжирование предложений.",
+    "Повторная проверка тарифов."
   ],
   "ar": [
     "الذكاء وراء أسعارنا.",
-    "نعمل على تطوير BosAlgo™ لتحديد أفضل الفرص السعرية ضمن شروط متكافئة.",
+    "BosAlgo™ بنية خوارزمية مصممة لاكتشاف الفرص السعرية ومقارنتها وتحسينها.",
     "اكتشف تقنية BosAlgo™",
-    "اكتشاف الفرص.",
-    "تحليل العروض المتكافئة.",
-    "اختيار الأسعار المناسبة.",
-    "التحقق من الأسعار المؤهلة وتثبيتها."
+    "رصد تقلبات الأسعار.",
+    "توحيد البيانات والتحليل متعدد المعايير.",
+    "تقييم العروض وترتيبها.",
+    "إعادة التحقق من الأسعار المؤهلة."
   ],
   "zh": [
     "价格背后的智能。",
-    "我们正在开发 BosAlgo™，旨在同等条件下发现更优的价格机会。",
+    "BosAlgo™：旨在发现、比较和优化价格机会的算法架构。",
     "了解 BosAlgo™ 技术",
-    "发现价格机会。",
-    "分析可比报价。",
-    "筛选合适价格。",
-    "核实并暂时锁定符合条件的价格。"
+    "识别价格波动。",
+    "数据标准化与多维分析。",
+    "报价评分与排序。",
+    "重新核实符合条件的价格。"
   ]
 };
 
