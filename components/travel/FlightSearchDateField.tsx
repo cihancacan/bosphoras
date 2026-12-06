@@ -11,7 +11,7 @@ import s from './TravelCollectionPresentation.module.css';
 
 const calendarLocales = { ar, de, en: enGB, es, fr, it, pt: ptBR, ru, tr, zh: zhCN };
 
-export function FlightSearchDateField({ locale, start, end, min, departureLabel, returnLabel, labelClass, fieldClass, onChange }: {
+export function FlightSearchDateField({ locale, start, end, min, departureLabel, returnLabel, labelClass, fieldClass, onChange, minimumNights = 0 }: {
   locale: string;
   start: string;
   end?: string;
@@ -21,6 +21,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
   labelClass: string;
   fieldClass: string;
   onChange: (start: string, end?: string) => void;
+  minimumNights?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [choosingReturn, setChoosingReturn] = useState(false);
@@ -39,7 +40,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
     if (!isRange) {
       onChange(value);
       setOpen(false);
-    } else if (choosingReturn && start && value >= start) {
+    } else if (choosingReturn && start && (minimumNights ? value > start : value >= start)) {
       onChange(start, value);
       setOpen(false);
     } else {
@@ -83,7 +84,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
   </>;
 
   return (
-    <div className={isRange ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
+    <div className={isRange && !minimumNights ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
       <Popover.Root open={open} onOpenChange={value => { setOpen(value); setChoosingReturn(Boolean(from && !to)); }}>
         <Popover.Trigger asChild>
           <button type="button" className="block w-full min-w-0 text-start">

@@ -373,3 +373,45 @@
   .compactPanel .widget :global(.vc-popover-content-wrapper) :global(.vc-day-content) { min-width: 36px; min-height: 36px; }
   .compactPanel .widget :global(.simple-typeahead-list-item) { cursor: pointer; min-height: 54px; }
 }
+
+/* First-party hotel search: structured supplier predictions, shared two-month
+ * date picker and accessible room controls, without Vue widget internals. */
+.nativeHotelForm { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1.2fr) minmax(0,1fr) auto; align-items:end; gap:10px; }
+.nativePlaceField { position:relative; min-width:0; cursor:text; }
+.nativeLabel { display:flex; align-items:center; gap:6px; min-height:20px; margin:0 0 6px; color:#536575; font-size:12px; font-weight:650; }
+.nativeLabel svg { flex-shrink:0; }
+.nativeField { display:flex; align-items:center; justify-content:space-between; gap:6px; box-sizing:border-box; width:100%; min-width:0; min-height:56px; padding:0 12px; border:1px solid #dde5eb; border-radius:11px; background:white; color:#172c3c; font-family:inherit; font-size:14px; font-weight:550; text-align:start; }
+.nativeField:focus { outline:2px solid #BF0D51; outline-offset:-1px; }
+.nativeGuestButton { display:block; text-align:start; width:100%; min-width:0; }
+.nativeSubmit { display:flex; justify-content:center; align-items:center; gap:8px; min-height:56px; border-radius:10px; border:0; background:#BF0D51; color:white; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
+.nativeSubmit:disabled { opacity:.65; cursor:wait; }
+.nativeError { grid-column:1/-1; font-size:13px; color:#a23121; }
+.nativeSuggestions { position:absolute; z-index:40; top:100%; inset-inline-start:0; width:max(100%,360px); max-width:calc(100vw - 24px); max-height:380px; overflow-y:auto; padding:4px 0; margin:5px 0 0; background:#fff; border:1px solid #dce5eb; border-radius:12px; box-shadow:0 12px 32px rgb(21 43 59 / 14%); list-style:none; }
+.nativeSuggestionRow { display:flex; align-items:center; gap:12px; min-height:64px; padding:10px 12px; border-bottom:1px solid #edf0f2; cursor:pointer; }
+.nativeSuggestionRow:hover,.nativeSuggestionRow[aria-selected="true"] { background:#FFF2F6; }
+.nativeSuggestionIcon { flex:0 0 34px; display:grid; place-items:center; height:34px; color:#536575; }
+.nativeSuggestionText { flex:1; min-width:0; display:grid; gap:3px; }
+.nativeSuggestionText strong { font-size:15px; line-height:1.3; color:#172c3c; font-weight:700; overflow-wrap:anywhere; }
+.nativeSuggestionText small { font-size:12px; line-height:1.4; color:#687683; overflow-wrap:anywhere; }
+.nativeSuggestionKind { flex-shrink:0; color:#687683; font-size:11px; }
+.nativeSearchNotice { padding:18px 12px; color:#536575; font-size:13px; }
+.nativeRooms { display:grid; gap:16px; }
+.nativeRooms section { border-bottom:1px solid #edf0f2; padding-bottom:12px; }
+.nativeRoomHeading,.nativeCounter,.nativeCounter>div,.nativeAge { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.nativeRoomHeading button { color:#9E0B43; font-size:12px; text-decoration:underline; }
+.nativeCounter { min-height:58px; font-size:14px; font-weight:550; }
+.nativeCounter button { display:grid; place-items:center; width:42px; height:42px; border:1px solid #e9d5de; border-radius:50%; color:#BF0D51; }
+.nativeCounter button:disabled { opacity:.35; }
+.nativeCounter output { min-width:24px; text-align:center; }
+.nativeAge { margin:8px 0; font-size:13px; }
+.nativeAge select { min-height:44px; width:96px; border:1px solid #dde5eb; border-radius:8px; background:white; padding:6px 8px; font-size:16px; }
+.nativeAddRoom { display:flex; align-items:center; gap:8px; color:#BF0D51; min-height:44px; font-weight:650; }
+.nativeAddRoom:disabled { opacity:.4; }
+@media(max-width:1023px) {
+ .nativeHotelForm { grid-template-columns:1fr; gap:12px; }
+ .nativeField { font-size:16px; min-height:52px; }
+ .nativePlaceField[data-travel-search-focus] .nativeField { min-height:40px; border:0; padding:0 3px; outline:none; }
+ .nativePlaceField[data-travel-search-focus] .nativeLabel { margin-bottom:0; }
+ .nativeSuggestionRow { padding:12px 4px; }
+ .nativeSuggestionKind { display:none; }
+}

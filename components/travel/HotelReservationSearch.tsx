@@ -12,7 +12,7 @@ import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
 import { readWidgetOccupancy, completeRoomAllocation, type RoomAllocation, type SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import s from './HotelReservation.module.css';
 import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
-import { enhanceMobileHotelFields } from './enhanceMobileHotelFields';
+import { CompactHotelSearch } from './CompactHotelSearch';
 
 type SearchPayload = {
   place?: { place_id?: string; description?: string };
@@ -115,13 +115,13 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   }, [initialUrl, locale]);
 
   useEffect(() => {
-    if (sdkReady || bookingUrl) return;
+    if (compact || sdkReady || bookingUrl) return;
     const timer = window.setTimeout(() => setSdkUnavailable(true), 12000);
     return () => window.clearTimeout(timer);
-  }, [sdkReady, bookingUrl]);
+  }, [compact, sdkReady, bookingUrl]);
 
   useEffect(() => {
-    if (bookingUrl || !sdkReady || !widget.current) return;
+    if (compact || bookingUrl || !sdkReady || !widget.current) return;
     const sdk = (window as Window & { LiteAPI?: SearchSDK }).LiteAPI;
     if (!sdk?.SearchBar) { setError(copy.engineFailed); return; }
     widget.current.replaceChildren();
@@ -129,9 +129,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       // Nuitée's place endpoint is not CORS-enabled for Bosphoras. Use our
       // same-origin, read-only place-search relay; final booking uses the validated URL.
       sdk.init({ domain: window.location.host, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
-      void Promise.resolve(sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search })).then(() => {
-        if (compact && widget.current) enhanceMobileHotelFields(widget.current);
-      }).catch(()=>setError(copy.engineFailed));
+      void Promise.resolve(sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search })).catch(()=>setError(copy.engineFailed));
       setWidgetReady(true);
     } catch { setError(copy.engineFailed); }
     const element = widget.current;
@@ -140,7 +138,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   }, [sdkReady, fr, locale, origin, search, widgetId, bookingUrl, compact, copy, providerLocale]);
 
   return <>
-    <Script src="https://components.liteapi.travel/v1.0/sdk.umd.js" strategy="afterInteractive" onReady={() => { setSdkUnavailable(false); setSdkReady(true); }} onError={() => setSdkUnavailable(true)} />
+    {!compact && <Script src="https://components.liteapi.travel/v1.0/sdk.umd.js" strategy="afterInteractive" onReady={() => { setSdkUnavailable(false); setSdkReady(true); }} onError={() => setSdkUnavailable(true)} />}
     {!bookingUrl && <section className={compact ? undefined : s.searchHero} aria-labelledby={compact ? undefined : 'reservation-title'}>
       {!compact && <div className={s.heroPhotos} aria-hidden="true"><span className={s.heroSlide} /><span className={s.heroSlide} /><span className={s.heroSlide} /><span className={s.heroVeil} /></div>}
       <div className={compact ? undefined : s.heroInner}>
@@ -153,8 +151,8 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             {fr ? 'Le formulaire hôtel est momentanément indisponible.' : 'The hotel search form is temporarily unavailable.'}{' '}
             <a href={engineUrl} rel="sponsored">{fr ? 'Ouvrir la recherche d’hôtels' : 'Open hotel search'} ↗</a>
           </p>}
-          {!widgetReady && !sdkUnavailable && !error && <div className={s.widgetLoading} role="status"><Search size={20} />{fr ? 'Chargement de la recherche…' : 'Loading hotel search…'}</div>}
-          <div ref={widget} id={widgetId} className={s.widget} />
+          {!compact && !widgetReady && !sdkUnavailable && !error && <div className={s.widgetLoading} role="status"><Search size={20} />{fr ? 'Chargement de la recherche…' : 'Loading hotel search…'}</div>}
+          {compact ? <CompactHotelSearch locale={locale} busy={busy} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
           {pending && <form className={s.allocation} onSubmit={event => { event.preventDefault(); if (allocated) void submitSearch(pending.data, allocated); }} aria-labelledby={`${widgetId}-allocation-title`}>
             <h2 id={`${widgetId}-allocation-title`}>{fr ? 'Qui séjourne dans chaque chambre ?' : 'Who is staying in each room?'}</h2>
             <p>{fr ? `${pending.plan.adults} adultes à répartir dans ${pending.plan.roomCount} chambres. Précisez la répartition pour rechercher les bons tarifs.` : `Assign ${pending.plan.adults} adults to ${pending.plan.roomCount} rooms to search the right rates.`}</p>
