@@ -255,7 +255,7 @@ const searchCopy:Record<Locale,SearchCopy> = {
 const fieldClass = 'block h-[58px] w-full min-w-0 rounded-xl border border-[#dde5eb] bg-white px-4 text-sm font-medium text-[#172c3c] placeholder:font-normal placeholder:text-[#8d9ca8] transition-colors focus:border-[#006da8] focus:outline-none focus:ring-2 focus:ring-[#b7dfed]';
 const labelClass = 'mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#536575]';
 
-export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
+export function PrivateTravelCollection({ locale, hotelBooking }: { locale: TravelLocale; hotelBooking?: { enabled: boolean; origin: string } }) {
   const [service,setService]=useState<Service>('hotels');
   const [flightArrival,setFlightArrival]=useState('');
   const [destination,setDestination]=useState('');
@@ -344,14 +344,16 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
   const [hotelSearchReady,setHotelSearchReady]=useState(false);
   const useCompactHotelSearch=isHotel;
   useEffect(()=>{
-    if(!useCompactHotelSearch) return;
+    if(!useCompactHotelSearch || hotelBooking !== undefined) return;
     const controller=new AbortController();
     fetch('/api/travel/booking/search',{method:'HEAD',signal:controller.signal})
       .then(response=>setHotelSearchReady(response.status===204))
       .catch(()=>{if(!controller.signal.aborted) setHotelSearchReady(false);});
     return ()=>controller.abort();
-  },[useCompactHotelSearch]);
-  const showHotelSearch=useCompactHotelSearch&&hotelSearchReady;
+  },[useCompactHotelSearch,hotelBooking]);
+  // The server already knows whether hotel booking is enabled. Do not wait for a
+  // client-side HEAD request before mounting the only interactive hotel form.
+  const showHotelSearch=useCompactHotelSearch&&(hotelBooking?.enabled ?? hotelSearchReady);
   const [cosmosWidgetReady,setCosmosWidgetReady]=useState(false);
   const needsCosmosWidget=service==='yachts'||(privateOpen&&privateChoice==='yachts');
   const cosmosWidgetPath=`/api/travel/cosmos-widget?locale=${locale}`;
@@ -563,7 +565,12 @@ export function PrivateTravelCollection({ locale }: { locale: TravelLocale }) {
                       economy:tr.cabinOptions.economy,business:tr.cabinOptions.business,first:tr.cabinOptions.first}}
                     onSearch={()=>trackAction('nuitee_flights')}/>
                 ):showHotelSearch?(
-                  <HotelReservationSearch compact locale={locale} origin={NUITEE_WHITE_LABEL_ORIGIN} initialUrl={null}/>
+                  <HotelReservationSearch compact locale={locale} origin={hotelBooking?.origin ?? NUITEE_WHITE_LABEL_ORIGIN} initialUrl={null}/>
+                ):isHotel?(
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dde6eb] p-4">
+                    <p className="text-sm text-[#637782]">{ux.hotelInfo}</p>
+                    <a href={ctaHref} rel="sponsored" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43]" onClick={()=>trackAction('nuitee_hotels')}><Search size={18} aria-hidden="true"/>{copy.hotelStart}</a>
+                  </div>
                 ):showKiwitaxi?(
                   <>
                     <form action="/api/travel/kiwitaxi-widget" method="get" onSubmit={()=>trackAction('kiwitaxi_transfer')}

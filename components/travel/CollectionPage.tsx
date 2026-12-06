@@ -3,6 +3,7 @@ import { collectionDescriptions } from '@/lib/travel/collectionMetadata';
 import { bookingCollectionPath, travelCollectionTitles } from '@/lib/travel/collectionPresentation';
 import { travelText, type TravelLocale } from '@/lib/travel/i18n';
 import { siteUrl } from '@/lib/routes';
+import { isNuiteeBookingLive, nuiteeLaunch } from '@/lib/travel/nuiteeLaunch';
 
 export function CollectionPage({ locale }: { locale: TravelLocale }) {
   const url = siteUrl + bookingCollectionPath(locale);
@@ -18,6 +19,6 @@ export function CollectionPage({ locale }: { locale: TravelLocale }) {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, '\\u003c')}}/>
-    <PrivateTravelCollection locale={locale}/>
+    <PrivateTravelCollection locale={locale} hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}/>
   </>;
 }
