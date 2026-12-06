@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Raleway } from 'next/font/google';
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowLeftRight, BedDouble, Building2, CalendarDays, CarFront, CarTaxiFront, ChevronDown, Clock3, Compass, Home, MapPin, Plane, PlaneTakeoff, Search, ShieldCheck, Ship, Ticket, UsersRound } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMobileTravelSearch } from './useMobileTravelSearch';
+import { ArrowRight, ArrowLeftRight, BedDouble, Building2, CalendarDays, CarFront, CarTaxiFront, ChevronDown, Clock3, Compass, Home, MapPin, Plane, PlaneTakeoff, Search, ShieldCheck, Ship, Ticket, UsersRound, X } from 'lucide-react';
 import { trackConversion } from '@/lib/conversionAnalytics';
 import { TravelDiscoverySections, type DiscoveryContext } from '@/components/travel/TravelDiscoverySections';
 import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/travel/BosphorasTravelChrome';
@@ -256,6 +257,9 @@ const fieldClass = 'block h-[58px] w-full min-w-0 rounded-xl border border-[#dde
 const labelClass = 'mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#536575]';
 
 export function PrivateTravelCollection({ locale, hotelBooking }: { locale: TravelLocale; hotelBooking?: { enabled: boolean; origin: string } }) {
+  const travelPage = useRef<HTMLDivElement>(null);
+  const closeMobileSearch = useMobileTravelSearch(travelPage);
+  const closeSearchLabels: Record<TravelLocale,string> = {fr:'Fermer la recherche',en:'Close search',ru:'Закрыть поиск',ar:'إغلاق البحث',de:'Suche schließen',tr:'Aramayı kapat',es:'Cerrar búsqueda',it:'Chiudi ricerca',pt:'Fechar pesquisa',zh:'关闭搜索'};
   const [service,setService]=useState<Service>('hotels');
   const [flightArrival,setFlightArrival]=useState('');
   const [destination,setDestination]=useState('');
@@ -454,7 +458,8 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
   const searchHasPopovers=showHotelSearch||showNuiteeFlightSearch;
 
   return (
-    <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className={`${raleway.variable} ${presentation.page}`}>
+    <div ref={travelPage} lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className={`${raleway.variable} ${presentation.page}`}>
+      <button type="button" className={presentation.mobileSearchClose} aria-label={closeSearchLabels[locale]} onMouseDown={event=>event.preventDefault()} onClick={closeMobileSearch}><X size={23} aria-hidden="true"/></button>
       <BosphorasTravelHeader locale={locale} activeService={privateOpen?privateChoice:service} onPrivate={()=>setPrivateOpen(true)} bookingSupport serviceNavigation/>
       <main lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="bg-white pt-[66px] text-[#172c3c] md:pt-[74px]">
         <section id="private-travel-top" className={'relative isolate bg-[#FAF8F9] pb-11 pt-8 md:pb-16 md:pt-12 '+

@@ -105,3 +105,58 @@
   outline: none;
 }
 .cabinOption[data-highlighted] { background: #FFF2F6; color: #9E0B43; }
+
+/* Mobile search is an unobstructed, viewport-aware focus surface. The original
+ * input remains mounted so its SDK/React selection and entered values survive. */
+.mobileSearchClose { display: none; }
+@media (max-width: 1023px) {
+  .page[data-travel-search-editing] :global([data-travel-chrome]) { visibility: hidden; pointer-events: none; }
+  .page[data-travel-search-editing] .mobileSearchClose {
+    position: fixed; z-index: 80; inset-block-start: calc(var(--travel-vv-top, 0px) + 18px);
+    inset-inline-end: 12px; display: grid; place-items: center;
+    width: 44px; height: 44px; border: 1px solid #e4e8ed; border-radius: 50%;
+    background: #fff; color: #172c3c; box-shadow: 0 2px 8px rgb(21 43 59 / 9%);
+  }
+  .page[data-travel-search-editing] :global([data-travel-search-focus]) {
+    position: fixed !important; z-index: 70 !important;
+    top: calc(var(--travel-vv-top, 0px) + 10px) !important;
+    left: auto !important; right: auto !important;
+    inset-inline-start: 12px !important; inset-inline-end: 64px !important;
+    width: auto !important; max-width: none !important;
+    box-sizing: border-box !important; margin: 0 !important; min-height: 64px !important;
+    border: 1px solid #dce4eb !important; border-radius: 12px !important;
+    background: #fff !important; padding: 8px 12px !important;
+    box-shadow: 0 0 0 100vmax #fff !important;
+    overflow: visible !important;
+  }
+  .page[data-travel-search-editing] :global([data-travel-search-focus]) input {
+    font-size: 16px !important; min-width: 0; width: 100%; scroll-margin: 0;
+  }
+  .page[data-travel-search-editing] :global([data-travel-search-focus]) :global(.simple-typeahead-list),
+  .page[data-travel-search-editing] :global([data-travel-search-focus]) :global([data-travel-airport-results]) {
+    position: fixed !important; top: var(--travel-results-top, 92px) !important; bottom: auto !important;
+    left: 12px !important; right: 12px !important; width: auto !important; max-width: none !important;
+    max-height: var(--travel-results-height, 35vh) !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    z-index: 75 !important; margin: 0 !important; border-radius: 12px !important;
+    background: #fff !important; border: 1px solid #dce4eb !important;
+  }
+  .page[data-travel-search-editing] :global(.simple-typeahead-list-item) {
+    min-height: 56px !important; padding: 12px !important; white-space: normal !important;
+    border-bottom: 1px solid #edf2f4;
+  }
+  .page[data-travel-search-editing] :global(.simple-typeahead-list-item-text) {
+    display: block !important; white-space: normal !important; overflow-wrap: anywhere;
+    line-height: 1.45 !important;
+  }
+  .page:has(.calendarPopover, .travelersPopover, .cabinMenu, :global(.guests-popup)) :global([data-travel-chrome="bottom"]) {
+    visibility: hidden; pointer-events: none;
+  }
+  .calendar { --calendar-day: min(44px, calc((100vw - 52px) / 7)); --calendar-row: min(44px, max(32px, calc((var(--radix-popover-content-available-height, 400px) - 120px) / 6))); }
+  .calendarDay { width: min(42px, var(--calendar-day)); height: var(--calendar-row); }
+  .calendarArrow { width: 40px; height: 34px; top: 0; }
+  .travelersPopover { max-height: min(70dvh, var(--radix-popover-content-available-height)); width: min(340px, calc(100vw - 24px)); }
+  .counter { width: 44px; height: 44px; }
+  .cabinOption { min-height: 48px; }
+}

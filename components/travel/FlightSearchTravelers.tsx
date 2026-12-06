@@ -76,7 +76,7 @@ export function FlightSearchTravelers({ french, passengers, onChange, fieldClass
               {french ? 'contactez l’assistance réservation' : 'contact booking support'}
             </a>.
           </p>
-          <button type="button" onClick={() => setOpen(false)} className="w-full rounded-lg bg-[#0071ad] py-2.5 text-sm font-semibold text-white hover:bg-[#005b90]">
+          <button type="button" onClick={() => setOpen(false)} className="min-h-12 w-full rounded-lg bg-[#BF0D51] py-2.5 text-sm font-semibold text-white hover:bg-[#9E0B43]">
             {french ? 'Valider les passagers' : 'Confirm travelers'}
           </button>
         </Popover.Content>

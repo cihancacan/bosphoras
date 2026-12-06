@@ -326,3 +326,12 @@
 .searchPanel .widget :global(.search-button):focus-visible,.compactPanel .widget :global(.search-button):focus-visible{outline:2px solid #BF0D51!important;outline-offset:3px;}
 .formStatus{display:flex;align-items:center;gap:8px;color:#9E0B43;background:#FFF2F6;}
 .directBookingHandoff{background:#FFF7FA;border-color:#F2DCE5;}
+
+@media (max-width: 1023px) {
+  .compactPanel .widget :global(.field.first[data-travel-search-focus]) {
+    padding: 18px 12px 4px !important; align-items: center;
+  }
+  .compactPanel .widget :global(.field.first[data-travel-search-focus]) :global(.simple-typeahead) { flex: 1 1 auto; min-width: 0; }
+  .compactPanel .widget :global(.guests-popup) { max-width: calc(100vw - 24px) !important; max-height: min(65dvh, 440px); overflow-y: auto; overscroll-behavior: contain; }
+  .compactPanel .widget :global(.guests-popup) button { min-width: 40px; min-height: 40px; }
+}

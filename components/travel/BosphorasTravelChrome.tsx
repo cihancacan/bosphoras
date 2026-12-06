@@ -108,7 +108,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
    </div>
  );
  return <>
-  <header lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
+  <header data-travel-chrome="top" lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e8e8] bg-white/95 backdrop-blur-md" aria-label={label.book}>
    <div className="container-editorial flex h-[66px] items-center justify-between gap-3 md:h-[74px] lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:font-sans lg:text-[#161616]">
     <Link href={bookingPageHref(locale)} className="inline-flex w-fit shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:justify-self-start" aria-label="Bosphoras">
       <AnimatedTravelLogo className="w-[155px] sm:w-[200px] lg:w-[155px] xl:w-[184px] 2xl:w-[210px]"/>
@@ -171,7 +171,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
     </div>
    </div>}
   </header>
-  <nav lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} aria-label={label.menu}
+  <nav data-travel-chrome="bottom" lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} aria-label={label.menu}
    className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e0e7ed] bg-white/95 shadow-[0_-4px_30px_rgba(20,49,70,0.06)] backdrop-blur-md lg:hidden"
    style={{paddingBottom:'max(env(safe-area-inset-bottom), 5px)'}}>
    <div className={'mx-auto grid max-w-[550px] gap-0 '+(additionalBookingServicesPaused?(bookingSupport?'grid-cols-4':'grid-cols-3'):(bookingSupport?'grid-cols-5':'grid-cols-4'))}>

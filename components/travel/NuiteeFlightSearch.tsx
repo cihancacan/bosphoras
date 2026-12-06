@@ -79,20 +79,20 @@ function AirportField({ label, value, onChange, airports, fieldClass, labelClass
   }
 
   return (
-    <div className="relative min-w-0">
+    <div data-travel-airport-field className="relative min-w-0">
       <label htmlFor={`${id}-airport`} className={labelClass}><Icon size={15} aria-hidden="true"/>{label}</label>
       <input id={`${id}-airport`} value={value} onChange={event => {onChange(event.target.value);setOption(-1);setFocused(true);}}
         onFocus={()=>setFocused(true)} onBlur={()=>{setFocused(false);setOption(-1);}} onKeyDown={onKeyDown}
         role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={open?`${id}-results`:undefined}
         aria-activedescendant={suggestions[option]?`${id}-airport-${option}`:undefined}
-        required maxLength={130} autoComplete="off" placeholder={placeholder} className={fieldClass}/>
+        required maxLength={130} autoComplete="off" inputMode="search" placeholder={placeholder} className={fieldClass}/>
       {open&&<ul id={`${id}-results`} role="listbox" aria-label={label}
-        className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-[#dce6ec] bg-white shadow-[0_12px_36px_rgba(17,42,59,0.16)]">
+        data-travel-airport-results className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-y-auto rounded-xl border border-[#dce6ec] bg-white shadow-[0_12px_36px_rgba(17,42,59,0.16)]">
         {suggestions.map((airport,index)=>{
           const [code,city,name]=airport;
           return <li key={code} id={`${id}-airport-${index}`} role="option" aria-selected={index===option}
             onMouseDown={event=>event.preventDefault()} onClick={()=>select(airport)}
-            className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 border-b border-[#edf2f4] px-3 py-2 last:border-0 ${index===option?'bg-[#edf6f8]':'hover:bg-[#f3f8fa]'}`}>
+            className={`flex min-h-14 cursor-pointer items-center justify-between gap-3 border-b border-[#edf2f4] px-3 py-2 last:border-0 ${index===option?'bg-[#edf6f8]':'hover:bg-[#f3f8fa]'}`}>
             <span className="min-w-0"><span className="block truncate text-sm font-bold text-[#183341]">{city||name}</span>
               {city&&<span className="block truncate text-xs text-[#536d78]">{name}</span>}
             </span>
