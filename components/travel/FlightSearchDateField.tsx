@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { format, parseISO } from 'date-fns';
 import { ar, de, enGB, es, fr, it, ptBR, ru, tr, zhCN } from 'date-fns/locale';
-import { CalendarDays, ChevronDown } from 'lucide-react';
+import { CalendarDays, ChevronDown, X } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import s from './TravelCollectionPresentation.module.css';
 
@@ -26,7 +26,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
   const [wide, setWide] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 640px)');
+    const media = window.matchMedia('(min-width: 1024px)');
     const update = () => setWide(media.matches);
     update();
     media.addEventListener('change', update);
@@ -71,6 +71,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
           </button>
         </Popover.Trigger>
         <Popover.Content align="end" sideOffset={7} collisionPadding={12} dir={direction} aria-label={label} className={s.calendarPopover}>
+          <div className={s.mobilePickerHeading}><span>{label}</span><Popover.Close className={s.mobilePickerClose} aria-label={label}><X size={22} aria-hidden="true"/></Popover.Close></div>
           <Calendar
             className={s.calendar}
             dir={direction}

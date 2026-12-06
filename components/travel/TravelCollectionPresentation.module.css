@@ -172,3 +172,40 @@
   .counter { width: 44px; height: 44px; }
   .cabinOption { min-height: 48px; }
 }
+
+/* Full-width mobile date, occupancy and cabin panels. Keep desktop Radix
+ * placement and the supplier's date/guest state untouched. */
+.mobilePickerHeading { display: none; }
+@media (max-width: 1023px) {
+  .page:has(.calendarPopover[data-state="open"], .travelersPopover[data-state="open"], .cabinMenu[data-state="open"], :global(#travel-service-panel .guests-popup), :global(#travel-service-panel .vc-popover-content-wrapper .vc-popover-content .vc-container)) :global([data-travel-chrome]) { display: none !important; }
+  .page:has(.calendarPopover[data-state="open"], .travelersPopover[data-state="open"], .cabinMenu[data-state="open"], :global(#travel-service-panel .guests-popup), :global(#travel-service-panel .vc-popover-content-wrapper .vc-popover-content .vc-container)) .mobileSearchBackdrop {
+    display: block; position: fixed; inset: 0; z-index: 100; background: #fff;
+  }
+  .page:has(.calendarPopover[data-state="open"], .travelersPopover[data-state="open"], .cabinMenu[data-state="open"], :global(#travel-service-panel .guests-popup), :global(#travel-service-panel .vc-popover-content-wrapper .vc-popover-content .vc-container)) :global(#private-travel-top) {
+    z-index: 110 !important; isolation: auto !important; visibility: hidden;
+  }
+  .page :global([data-radix-popper-content-wrapper]):has(> .calendarPopover[data-state="open"], > .travelersPopover[data-state="open"], > .cabinMenu[data-state="open"]) {
+    position: fixed !important; inset: 0 !important; transform: none !important; min-width: 0 !important;
+    z-index: 125 !important; pointer-events: none; visibility: hidden;
+  }
+  .page .calendarPopover[data-state="open"], .page .travelersPopover[data-state="open"], .page .cabinMenu[data-state="open"] {
+    pointer-events: auto; visibility: visible !important; width: 100% !important; max-width: 100% !important;
+    min-width: 0 !important; max-height: 100dvh !important; min-height: 100dvh; overflow-y: auto;
+    border: 0; border-radius: 0; box-shadow: none; padding: max(12px, env(safe-area-inset-top, 0px)) 16px max(18px, env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain; animation: none !important;
+  }
+  .mobilePickerHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; font-size: 17px; font-weight: 700; border-bottom: 1px solid #edf0f2; margin-bottom: 12px; }
+  .mobilePickerClose { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #f4f5f6; color: #172c3c; }
+  .calendarPopover .calendar { --calendar-day: min(54px, calc((100vw - 48px) / 7)); --calendar-row: 46px; padding: 12px 0; }
+  .calendarPopover .calendarMonths { justify-content: center; }
+  .calendarPopover .calendarCaption { min-height: 46px; }
+  .calendarPopover .calendarDay { width: min(44px, var(--calendar-day)); height: 44px; }
+  .calendarPopover .calendarInstruction { text-align: center; font-size: 14px; }
+  .travelersPopover { align-content: start; gap: 20px; }
+  .travelersPopover select { min-height: 44px; font-size: 16px; }
+  .cabinMenu .cabinOption { min-height: 56px; border-bottom: 1px solid #edf0f2; }
+  .page:has(:global(#travel-service-panel .guests-popup), :global(#travel-service-panel .vc-popover-content-wrapper .vc-popover-content .vc-container)) .mobileSearchClose {
+    position: fixed; z-index: 140; top: max(16px, env(safe-area-inset-top, 0px)); inset-inline-end: 12px;
+    display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f4f5f6; color: #172c3c;
+  }
+}

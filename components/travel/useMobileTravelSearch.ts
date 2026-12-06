@@ -8,6 +8,7 @@ export function useMobileTravelSearch(pageRef: RefObject<HTMLDivElement>) {
   const close = useCallback(() => {
     const page = pageRef.current;
     const active = document.activeElement;
+    // The hotel SDK closes its date/guest overlay on the close button's outside click.
     if (page?.contains(active) && active instanceof HTMLElement) active.blur();
     page?.querySelector('[data-travel-search-focus]')?.removeAttribute('data-travel-search-focus');
     page?.removeAttribute('data-travel-search-editing');

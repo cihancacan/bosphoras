@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import * as Select from '@radix-ui/react-select';
-import { Armchair, Check, ChevronDown, Minus, Plus, UsersRound } from 'lucide-react';
+import { Armchair, Check, ChevronDown, Minus, Plus, UsersRound, X } from 'lucide-react';
 import { maxFlightPassengers, type FlightCabin } from '@/lib/travel/nuiteeFlightSearch';
 import s from './TravelCollectionPresentation.module.css';
 
@@ -48,6 +48,7 @@ export function FlightSearchTravelers({ french, passengers, onChange, fieldClass
           </button>
         </Popover.Trigger>
         <Popover.Content align="start" sideOffset={7} collisionPadding={12} aria-label={label} className={s.travelersPopover}>
+          <div className={s.mobilePickerHeading}><span>{label}</span><Popover.Close className={s.mobilePickerClose} aria-label={french ? 'Fermer' : 'Close'}><X size={22} aria-hidden="true"/></Popover.Close></div>
           <Counter label={french ? 'Adultes' : 'Adults'} description={french ? '12 ans et plus' : 'Ages 12 and over'}
             value={adults} min={Math.max(1, infants)} max={adults + remaining} onChange={value => onChange({ ...passengers, adults: value })}/>
           <Counter label={french ? 'Enfants' : 'Children'} description={french ? 'De 2 à 11 ans' : 'Ages 2–11'}
@@ -98,12 +99,14 @@ export function FlightSearchCabin({ value, onChange, label, options, fieldClass,
         </Select.Trigger>
         <Select.Content position="popper" align="start" sideOffset={6} collisionPadding={12} className={s.cabinMenu}>
           <Select.Viewport>
+            <Select.Group><Select.Label className={s.mobilePickerHeading}>{label}</Select.Label>
             {(Object.keys(options) as FlightCabin[]).map(option => (
               <Select.Item key={option} value={option} className={s.cabinOption}>
                 <Select.ItemText>{options[option]}</Select.ItemText>
                 <Select.ItemIndicator><Check size={16} aria-hidden="true"/></Select.ItemIndicator>
               </Select.Item>
             ))}
+            </Select.Group>
           </Select.Viewport>
         </Select.Content>
       </Select.Root>
