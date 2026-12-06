@@ -834,7 +834,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Hébergements",
     "Pays couverts",
     "Compagnies aériennes",
-    "Surveillance continue",
+    "Objectif de surveillance continue",
     "Illustration",
     "Couverture du réseau de réservation",
     "Fonctionnalité en préparation"
@@ -843,7 +843,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Properties",
     "Countries covered",
     "Airlines",
-    "Continuous monitoring",
+    "Continuous monitoring target",
     "Illustration",
     "Booking network coverage",
     "Planned capability"
@@ -852,7 +852,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Konaklama tesisi",
     "Kapsanan ülke",
     "Havayolu",
-    "Kesintisiz izleme",
+    "Kesintisiz izleme hedefi",
     "Örnek gösterim",
     "Rezervasyon ağı kapsamı",
     "Planlanan özellik"
@@ -861,7 +861,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Unterkünfte",
     "Abgedeckte Länder",
     "Fluggesellschaften",
-    "Kontinuierliche Überwachung",
+    "Ziel: kontinuierliche Überwachung",
     "Illustration",
     "Reichweite des Buchungsnetzwerks",
     "Geplante Funktion"
@@ -870,7 +870,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Alojamientos",
     "Países cubiertos",
     "Aerolíneas",
-    "Seguimiento continuo",
+    "Objetivo de seguimiento continuo",
     "Ilustración",
     "Cobertura de la red de reservas",
     "Función prevista"
@@ -879,7 +879,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Strutture ricettive",
     "Paesi coperti",
     "Compagnie aeree",
-    "Monitoraggio continuo",
+    "Obiettivo di monitoraggio continuo",
     "Illustrazione",
     "Copertura della rete di prenotazione",
     "Funzione prevista"
@@ -888,7 +888,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Hospedagens",
     "Países cobertos",
     "Companhias aéreas",
-    "Monitoramento contínuo",
+    "Meta de monitoramento contínuo",
     "Ilustração",
     "Cobertura da rede de reservas",
     "Recurso planejado"
@@ -897,7 +897,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "Объекты размещения",
     "Страны охвата",
     "Авиакомпании",
-    "Непрерывный мониторинг",
+    "Цель: непрерывный мониторинг",
     "Иллюстрация",
     "Охват сети бронирования",
     "Планируемая функция"
@@ -906,7 +906,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "أماكن إقامة",
     "دول مشمولة",
     "شركات طيران",
-    "مراقبة مستمرة",
+    "هدف المراقبة المستمرة",
     "رسم توضيحي",
     "تغطية شبكة الحجز",
     "ميزة مخطط لها"
@@ -915,7 +915,7 @@ const metricLabels:Record<TravelLocale,string[]> = {
     "住宿",
     "覆盖国家",
     "航空公司",
-    "持续监测",
+    "持续监测目标",
     "示意图",
     "预订网络覆盖范围",
     "规划中的功能"
