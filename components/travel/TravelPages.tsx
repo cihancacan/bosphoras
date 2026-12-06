@@ -1,3 +1,4 @@
+import { SmartRatePage, smartRateMetadata } from './SmartRatePage';
 import {madridDraftFaq,madridDraftSeo} from '@/data/travel/madridDraftGuide';
 import {madridSchemaSafePhotos} from '@/data/travel/madridPremiumEditorial';
 import {jaipurDraftFaq} from '@/data/travel/jaipurDraftFaq';
@@ -413,6 +414,7 @@ const recentSearchDescriptions: Record<string,{fr:[string,string];en:[string,str
   }
 };
 export function travelPageMetadata(locale: TravelLocale, parts: string[] = []): Metadata {
+  if (parts.length===1 && parts[0]==='smartrate') return smartRateMetadata(locale);
   const route = resolveTravelRoute(parts);
   if (!route) return { title: 'Not found', robots: { index: false } };
   const t = travelText(locale);
@@ -756,6 +758,7 @@ function Approach({ locale, destination, category }: { locale: TravelLocale; des
   </div>;
 }
 export function TravelExperiencePage({ locale, parts = [] }: { locale: TravelLocale; parts?: string[] }) {
+  if (parts.length===1 && parts[0]==='smartrate') return <SmartRatePage locale={locale}/>;
   const route = resolveTravelRoute(parts);
   if (!route) notFound();
   const t = travelText(locale);
