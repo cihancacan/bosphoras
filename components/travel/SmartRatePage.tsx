@@ -2,7 +2,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Radar, Zap, LockKeyhole } from 'lucide-react';
 import { travelHref, travelLanguageInfo, travelText, type TravelLocale } from '@/lib/travel/i18n';
-import { BosphorasTravelGuideHeader, BosphorasTravelFooter, bookingPageHref } from './BosphorasTravelChrome';
+import { BosphorasTravelGuideHeader, BosphorasTravelFooter } from './BosphorasTravelChrome';
+import { bookingCollectionPath } from '@/lib/travel/collectionPresentation';
 
 type Copy = [string,string,string,string,string,string,string,string,string,string,string,string,string,string,string];
 const copy: Record<TravelLocale, Copy> = {
@@ -37,7 +38,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
      <p className="mt-3 text-sm tracking-wide text-white/65">Intelligent Travel Pricing Technology</p>
      <h2 className="mt-8 text-2xl font-semibold sm:text-4xl">{t[1]}</h2>
      <p className="mt-4 max-w-xl text-base leading-7 text-white/80">{t[3]}</p>
-     <Link href={bookingPageHref(locale,'hotels')} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
+     <Link href={bookingCollectionPath(locale)+'?service=hotels'} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
     </div>
     <figure className="rounded-3xl border border-white/15 bg-white/5 p-5 sm:p-8" dir="ltr">
      <div className="flex items-center justify-between"><span className="text-xs font-semibold tracking-widest text-white/70">SMART RATE / CONCEPT</span><span className="rounded-full border border-[#ff91ba]/50 px-3 py-1 text-xs text-[#ff91ba]">DEMO</span></div>
@@ -67,7 +68,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
    <div className="container-editorial py-12 text-center">
     <p className="text-3xl font-bold tracking-tight md:text-4xl">Travel smarter. Pay less.</p>
     {locale!=='en'&&<p className="mt-2 text-lg">{t[2]}</p>}
-    <Link href={bookingPageHref(locale,'hotels')} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white">{t[13]}<ArrowRight size={18}/></Link>
+    <Link href={bookingCollectionPath(locale)+'?service=hotels'} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white">{t[13]}<ArrowRight size={18}/></Link>
     <p className="mt-3 text-xs text-[#576b77]">{t[14]}</p>
    </div>
   </section>
