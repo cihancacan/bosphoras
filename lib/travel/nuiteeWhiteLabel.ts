@@ -23,10 +23,14 @@ export function resolveNuiteeOrigin(configured?: string, verified?: string): str
   } catch {}
   return NUITEE_LEGACY_ORIGIN;
 }
-export const NUITEE_WHITE_LABEL_ORIGIN = resolveNuiteeOrigin(
-  process.env.NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN,
-  process.env.NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED,
-);
+// Preview uses the same verified booking host as live production.
+// Keep production's existing explicit domain configuration unchanged.
+export const NUITEE_WHITE_LABEL_ORIGIN = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
+  ? NUITEE_CUSTOM_ORIGIN
+  : resolveNuiteeOrigin(
+    process.env.NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN,
+    process.env.NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED,
+  );
 export const NUITEE_BOOKING_HOSTS = [new URL(NUITEE_WHITE_LABEL_ORIGIN).hostname];
 
 function isNuiteeCustomDomainLive(): boolean {

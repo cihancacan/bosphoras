@@ -1,5 +1,7 @@
-import { BadgePercent, CalendarCheck, Headphones, Globe2, ArrowRight, ChevronDown } from 'lucide-react';
-import type { TravelLocale } from '@/lib/travel/i18n';
+import { BadgePercent, CalendarCheck, Headphones, Globe2, ArrowRight, ChevronDown, Radar, Scale, Layers3, LockKeyhole } from 'lucide-react';
+import Link from 'next/link';
+import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
+import { bosAlgoHomeCopy } from '@/lib/travel/collectionPresentation';
 import { reservationSupportId } from './NuiteeBookingSupport';
 
 type TrustCopy={label:string;items:string[][];headline:string;intro:string;help:string;faqTitle:string;faq:string[][]};
@@ -430,6 +432,28 @@ export function TravelTrustHelp({locale}:{locale:TravelLocale}){
      <p className="pb-3 text-sm leading-6 text-[#576b77]">{answer}</p>
     </details>)}
    </div>
+  </div>
+ </section>;
+}
+
+export function BosAlgoHomeSection({locale}:{locale:TravelLocale}){
+ const c=bosAlgoHomeCopy[locale];
+ const modules=[{name:'Detect',Icon:Radar,description:c[3]},{name:'Compare',Icon:Scale,description:c[4]},{name:'Surface',Icon:Layers3,description:c[5]},{name:'Lock',Icon:LockKeyhole,description:c[6]}];
+ return <section aria-labelledby="bosalgo-home-title" className="border-b border-[#eee5e9] bg-white" dir={locale==='ar'?'rtl':'ltr'}>
+  <div className="container-editorial py-10 md:py-14">
+   <div className="mx-auto max-w-3xl text-center">
+    <p className="text-xs font-semibold tracking-[0.16em] text-[#BF0D51]">BOSALGO™ / TECHNOLOGY</p>
+    <h2 id="bosalgo-home-title" className="mt-3 text-2xl font-bold tracking-tight text-[#203b4d] md:text-4xl">{c[0]}</h2>
+    <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#576b77] md:text-base">{c[1]}</p>
+   </div>
+   <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+    {modules.map(({name,Icon,description})=><article key={name} className="min-w-0 rounded-2xl border border-[#eadfe5] bg-[#FAF8F9] p-4 md:p-6">
+     <Icon size={27} strokeWidth={1.65} className="text-[#BF0D51]" aria-hidden="true"/>
+     <h3 className="mt-3 text-base font-bold text-[#203b4d] md:text-lg">BosAlgo {name}™</h3>
+     <p className="mt-2 text-xs leading-5 text-[#576b77] md:text-sm">{description}</p>
+    </article>)}
+   </div>
+   <div className="mt-7 text-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#BF0D51] px-5 py-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]">{c[2]}<ArrowRight size={16} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
   </div>
  </section>;
 }

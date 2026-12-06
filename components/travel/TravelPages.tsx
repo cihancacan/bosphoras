@@ -1,3 +1,4 @@
+import { SmartRatePage, smartRateMetadata } from './SmartRatePage';
 import {madridDraftFaq,madridDraftSeo} from '@/data/travel/madridDraftGuide';
 import {madridSchemaSafePhotos} from '@/data/travel/madridPremiumEditorial';
 import {jaipurDraftFaq} from '@/data/travel/jaipurDraftFaq';
@@ -181,7 +182,7 @@ import { newYorkSchemaSafePhotos } from '@/data/travel/newYorkPremiumEditorial';
 import { miamiSchemaSafePhotos } from '@/data/travel/miamiPremiumEditorial';
 import { losAngelesSchemaSafePhotos } from '@/data/travel/losAngelesPremiumEditorial';
 import { mayakobaSchemaSafePhotos } from '@/data/travel/mayakobaPremiumEditorial';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { destinationBySlug, travelCategories, travelDestinations, travelRegions, approvedDestinationSlugs, approvedCategorySlugs } from '@/data/travel/destinations';
 import type { TravelCategory, TravelDestination } from '@/data/travel/destinations';
@@ -413,6 +414,7 @@ const recentSearchDescriptions: Record<string,{fr:[string,string];en:[string,str
   }
 };
 export function travelPageMetadata(locale: TravelLocale, parts: string[] = []): Metadata {
+  if (parts.length===1 && ['bosalgo','smartrate'].includes(parts[0])) return smartRateMetadata(locale);
   const route = resolveTravelRoute(parts);
   if (!route) return { title: 'Not found', robots: { index: false } };
   const t = travelText(locale);
@@ -756,6 +758,8 @@ function Approach({ locale, destination, category }: { locale: TravelLocale; des
   </div>;
 }
 export function TravelExperiencePage({ locale, parts = [] }: { locale: TravelLocale; parts?: string[] }) {
+  if (parts.length===1 && parts[0]==='smartrate') permanentRedirect(travelHref(locale,'bosalgo'));
+  if (parts.length===1 && parts[0]==='bosalgo') return <SmartRatePage locale={locale}/>;
   const route = resolveTravelRoute(parts);
   if (!route) notFound();
   const t = travelText(locale);
