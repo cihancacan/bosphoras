@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, Radar, Zap, LockKeyhole } from 'lucide-react';
+import { ArrowRight, Radar, Zap, LockKeyhole, ShieldCheck, Globe2, Clock3 } from 'lucide-react';
 import { travelHref, travelLanguageInfo, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import { BosphorasTravelGuideHeader, BosphorasTravelFooter } from './BosphorasTravelChrome';
 import { bookingCollectionPath } from '@/lib/travel/collectionPresentation';
@@ -18,6 +18,188 @@ zh:['我们的技术','合适的价格，恰当的时机。','更聪明地旅行
 pt:['Nossa tecnologia','O preço certo. No momento certo.','Viaje com inteligência. Pague menos.','Os preços variam conforme a demanda e a disponibilidade. SmartRate™ é nosso projeto tecnológico para identificar oportunidades de reserva de forma mais inteligente.','Simulação do conceito · dados ilustrativos','Detectar','Analisar ofertas disponíveis e suas condições.','Capturar','Identificar uma tarifa atraente quando surge.','Garantir','Verificar novamente o preço e mantê-lo antes da confirmação, se o fornecedor permitir.','Nossa visão tecnológica','Hoje nossas tarifas vêm de parceiros de reservas e priorizamos margens reduzidas. Recursos avançados do SmartRate™ estão em desenvolvimento. O preço final depende da disponibilidade e da confirmação do fornecedor.','Buscar hotéis','Os preços podem mudar antes da confirmação.'],
 it:['La nostra tecnologia','Il prezzo giusto. Al momento giusto.','Viaggia in modo intelligente. Paga meno.','I prezzi variano con la domanda e la disponibilità. SmartRate™ è il nostro progetto tecnologico per individuare opportunità di prenotazione in modo più intelligente.','Simulazione del concetto · dati illustrativi','Rilevare','Analizzare le offerte disponibili e le relative condizioni.','Catturare','Individuare una tariffa interessante quando appare.','Bloccare','Verificare nuovamente il prezzo e mantenerlo prima della conferma, se il fornitore lo consente.','La nostra visione tecnologica','Oggi le tariffe provengono dai partner di prenotazione e privilegiamo margini ridotti. Le funzionalità avanzate SmartRate™ sono in sviluppo. Il prezzo finale dipende dalla disponibilità e dalla conferma del fornitore.','Cerca hotel','I prezzi possono cambiare prima della conferma.']
 };
+const extra: Record<TravelLocale,string[]> = {
+  "fr": [
+    "Les prix ne dorment jamais.",
+    "Hébergements dans le réseau partenaire",
+    "Pays couverts par le réseau partenaire",
+    "Objectif de surveillance continue",
+    "Sécuriser",
+    "Finaliser la réservation dans la fenêtre de validité accordée par le fournisseur.",
+    "Une nouvelle approche du prix",
+    "Notre ambition : surveiller les variations, rapprocher les offres comparables et identifier les opportunités au moment opportun. Les dates, la chambre, les taxes et les conditions de réservation comptent autant que le prix.",
+    "Questions fréquentes",
+    "Le prix est-il bloqué dès la recherche ?",
+    "Non. Le réseau partenaire dispose d’une étape de pré-réservation qui peut maintenir temporairement un tarif validé. La recherche seule ne garantit pas le prix.",
+    "Combien de temps le prix reste-t-il valable ?",
+    "La durée dépend du fournisseur et de l’offre. Aucune durée universelle n’est garantie. Si le tarif change, il doit être vérifié à nouveau.",
+    "SmartRate surveille-t-il déjà tout le réseau ?",
+    "Non. La surveillance continue et la sélection algorithmique font partie du projet SmartRate en développement. La réservation actuelle repose sur notre réseau partenaire.",
+    "Source des chiffres du réseau"
+  ],
+  "en": [
+    "Prices never sleep.",
+    "Properties in the partner network",
+    "Countries covered by the partner network",
+    "Continuous monitoring goal",
+    "Secure",
+    "Complete the booking within the validity window provided by the supplier.",
+    "A new approach to pricing",
+    "Our ambition is to monitor changes, match equivalent offers and identify opportunities at the right moment. Dates, room type, taxes and booking terms matter as much as the price.",
+    "Frequently asked questions",
+    "Is the price locked as soon as I search?",
+    "No. The partner network supports a prebooking step that can temporarily hold a validated rate. Searching alone does not guarantee the price.",
+    "How long is the price valid?",
+    "The duration depends on the supplier and offer. There is no universal guaranteed duration. If a rate changes, it must be checked again.",
+    "Does SmartRate already monitor the entire network?",
+    "No. Continuous monitoring and algorithmic selection are part of the SmartRate project in development. Current booking relies on our partner network.",
+    "Network figures source"
+  ],
+  "tr": [
+    "Fiyatlar hiç uyumaz.",
+    "İş ortağı ağındaki konaklama tesisi",
+    "İş ortağı ağının kapsadığı ülke",
+    "Kesintisiz izleme hedefi",
+    "Güvenceye al",
+    "Sağlayıcının belirlediği geçerlilik süresi içinde rezervasyonu tamamla.",
+    "Fiyatlandırmaya yeni bir yaklaşım",
+    "Hedefimiz fiyat değişimlerini izlemek, eşdeğer teklifleri karşılaştırmak ve fırsatları doğru anda belirlemek. Tarihler, oda türü, vergiler ve rezervasyon koşulları fiyat kadar önemlidir.",
+    "Sık sorulan sorular",
+    "Arama yapınca fiyat sabitlenir mi?",
+    "Hayır. İş ortağı ağı, doğrulanmış fiyatı geçici olarak tutabilen ön rezervasyon adımını destekler. Arama tek başına fiyatı garanti etmez.",
+    "Fiyat ne kadar süre geçerli?",
+    "Süre sağlayıcıya ve teklife bağlıdır. Her teklif için garanti edilen ortak bir süre yoktur. Fiyat değişirse tekrar doğrulanmalıdır.",
+    "SmartRate tüm ağı şimdiden izliyor mu?",
+    "Hayır. Kesintisiz izleme ve algoritmik seçim geliştirilmekte olan SmartRate projesinin parçasıdır. Mevcut rezervasyonlar iş ortağı ağımıza dayanır.",
+    "Ağ verilerinin kaynağı"
+  ],
+  "de": [
+    "Preise schlafen nie.",
+    "Unterkünfte im Partnernetzwerk",
+    "Länder im Partnernetzwerk",
+    "Ziel: kontinuierliche Überwachung",
+    "Bestätigen",
+    "Die Buchung innerhalb der Gültigkeitsfrist des Anbieters abschließen.",
+    "Ein neuer Ansatz für Reisepreise",
+    "Unser Ziel ist es, Preisänderungen zu beobachten, vergleichbare Angebote abzugleichen und Chancen rechtzeitig zu erkennen. Reisedaten, Zimmer, Steuern und Buchungsbedingungen sind ebenso wichtig wie der Preis.",
+    "Häufige Fragen",
+    "Wird der Preis bereits bei der Suche fixiert?",
+    "Nein. Das Partnernetzwerk unterstützt eine Vorbuchung, die einen geprüften Tarif vorübergehend halten kann. Die Suche allein garantiert keinen Preis.",
+    "Wie lange gilt der Preis?",
+    "Die Dauer hängt vom Anbieter und Angebot ab. Es gibt keine allgemeine Garantie. Bei Preisänderungen muss erneut geprüft werden.",
+    "Überwacht SmartRate bereits das gesamte Netzwerk?",
+    "Nein. Kontinuierliche Überwachung und algorithmische Auswahl sind Teil des SmartRate-Projekts in Entwicklung. Buchungen erfolgen derzeit über unser Partnernetzwerk.",
+    "Quelle der Netzwerkzahlen"
+  ],
+  "es": [
+    "Los precios nunca duermen.",
+    "Alojamientos en la red de socios",
+    "Países cubiertos por la red de socios",
+    "Objetivo de seguimiento continuo",
+    "Confirmar",
+    "Completar la reserva dentro del plazo de validez del proveedor.",
+    "Una nueva forma de entender el precio",
+    "Aspiramos a seguir los cambios, comparar ofertas equivalentes e identificar oportunidades en el momento adecuado. Las fechas, la habitación, los impuestos y las condiciones importan tanto como el precio.",
+    "Preguntas frecuentes",
+    "¿Se bloquea el precio al buscar?",
+    "No. La red de socios admite una pre-reserva que puede mantener temporalmente una tarifa validada. Buscar no garantiza el precio.",
+    "¿Cuánto tiempo es válido el precio?",
+    "Depende del proveedor y la oferta. No existe una duración universal garantizada. Si cambia, debe verificarse de nuevo.",
+    "¿SmartRate ya supervisa toda la red?",
+    "No. El seguimiento continuo y la selección algorítmica forman parte del proyecto SmartRate en desarrollo. Las reservas actuales se realizan mediante nuestra red de socios.",
+    "Fuente de las cifras de la red"
+  ],
+  "it": [
+    "I prezzi non dormono mai.",
+    "Strutture nella rete dei partner",
+    "Paesi coperti dalla rete dei partner",
+    "Obiettivo di monitoraggio continuo",
+    "Confermare",
+    "Completare la prenotazione entro il periodo di validità del fornitore.",
+    "Un nuovo approccio al prezzo",
+    "Puntiamo a monitorare le variazioni, confrontare offerte equivalenti e individuare opportunità al momento giusto. Date, camera, imposte e condizioni contano quanto il prezzo.",
+    "Domande frequenti",
+    "Il prezzo viene bloccato durante la ricerca?",
+    "No. La rete dei partner supporta una pre-prenotazione che può mantenere temporaneamente una tariffa verificata. La ricerca non garantisce il prezzo.",
+    "Quanto dura la validità del prezzo?",
+    "Dipende dal fornitore e dall’offerta. Non esiste una durata universale garantita. Se la tariffa cambia, va verificata nuovamente.",
+    "SmartRate monitora già tutta la rete?",
+    "No. Il monitoraggio continuo e la selezione algoritmica fanno parte del progetto SmartRate in sviluppo. Le prenotazioni attuali si basano sulla rete dei partner.",
+    "Fonte dei dati della rete"
+  ],
+  "pt": [
+    "Os preços nunca dormem.",
+    "Propriedades na rede de parceiros",
+    "Países cobertos pela rede de parceiros",
+    "Meta de monitoramento contínuo",
+    "Confirmar",
+    "Concluir a reserva dentro do prazo de validade do fornecedor.",
+    "Uma nova abordagem de preços",
+    "Nossa ambição é acompanhar mudanças, comparar ofertas equivalentes e identificar oportunidades no momento certo. Datas, quarto, impostos e condições importam tanto quanto o preço.",
+    "Perguntas frequentes",
+    "O preço é bloqueado ao pesquisar?",
+    "Não. A rede de parceiros oferece uma pré-reserva que pode manter temporariamente uma tarifa validada. A busca não garante o preço.",
+    "Por quanto tempo o preço é válido?",
+    "Depende do fornecedor e da oferta. Não há duração universal garantida. Se a tarifa mudar, deve ser verificada novamente.",
+    "O SmartRate já monitora toda a rede?",
+    "Não. O monitoramento contínuo e a seleção algorítmica fazem parte do projeto SmartRate em desenvolvimento. As reservas atuais dependem da rede de parceiros.",
+    "Fonte dos dados da rede"
+  ],
+  "ru": [
+    "Цены никогда не спят.",
+    "Объекты размещения в партнёрской сети",
+    "Страны, охваченные партнёрской сетью",
+    "Цель: непрерывный мониторинг",
+    "Подтвердить",
+    "Завершить бронирование в пределах срока действия предложения поставщика.",
+    "Новый подход к ценам",
+    "Мы стремимся отслеживать изменения, сопоставлять равноценные предложения и находить возможности в нужный момент. Даты, номер, налоги и условия бронирования не менее важны, чем цена.",
+    "Частые вопросы",
+    "Фиксируется ли цена при поиске?",
+    "Нет. Партнёрская сеть поддерживает предварительное бронирование, которое может временно удерживать проверенный тариф. Сам поиск не гарантирует цену.",
+    "Как долго действует цена?",
+    "Срок зависит от поставщика и предложения. Единого гарантированного срока нет. При изменении тарифа нужна повторная проверка.",
+    "SmartRate уже отслеживает всю сеть?",
+    "Нет. Непрерывный мониторинг и алгоритмический отбор входят в разрабатываемый проект SmartRate. Текущие бронирования выполняются через партнёрскую сеть.",
+    "Источник данных о сети"
+  ],
+  "ar": [
+    "الأسعار لا تنام.",
+    "أماكن إقامة ضمن شبكة الشركاء",
+    "دول تغطيها شبكة الشركاء",
+    "هدف المراقبة المستمرة",
+    "أكّد",
+    "إتمام الحجز خلال فترة الصلاحية التي يحددها المورد.",
+    "نهج جديد للتسعير",
+    "نطمح إلى متابعة التغيرات ومقارنة العروض المتكافئة وتحديد الفرص في الوقت المناسب. التواريخ ونوع الغرفة والضرائب وشروط الحجز مهمة بقدر السعر.",
+    "الأسئلة الشائعة",
+    "هل يثبت السعر بمجرد البحث؟",
+    "لا. تدعم شبكة الشركاء خطوة حجز مسبق قد تثبت السعر المتحقق منه مؤقتاً. البحث وحده لا يضمن السعر.",
+    "ما مدة صلاحية السعر؟",
+    "تعتمد على المورد والعرض. لا توجد مدة موحدة مضمونة. عند تغير السعر يجب التحقق منه مجدداً.",
+    "هل يراقب SmartRate الشبكة كلها الآن؟",
+    "لا. المراقبة المستمرة والاختيار الخوارزمي جزء من مشروع SmartRate قيد التطوير. تعتمد الحجوزات الحالية على شبكة شركائنا.",
+    "مصدر أرقام الشبكة"
+  ],
+  "zh": [
+    "价格从不停歇。",
+    "合作伙伴网络中的住宿",
+    "合作伙伴网络覆盖的国家",
+    "持续监测目标",
+    "确认",
+    "在供应商规定的有效期内完成预订。",
+    "全新的价格理念",
+    "我们的目标是跟踪价格变化、比较同等条件的报价，并及时发现优惠机会。日期、房型、税费和预订条件与价格同样重要。",
+    "常见问题",
+    "搜索时就会锁定价格吗？",
+    "不会。合作伙伴网络支持预订前验证，可暂时保留已核实的价格。搜索本身不保证价格。",
+    "价格有效期有多久？",
+    "取决于供应商和报价。没有统一的保证时长。价格变化后需重新验证。",
+    "SmartRate 已在监测整个网络吗？",
+    "尚未。持续监测及算法筛选属于正在开发的 SmartRate 项目。目前的预订依托合作伙伴网络。",
+    "网络数据来源"
+  ]
+};
 export const smartRateLabel = (locale: TravelLocale) => copy[locale][0];
 export function smartRateMetadata(locale:TravelLocale): Metadata {
  const t=copy[locale], origin='https://www.bosphoras.com';
@@ -26,7 +208,8 @@ export function smartRateMetadata(locale:TravelLocale): Metadata {
  return {title,description:t[3],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:t[3],url:canonical,type:'website'},robots:{index:true,follow:true}};
 }
 export function SmartRatePage({locale}:{locale:TravelLocale}){
- const t=copy[locale], icons=[Radar,Zap,LockKeyhole];
+ const t=copy[locale], e=extra[locale], icons=[Radar,Zap,LockKeyhole,ShieldCheck];
+ const faq=[[e[9],e[10]],[e[11],e[12]],[e[13],e[14]]];
  return <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white text-[#203b4d]">
  <BosphorasTravelGuideHeader locale={locale} slug="smartrate" allowedLanguages={travelLanguageInfo.map(l=>l.code)}/>
  <main>
@@ -36,7 +219,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
      <p className="mb-4 text-sm font-semibold tracking-widest text-[#ff91ba]">BOSPHORAS / SMART RATE</p>
      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Bosphoras SmartRate™</h1>
      <p className="mt-3 text-sm tracking-wide text-white/65">Intelligent Travel Pricing Technology</p>
-     <h2 className="mt-8 text-2xl font-semibold sm:text-4xl">{t[1]}</h2>
+     <h2 className="mt-8 text-2xl font-semibold sm:text-4xl">{e[0]}</h2><p className="mt-2 text-xl text-[#ff91ba]">{t[1]}</p>
      <p className="mt-4 max-w-xl text-base leading-7 text-white/80">{t[3]}</p>
      <Link href={bookingCollectionPath(locale)+'?service=hotels'} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
     </div>
@@ -56,13 +239,36 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
     </figure>
    </div>
   </section>
+  <section className="border-b border-[#eadfe5] bg-[#f8f9fb]">
+   <div className="container-editorial py-10">
+    <div className="grid gap-5 sm:grid-cols-3">
+     {[['2.9M+',e[1],Globe2],['190',e[2],Globe2],['24/7',e[3],Clock3]].map(([value,label,Icon],i)=>{const MetricIcon=Icon as typeof Globe2;return <div key={i} className="rounded-2xl border border-[#e3e6ea] bg-white p-6 text-center"><MetricIcon size={24} className="mx-auto text-[#BF0D51]"/><p className="mt-3 text-4xl font-bold tracking-tight text-[#203b4d]">{String(value)}</p><p className="mt-2 text-sm text-[#576b77]">{String(label)}</p></div>;})}
+    </div>
+    <p className="mt-4 text-center text-xs text-[#576b77]"><a href="https://nuitee.com/" target="_blank" rel="noopener noreferrer" className="underline">{e[15]}: Nuitée</a></p>
+   </div>
+  </section>
   <section className="container-editorial py-14 md:py-20">
-   <p className="text-center text-sm font-semibold tracking-wider text-[#BF0D51]">DETECT / CAPTURE / LOCK</p>
+   <p className="text-center text-sm font-semibold tracking-wider text-[#BF0D51]">DETECT / CAPTURE / LOCK / SECURE</p>
    <h2 className="mt-3 text-center text-3xl font-bold">{t[11]}</h2>
-   <div className="mt-8 grid gap-4 md:grid-cols-3">
-    {icons.map((Icon,i)=><article key={i} className="rounded-2xl border border-[#eadfe5] p-6"><Icon className="mb-5 text-[#BF0D51]" size={32} strokeWidth={1.6}/><p className="text-xs font-semibold tracking-wider text-[#BF0D51]">0{i+1} / {['DETECT','CAPTURE','LOCK'][i]}</p><h3 className="mt-2 text-xl font-bold">{t[5+i*2]}</h3><p className="mt-2 leading-7 text-[#576b77]">{t[6+i*2]}</p></article>)}
+   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {icons.map((Icon,i)=><article key={i} className="rounded-2xl border border-[#eadfe5] p-6"><Icon className="mb-5 text-[#BF0D51]" size={32} strokeWidth={1.6}/><p className="text-xs font-semibold tracking-wider text-[#BF0D51]">0{i+1} / {['DETECT','CAPTURE','LOCK','SECURE'][i]}</p><h3 className="mt-2 text-xl font-bold">{i===3?e[4]:t[5+i*2]}</h3><p className="mt-2 leading-7 text-[#576b77]">{i===3?e[5]:t[6+i*2]}</p></article>)}
    </div>
    <p className="mx-auto mt-8 max-w-3xl text-center leading-7 text-[#576b77]">{t[12]}</p>
+  </section>
+  <section className="border-y border-[#eadfe5] bg-[#111c29] text-white">
+   <div className="container-editorial grid gap-8 py-14 md:grid-cols-2 md:items-center">
+    <div><p className="text-sm font-semibold tracking-widest text-[#ff91ba]">SMART RATE / VISION</p><h2 className="mt-4 text-3xl font-bold">{e[6]}</h2><p className="mt-4 leading-8 text-white/80">{e[7]}</p></div>
+    <div className="rounded-3xl border border-white/15 bg-white/5 p-7">
+     <div className="grid gap-3">{['DETECT','CAPTURE','LOCK','SECURE'].map((name,i)=>{const Icon=icons[i];return <div key={name} className="flex items-center gap-4 rounded-xl border border-white/10 p-4"><Icon size={22} className="text-[#ff91ba]"/><span className="text-xs font-semibold tracking-widest text-white/60">0{i+1}</span><span className="font-semibold">{name}</span><span className="ms-auto text-sm text-white/80">{i===3?e[4]:t[5+i*2]}</span></div>;})}</div>
+     <p className="mt-4 text-xs text-white/75">{t[4]}</p>
+    </div>
+   </div>
+  </section>
+  <section className="container-editorial py-14 md:py-20">
+   <h2 className="text-center text-3xl font-bold">{e[8]}</h2>
+   <div className="mx-auto mt-8 max-w-3xl divide-y divide-[#eadfe5] rounded-2xl border border-[#eadfe5] px-6">
+    {faq.map(([question,answer])=><details key={question} className="py-5"><summary className="cursor-pointer font-semibold text-[#203b4d]">{question}</summary><p className="mt-3 leading-7 text-[#576b77]">{answer}</p></details>)}
+   </div>
   </section>
   <section className="border-y border-[#eadfe5] bg-[#fff5f8]">
    <div className="container-editorial py-12 text-center">
