@@ -1,3 +1,4 @@
+import styles from './SmartRatePage.module.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Radar, Zap, LockKeyhole, Globe2, Clock3, Database, Activity, Cpu, CheckCircle2, Scale, Layers3 } from 'lucide-react';
@@ -614,6 +615,148 @@ const suite: Record<TravelLocale,string[]> = {
     "由 Bosphoras 设计、正在开发的技术架构"
   ]
 };
+const moreFaq:Record<TravelLocale,string[]> = {
+  "fr": [
+    "SmartRate™ est-il disponible pour les vols ?",
+    "Les vols font partie des prochaines extensions prévues. Leur ouverture dépendra des tests et de la validation technique ; aucune date n’est annoncée.",
+    "Que compare SmartRate Compare™ ?",
+    "Les offres à conditions équivalentes : dates, occupation, type de chambre, taxes, prestations et annulation.",
+    "SmartRate garantit-il toujours le prix le plus bas ?",
+    "Non. Les tarifs et disponibilités évoluent. L’objectif est de repérer les offres compétitives, sans garantie du prix le plus bas sur tout le marché.",
+    "Que se passe-t-il si le prix change avant la réservation ?",
+    "Le nouveau montant doit être présenté et accepté avant confirmation. Une fois la réservation confirmée, le tarif convenu s’applique selon les conditions acceptées.",
+    "Bosphoras SmartRate™ est-il une technologie Bosphoras ?",
+    "Oui, SmartRate est le nom de notre architecture technologique en développement, composée de quatre modules et conçue autour des données de nos partenaires.",
+    "Notre priorité : les hébergements",
+    "Extension aux vols prévue"
+  ],
+  "en": [
+    "Is SmartRate™ available for flights?",
+    "Flights are among the planned extensions. Availability will depend on testing and technical validation; no release date has been announced.",
+    "What does SmartRate Compare™ evaluate?",
+    "Equivalent offers: dates, occupancy, room type, taxes, inclusions and cancellation terms.",
+    "Does SmartRate always guarantee the lowest price?",
+    "No. Rates and availability change. The aim is to identify competitive offers without guaranteeing the lowest rate across the entire market.",
+    "What happens if a rate changes before booking?",
+    "The updated price must be shown and accepted before confirmation. Once confirmed, the agreed rate applies under the accepted booking terms.",
+    "Is Bosphoras SmartRate™ a Bosphoras technology?",
+    "Yes. SmartRate is the name of our four-module technology architecture in development, designed around partner data.",
+    "Our first focus: stays",
+    "Flights planned"
+  ],
+  "tr": [
+    "SmartRate™ uçuşlar için kullanılabilir mi?",
+    "Uçuşlar planlanan sonraki genişlemeler arasındadır. Açılış test ve teknik doğrulamaya bağlıdır; tarih açıklanmamıştır.",
+    "SmartRate Compare™ neyi karşılaştırır?",
+    "Eşdeğer teklifler: tarihler, kişi sayısı, oda tipi, vergiler, hizmetler ve iptal koşulları.",
+    "SmartRate her zaman en düşük fiyatı garanti eder mi?",
+    "Hayır. Fiyat ve müsaitlik değişir. Hedef rekabetçi teklifleri belirlemektir, tüm piyasadaki en düşük fiyat garanti edilmez.",
+    "Rezervasyon öncesi fiyat değişirse ne olur?",
+    "Güncel fiyat onaydan önce gösterilmeli ve kabul edilmelidir. Onaydan sonra kabul edilen koşullara göre anlaşılmış fiyat uygulanır.",
+    "SmartRate™ Bosphoras teknolojisi mi?",
+    "Evet. SmartRate, iş ortağı verileri etrafında tasarlanan, geliştirme aşamasındaki dört modüllü mimarimizin adıdır.",
+    "İlk önceliğimiz: konaklama",
+    "Uçuşlar planlanıyor"
+  ],
+  "de": [
+    "Ist SmartRate™ für Flüge verfügbar?",
+    "Flüge sind als Erweiterung geplant. Die Freigabe hängt von Tests und technischer Validierung ab; ein Termin wurde nicht angekündigt.",
+    "Was vergleicht SmartRate Compare™?",
+    "Gleichwertige Angebote: Daten, Belegung, Zimmerart, Steuern, Leistungen und Stornobedingungen.",
+    "Garantiert SmartRate immer den niedrigsten Preis?",
+    "Nein. Preise und Verfügbarkeit ändern sich. Ziel sind attraktive Angebote, keine Garantie für den niedrigsten Marktpreis.",
+    "Was passiert bei einer Preisänderung vor der Buchung?",
+    "Der aktualisierte Preis muss vor der Bestätigung angezeigt und akzeptiert werden. Danach gilt der vereinbarte Preis nach den akzeptierten Bedingungen.",
+    "Ist SmartRate™ eine Bosphoras-Technologie?",
+    "Ja. SmartRate bezeichnet unsere in Entwicklung befindliche Vier-Modul-Architektur auf Basis von Partnerdaten.",
+    "Erster Schwerpunkt: Unterkünfte",
+    "Flüge geplant"
+  ],
+  "es": [
+    "¿Está SmartRate™ disponible para vuelos?",
+    "Los vuelos forman parte de las ampliaciones previstas. Su lanzamiento depende de pruebas y validación técnica; no se ha anunciado fecha.",
+    "¿Qué compara SmartRate Compare™?",
+    "Ofertas equivalentes: fechas, ocupación, habitación, impuestos, servicios y cancelación.",
+    "¿SmartRate garantiza siempre el precio más bajo?",
+    "No. Precios y disponibilidad cambian. El objetivo es identificar ofertas competitivas, sin garantizar el menor precio de todo el mercado.",
+    "¿Qué pasa si cambia el precio antes de reservar?",
+    "El nuevo precio debe mostrarse y aceptarse antes de confirmar. Después se aplica el precio acordado según las condiciones aceptadas.",
+    "¿SmartRate™ es tecnología de Bosphoras?",
+    "Sí. SmartRate es el nombre de nuestra arquitectura de cuatro módulos en desarrollo, diseñada en torno a datos de socios.",
+    "Primera prioridad: alojamientos",
+    "Vuelos previstos"
+  ],
+  "it": [
+    "SmartRate™ è disponibile per i voli?",
+    "I voli sono tra le estensioni previste. L’apertura dipende dai test e dalla validazione tecnica; non è stata annunciata una data.",
+    "Cosa confronta SmartRate Compare™?",
+    "Offerte equivalenti: date, occupazione, camera, imposte, servizi e cancellazione.",
+    "SmartRate garantisce sempre il prezzo più basso?",
+    "No. Prezzi e disponibilità cambiano. L’obiettivo è trovare offerte competitive senza garantire il prezzo minimo dell’intero mercato.",
+    "Cosa succede se il prezzo cambia prima della prenotazione?",
+    "Il nuovo prezzo deve essere mostrato e accettato prima della conferma. Poi si applica il prezzo concordato secondo le condizioni accettate.",
+    "SmartRate™ è una tecnologia Bosphoras?",
+    "Sì. SmartRate è il nome della nostra architettura a quattro moduli in sviluppo, basata sui dati dei partner.",
+    "Prima priorità: soggiorni",
+    "Voli previsti"
+  ],
+  "pt": [
+    "O SmartRate™ está disponível para voos?",
+    "Voos estão entre as extensões previstas. A abertura depende de testes e validação técnica; nenhuma data foi anunciada.",
+    "O que o SmartRate Compare™ compara?",
+    "Ofertas equivalentes: datas, ocupação, quarto, impostos, serviços e condições de cancelamento.",
+    "O SmartRate garante sempre o menor preço?",
+    "Não. Preços e disponibilidade mudam. O objetivo é identificar ofertas competitivas, sem garantir o menor preço de todo o mercado.",
+    "O que acontece se o preço mudar antes da reserva?",
+    "O novo preço deve ser mostrado e aceito antes da confirmação. Depois, vale o preço acordado conforme as condições aceitas.",
+    "O SmartRate™ é uma tecnologia Bosphoras?",
+    "Sim. SmartRate é o nome da nossa arquitetura de quatro módulos em desenvolvimento, baseada em dados dos parceiros.",
+    "Primeira prioridade: hospedagem",
+    "Voos previstos"
+  ],
+  "ru": [
+    "Доступен ли SmartRate™ для авиабилетов?",
+    "Авиабилеты входят в планы расширения. Запуск зависит от тестирования и технической проверки; дата не объявлена.",
+    "Что сравнивает SmartRate Compare™?",
+    "Сопоставимые предложения: даты, размещение, тип номера, налоги, услуги и условия отмены.",
+    "SmartRate всегда гарантирует самую низкую цену?",
+    "Нет. Цены и наличие меняются. Цель — находить выгодные предложения, а не гарантировать минимум на всём рынке.",
+    "Что происходит при изменении цены до бронирования?",
+    "Новую цену необходимо показать и принять до подтверждения. Затем действует согласованная цена на принятых условиях.",
+    "SmartRate™ — технология Bosphoras?",
+    "Да. SmartRate — название нашей разрабатываемой четырёхмодульной архитектуры на основе партнёрских данных.",
+    "Первый приоритет: проживание",
+    "Авиабилеты в планах"
+  ],
+  "ar": [
+    "هل SmartRate™ متاح للرحلات الجوية؟",
+    "الرحلات الجوية ضمن التوسعات المخطط لها. يعتمد الإطلاق على الاختبارات والتحقق التقني، ولم يعلن موعد.",
+    "ماذا يقارن SmartRate Compare™؟",
+    "العروض المتكافئة: التواريخ والإشغال ونوع الغرفة والضرائب والخدمات وشروط الإلغاء.",
+    "هل يضمن SmartRate دائماً أقل سعر؟",
+    "لا. تتغير الأسعار والتوافر. الهدف تحديد عروض تنافسية دون ضمان أقل سعر في السوق بأكمله.",
+    "ماذا يحدث إذا تغير السعر قبل الحجز؟",
+    "يجب عرض السعر الجديد وقبوله قبل التأكيد. ثم يسري السعر المتفق عليه وفق الشروط المقبولة.",
+    "هل SmartRate™ تقنية Bosphoras؟",
+    "نعم. SmartRate اسم بنيتنا التقنية ذات الوحدات الأربع قيد التطوير والمصممة حول بيانات الشركاء.",
+    "الأولوية الأولى: الإقامة",
+    "الرحلات الجوية مخطط لها"
+  ],
+  "zh": [
+    "SmartRate™ 支持航班吗？",
+    "航班属于规划中的扩展功能。上线取决于测试和技术验证，目前尚未公布日期。",
+    "SmartRate Compare™ 比较什么？",
+    "同等条件的报价：日期、入住人数、房型、税费、服务和取消条款。",
+    "SmartRate 总能保证最低价吗？",
+    "不能。价格和库存不断变化。目标是识别有竞争力的报价，并非保证全市场最低价。",
+    "预订前价格变化怎么办？",
+    "确认前必须展示新价格并取得旅客同意。确认后按已接受的条款执行约定价格。",
+    "SmartRate™ 是 Bosphoras 的技术吗？",
+    "是的。SmartRate 是我们正在开发的四模块技术架构的名称，围绕合作伙伴数据设计。",
+    "首要方向：住宿",
+    "航班功能规划中"
+  ]
+};
 export const smartRateLabel = (locale: TravelLocale) => copy[locale][0];
 export function smartRateMetadata(locale:TravelLocale): Metadata {
  const t=copy[locale], origin='https://www.bosphoras.com';
@@ -622,22 +765,22 @@ export function smartRateMetadata(locale:TravelLocale): Metadata {
  return {title,description:suite[locale][1],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:suite[locale][1],url:canonical,type:'website'},robots:{index:true,follow:true}};
 }
 export function SmartRatePage({locale}:{locale:TravelLocale}){
- const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale];
+ const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale], q=moreFaq[locale];
  const stages=[{name:'Detect',Icon:Radar,title:m[2],desc:m[3]},{name:'Compare',Icon:Scale,title:m[4],desc:m[5]},{name:'Surface',Icon:Layers3,title:m[6],desc:m[7]},{name:'Lock',Icon:LockKeyhole,title:m[8],desc:m[9]}];
- const faq=[[v[24],v[25]],[e[11],e[12]],[e[13],e[14]]];
+ const faq=[[v[24],v[25]],[e[11],e[12]],[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],[q[6],q[7]],[q[8],q[9]]];
  const href=bookingCollectionPath(locale)+'?service=hotels';
  return <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white text-[#203b4d]">
  <BosphorasTravelGuideHeader locale={locale} slug="smartrate" allowedLanguages={travelLanguageInfo.map(l=>l.code)}/>
  <main>
   <section className="relative overflow-hidden bg-[#0b1421] text-white">
-   <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20" style={{backgroundImage:'linear-gradient(#43526a 1px,transparent 1px),linear-gradient(90deg,#43526a 1px,transparent 1px)',backgroundSize:'56px 56px',maskImage:'linear-gradient(to bottom,black,transparent)'}}/>
+   <div aria-hidden="true" className={styles.grid}/><div aria-hidden="true" className={styles.scan}><div className={styles.beam}/>{[18,42,66,83].map((y,i)=><div key={y} className={styles.trace} style={{'--y':y+'%','--delay':(-i*1.7)+'s'} as React.CSSProperties}/>)}{Array.from({length:18},(_,i)=><div key={i} className={styles.node} style={{'--x':((i*29+13)%96)+'%','--y':((i*17+8)%90)+'%','--delay':(-i*.37)+'s'} as React.CSSProperties}/>)}</div>
    <div className="container-editorial relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
     <div>
      <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ff91ba]/30 px-4 py-2 text-xs font-semibold tracking-widest text-[#ff91ba]"><Cpu size={16}/> INTELLIGENT TRAVEL PRICING TECHNOLOGY</div>
      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Bosphoras <span className="text-[#ff91ba]">SmartRate™</span></h1>
-     <h2 className="mt-7 text-2xl font-semibold sm:text-4xl">{v[0]}</h2>
+     <h2 className="mt-7 text-2xl font-semibold sm:text-4xl">{e[0]}</h2>
      <p className="mt-4 max-w-xl text-base leading-8 text-slate-300">{m[1]}</p>
-     <p className="mt-5 text-xl font-semibold">Travel smarter. Pay less.</p>
+     <div className="mt-5 flex flex-wrap gap-2 text-xs"><span className="rounded-full border border-slate-500 px-3 py-1.5">{q[10]}</span><span className="rounded-full border border-[#ff91ba]/40 px-3 py-1.5 text-[#ff91ba]">{q[11]}</span></div><p className="mt-5 text-xl font-semibold">Travel smarter. Pay less.</p>
      <Link href={href} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
     </div>
     <figure className="rounded-3xl border border-slate-600 bg-[#101e30] p-5 shadow-2xl sm:p-7" dir="ltr">
@@ -646,7 +789,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
       {[40,90,140,190].map(y=><line key={y} x1="15" x2="425" y1={y} y2={y} stroke="white" opacity=".13"/>)}
       {[75,135,195,255,315,375].map(x=><line key={x} x1={x} x2={x} y1="20" y2="230" stroke="white" opacity=".07"/>)}
       <rect x="258" y="20" width="167" height="210" rx="8" fill="#ff91ba" opacity=".07"/>
-      <path d="M15 70 L48 52 L83 100 L118 44 L153 79 L188 63 L223 174 L258 205 L293 108 L328 130 L363 52 L398 91 L425 69" fill="none" stroke="#a0acbd" strokeWidth="2.5" strokeLinejoin="round"/>
+      <path d="M15 70 L48 52 L83 100 L118 44 L153 79 L188 63 L223 174 L258 205 L293 108 L328 130 L363 52 L398 91 L425 69" fill="none" stroke="#a0acbd" strokeWidth="2.5" strokeLinejoin="round" className={styles.chartTrace}/>
       <path d="M258 205 H425" stroke="#ff91ba" strokeWidth="3" fill="none"/>
       <line x1="258" x2="258" y1="20" y2="230" stroke="#ff91ba" strokeDasharray="4 5"/>
       <circle cx="258" cy="205" r="14" fill="#ff91ba" opacity=".2" className="motion-safe:animate-pulse"/>
@@ -663,20 +806,20 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
     <div className="grid gap-4 sm:grid-cols-3">
      {[{value:'2.9M+',label:e[1],Icon:Globe2},{value:v[21],label:v[22],Icon:Database},{value:'24/7',label:e[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p></div>)}
     </div>
-    <p className="mt-4 text-xs text-slate-600"><a href="https://nuitee.com/connect" target="_blank" rel="noopener noreferrer" className="underline">{e[15]}: Nuitée Connect</a></p>
+    <p className="mt-4 text-xs text-slate-600"><a href="https://nuitee.com/connect" target="_blank" rel="noopener noreferrer" className="underline">{e[15]}</a></p>
    </div>
   </section>
   <section className="container-editorial py-14 md:py-20">
    <p className="text-sm font-semibold tracking-widest text-[#BF0D51]">BOSPHORAS SMART RATE / TECHNOLOGY SUITE</p>
    <h2 className="mt-3 text-3xl font-bold md:text-4xl">{m[0]}</h2>
    <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    {stages.map(({name,Icon,title,desc},i)=><article key={name} className="relative rounded-2xl border border-slate-200 p-6"><div className="flex items-center justify-between"><Icon className="text-[#BF0D51]" size={32} strokeWidth={1.6}/><span className="font-mono text-sm text-slate-400">0{i+1}</span></div><p className="mt-6 text-xs font-semibold tracking-wider text-[#BF0D51]">MODULE 0{i+1}</p><h3 className="mt-2 text-xl font-bold">SmartRate {name}™</h3><p className="mt-2 text-sm font-semibold text-slate-700">{title}</p><p className="mt-3 leading-7 text-slate-600">{desc}</p></article>)}
+    {stages.map(({name,Icon,title,desc},i)=><article key={name} className={styles.module+" relative rounded-2xl border border-slate-200 p-6"}><div className="flex items-center justify-between"><Icon className="text-[#BF0D51]" size={32} strokeWidth={1.6}/><span className="font-mono text-sm text-slate-400">0{i+1}</span></div><p className="mt-6 text-xs font-semibold tracking-wider text-[#BF0D51]">MODULE 0{i+1}</p><h3 className="mt-2 text-xl font-bold">SmartRate {name}™</h3><p className="mt-2 text-sm font-semibold text-slate-700">{title}</p><p className="mt-3 leading-7 text-slate-600">{desc}</p></article>)}
    </div>
    <div className="mt-8 flex items-start gap-4 rounded-2xl border border-[#eadfe5] bg-[#fff5f8] p-6"><CheckCircle2 className="shrink-0 text-[#BF0D51]" size={26}/><p className="leading-7">{v[9]}</p></div>
   </section>
-  <section className="bg-[#0b1421] text-white">
-   <div className="container-editorial grid gap-10 py-14 md:py-20 lg:grid-cols-2 lg:items-center">
-    <div><p className="text-xs font-semibold tracking-widest text-[#ff91ba]">SMART RATE / ARCHITECTURE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{v[16]}</h2><p className="mt-4 leading-8 text-slate-300">{v[17]}</p><p className="mt-5 text-sm leading-7 text-slate-300">{t[12]}</p></div>
+  <section className="relative overflow-hidden bg-[#0b1421] text-white"><div aria-hidden="true" className={styles.grid}/><div aria-hidden="true" className={styles.scan}><div className={styles.beam}/></div>
+   <div className="container-editorial relative grid gap-10 py-14 md:py-20 lg:grid-cols-2 lg:items-center">
+    <div><p className="text-xs font-semibold tracking-widest text-[#ff91ba]">SMART RATE / ARCHITECTURE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{v[16]}</h2><p className="mt-4 leading-8 text-slate-300">{v[17]}</p></div>
     <figure className="rounded-3xl border border-slate-600 bg-[#101e30] p-6">
      <div className="grid gap-3">
       {stages.map(({Icon,title,name},i)=><div key={name} className="flex items-center gap-4 rounded-xl border border-slate-600 p-4"><Icon size={22} className="shrink-0 text-[#ff91ba]"/><span className="font-mono text-xs text-slate-400">0{i+1}</span><div><span className="block text-sm font-semibold">SmartRate {name}™</span><span className="block text-xs text-slate-300">{title}</span></div></div>)}
@@ -690,7 +833,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
    <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 px-6">
     {faq.map(([question,answer])=><details key={question} className="py-5"><summary className="cursor-pointer font-semibold">{question}</summary><p className="mt-3 leading-7 text-slate-600">{answer}</p></details>)}
    </div>
-   <a href="https://docs.nuitee.com/docs/valuation" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm text-[#9E0B43] underline">Nuitée Connect · Prebook API</a>
+
   </section>
   <section className="border-y border-[#eadfe5] bg-[#fff5f8]">
    <div className="container-editorial py-12 text-center"><p className="text-3xl font-bold tracking-tight md:text-4xl">Travel smarter. Pay less.</p>{locale!=='en'&&<p className="mt-2 text-lg">{t[2]}</p>}<Link href={href} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white">{t[13]}<ArrowRight size={18}/></Link><p className="mt-3 text-xs text-slate-600">{t[14]}</p></div>
