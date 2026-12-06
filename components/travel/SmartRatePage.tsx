@@ -1,7 +1,7 @@
 import styles from './SmartRatePage.module.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, Radar, Zap, LockKeyhole, Globe2, Clock3, Database, Activity, Cpu, CheckCircle2, Scale, Layers3 } from 'lucide-react';
+import { ArrowRight, Radar, Zap, LockKeyhole, Globe2, Clock3, Database, Activity, Cpu, CheckCircle2, Scale, Layers3, Plane } from 'lucide-react';
 import { travelHref, travelLanguageInfo, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import { BosphorasTravelGuideHeader, BosphorasTravelFooter } from './BosphorasTravelChrome';
 import { bookingCollectionPath } from '@/lib/travel/collectionPresentation';
@@ -757,17 +757,89 @@ const moreFaq:Record<TravelLocale,string[]> = {
     "航班功能规划中"
   ]
 };
+const refined:Record<TravelLocale,string[]> = {
+  "fr": [
+    "Compagnies aériennes du réseau partenaire",
+    "SmartRate™ est la technologie tarifaire de Bosphoras, conçue pour détecter, comparer, sélectionner et valider les opportunités de voyage. Ses quatre modules sont en développement.",
+    "Une architecture pensée pour les flux de prix et de disponibilités : analyse continue, comparaison à conditions équivalentes, sélection des offres et validation tarifaire.",
+    "Architecture technologique Bosphoras",
+    "SmartRate™ désigne notre architecture tarifaire à quatre modules, conçue par Bosphoras."
+  ],
+  "en": [
+    "Airlines in the partner network",
+    "SmartRate™ is Bosphoras pricing technology, designed to detect, compare, surface and validate travel opportunities. Its four modules are in development.",
+    "An architecture designed for price and availability streams: continuous analysis, like-for-like comparison, offer selection and rate validation.",
+    "Bosphoras technology architecture",
+    "SmartRate™ is our four-module pricing architecture, designed by Bosphoras."
+  ],
+  "tr": [
+    "İş ortağı ağındaki havayolları",
+    "SmartRate™, seyahat fırsatlarını tespit etmek, karşılaştırmak, öne çıkarmak ve doğrulamak için tasarlanan Bosphoras fiyat teknolojisidir. Dört modülü geliştirme aşamasındadır.",
+    "Fiyat ve müsaitlik akışlarına yönelik mimari: sürekli analiz, eşdeğer teklif karşılaştırması, teklif seçimi ve fiyat doğrulama.",
+    "Bosphoras teknoloji mimarisi",
+    "SmartRate™, Bosphoras tarafından tasarlanan dört modüllü fiyat mimarimizin adıdır."
+  ],
+  "de": [
+    "Fluggesellschaften im Partnernetzwerk",
+    "SmartRate™ ist die Preistechnologie von Bosphoras zur Erkennung, zum Vergleich, zur Auswahl und zur Prüfung von Reiseangeboten. Ihre vier Module sind in Entwicklung.",
+    "Eine Architektur für Preis- und Verfügbarkeitsdaten: kontinuierliche Analyse, Vergleich gleichwertiger Angebote, Auswahl und Tarifprüfung.",
+    "Bosphoras-Technologiearchitektur",
+    "SmartRate™ bezeichnet unsere von Bosphoras konzipierte Preisarchitektur mit vier Modulen."
+  ],
+  "es": [
+    "Aerolíneas en la red de socios",
+    "SmartRate™ es la tecnología de precios de Bosphoras, diseñada para detectar, comparar, destacar y validar oportunidades de viaje. Sus cuatro módulos están en desarrollo.",
+    "Una arquitectura diseñada para flujos de precios y disponibilidad: análisis continuo, comparación de ofertas equivalentes, selección y validación.",
+    "Arquitectura tecnológica Bosphoras",
+    "SmartRate™ es nuestra arquitectura de precios de cuatro módulos, diseñada por Bosphoras."
+  ],
+  "it": [
+    "Compagnie aeree nella rete dei partner",
+    "SmartRate™ è la tecnologia tariffaria di Bosphoras, progettata per rilevare, confrontare, selezionare e convalidare opportunità di viaggio. I quattro moduli sono in sviluppo.",
+    "Un’architettura pensata per i flussi di prezzi e disponibilità: analisi continua, confronto di offerte equivalenti, selezione e convalida.",
+    "Architettura tecnologica Bosphoras",
+    "SmartRate™ è la nostra architettura tariffaria a quattro moduli, progettata da Bosphoras."
+  ],
+  "pt": [
+    "Companhias aéreas na rede de parceiros",
+    "SmartRate™ é a tecnologia de preços da Bosphoras, projetada para detectar, comparar, destacar e validar oportunidades de viagem. Seus quatro módulos estão em desenvolvimento.",
+    "Uma arquitetura pensada para fluxos de preços e disponibilidade: análise contínua, comparação equivalente, seleção e validação.",
+    "Arquitetura tecnológica Bosphoras",
+    "SmartRate™ é nossa arquitetura de preços de quatro módulos, projetada pela Bosphoras."
+  ],
+  "ru": [
+    "Авиакомпании в партнёрской сети",
+    "SmartRate™ — технология ценообразования Bosphoras для обнаружения, сравнения, отбора и проверки выгодных предложений. Четыре модуля находятся в разработке.",
+    "Архитектура для потоков цен и наличия: непрерывный анализ, сравнение равнозначных предложений, отбор и проверка тарифов.",
+    "Технологическая архитектура Bosphoras",
+    "SmartRate™ — наша четырёхмодульная архитектура ценообразования, разработанная Bosphoras."
+  ],
+  "ar": [
+    "شركات طيران ضمن شبكة الشركاء",
+    "SmartRate™ تقنية تسعير من Bosphoras مصممة لاكتشاف فرص السفر ومقارنتها وإبرازها والتحقق منها. وحداتها الأربع قيد التطوير.",
+    "بنية مصممة لتدفقات الأسعار والتوافر: تحليل مستمر ومقارنة العروض المتكافئة واختيارها والتحقق من السعر.",
+    "البنية التقنية لـ Bosphoras",
+    "SmartRate™ اسم بنيتنا للتسعير ذات الوحدات الأربع التي صممتها Bosphoras."
+  ],
+  "zh": [
+    "合作伙伴网络中的航空公司",
+    "SmartRate™ 是 Bosphoras 的定价技术，旨在发现、比较、筛选并核实旅行优惠。四个模块正在开发中。",
+    "面向价格与库存数据流的架构：持续分析、同等条件比较、报价筛选及价格核实。",
+    "Bosphoras 技术架构",
+    "SmartRate™ 是 Bosphoras 设计的四模块定价架构。"
+  ]
+};
 export const smartRateLabel = (locale: TravelLocale) => copy[locale][0];
 export function smartRateMetadata(locale:TravelLocale): Metadata {
  const t=copy[locale], origin='https://www.bosphoras.com';
  const canonical=origin+travelHref(locale,'smartrate');
  const title='Bosphoras SmartRate™ | '+t[0];
- return {title,description:suite[locale][1],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:suite[locale][1],url:canonical,type:'website'},robots:{index:true,follow:true}};
+ return {title,description:refined[locale][1],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:refined[locale][1],url:canonical,type:'website'},robots:{index:true,follow:true}};
 }
 export function SmartRatePage({locale}:{locale:TravelLocale}){
- const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale], q=moreFaq[locale];
+ const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale], q=moreFaq[locale], r=refined[locale];
  const stages=[{name:'Detect',Icon:Radar,title:m[2],desc:m[3]},{name:'Compare',Icon:Scale,title:m[4],desc:m[5]},{name:'Surface',Icon:Layers3,title:m[6],desc:m[7]},{name:'Lock',Icon:LockKeyhole,title:m[8],desc:m[9]}];
- const faq=[[v[24],v[25]],[e[11],e[12]],[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],[q[6],q[7]],[q[8],q[9]]];
+ const faq=[[v[24],v[25]],[e[11],e[12]],[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],[q[6],q[7]],[q[8],r[4]]];
  const href=bookingCollectionPath(locale)+'?service=hotels';
  return <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white text-[#203b4d]">
  <BosphorasTravelGuideHeader locale={locale} slug="smartrate" allowedLanguages={travelLanguageInfo.map(l=>l.code)}/>
@@ -779,7 +851,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
      <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ff91ba]/30 px-4 py-2 text-xs font-semibold tracking-widest text-[#ff91ba]"><Cpu size={16}/> INTELLIGENT TRAVEL PRICING TECHNOLOGY</div>
      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Bosphoras <span className="text-[#ff91ba]">SmartRate™</span></h1>
      <h2 className="mt-7 text-2xl font-semibold sm:text-4xl">{e[0]}</h2>
-     <p className="mt-4 max-w-xl text-base leading-8 text-slate-300">{m[1]}</p>
+     <p className="mt-4 max-w-xl text-base leading-8 text-slate-300">{r[1]}</p>
      <div className="mt-5 flex flex-wrap gap-2 text-xs"><span className="rounded-full border border-slate-500 px-3 py-1.5">{q[10]}</span><span className="rounded-full border border-[#ff91ba]/40 px-3 py-1.5 text-[#ff91ba]">{q[11]}</span></div><p className="mt-5 text-xl font-semibold">Travel smarter. Pay less.</p>
      <Link href={href} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
     </div>
@@ -803,14 +875,14 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
   </section>
   <section className="border-b border-slate-200 bg-[#f8f9fb]">
    <div className="container-editorial py-10">
-    <div className="grid gap-4 sm:grid-cols-3">
-     {[{value:'2.9M+',label:e[1],Icon:Globe2},{value:v[21],label:v[22],Icon:Database},{value:'24/7',label:e[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p></div>)}
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+     {[{value:'2.9M+',label:e[1],Icon:Globe2},{value:'190',label:e[2],Icon:Globe2},{value:'600+',label:r[0],Icon:Plane},{value:'24/7',label:e[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p></div>)}
     </div>
-    <p className="mt-4 text-xs text-slate-600"><a href="https://nuitee.com/connect" target="_blank" rel="noopener noreferrer" className="underline">{e[15]}</a></p>
+
    </div>
   </section>
   <section className="container-editorial py-14 md:py-20">
-   <p className="text-sm font-semibold tracking-widest text-[#BF0D51]">BOSPHORAS SMART RATE / TECHNOLOGY SUITE</p>
+   <p className="text-sm font-semibold tracking-widest text-[#BF0D51]">BOSPHORAS SMART RATE / TECHNOLOGY</p>
    <h2 className="mt-3 text-3xl font-bold md:text-4xl">{m[0]}</h2>
    <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     {stages.map(({name,Icon,title,desc},i)=><article key={name} className={styles.module+" relative rounded-2xl border border-slate-200 p-6"}><div className="flex items-center justify-between"><Icon className="text-[#BF0D51]" size={32} strokeWidth={1.6}/><span className="font-mono text-sm text-slate-400">0{i+1}</span></div><p className="mt-6 text-xs font-semibold tracking-wider text-[#BF0D51]">MODULE 0{i+1}</p><h3 className="mt-2 text-xl font-bold">SmartRate {name}™</h3><p className="mt-2 text-sm font-semibold text-slate-700">{title}</p><p className="mt-3 leading-7 text-slate-600">{desc}</p></article>)}
@@ -819,12 +891,12 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
   </section>
   <section className="relative overflow-hidden bg-[#0b1421] text-white"><div aria-hidden="true" className={styles.grid}/><div aria-hidden="true" className={styles.scan}><div className={styles.beam}/></div>
    <div className="container-editorial relative grid gap-10 py-14 md:py-20 lg:grid-cols-2 lg:items-center">
-    <div><p className="text-xs font-semibold tracking-widest text-[#ff91ba]">SMART RATE / ARCHITECTURE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{v[16]}</h2><p className="mt-4 leading-8 text-slate-300">{v[17]}</p></div>
+    <div><p className="text-xs font-semibold tracking-widest text-[#ff91ba]">SMART RATE / ARCHITECTURE</p><h2 className="mt-4 text-3xl font-bold md:text-4xl">{v[16]}</h2><p className="mt-4 leading-8 text-slate-300">{r[2]}</p></div>
     <figure className="rounded-3xl border border-slate-600 bg-[#101e30] p-6">
      <div className="grid gap-3">
       {stages.map(({Icon,title,name},i)=><div key={name} className="flex items-center gap-4 rounded-xl border border-slate-600 p-4"><Icon size={22} className="shrink-0 text-[#ff91ba]"/><span className="font-mono text-xs text-slate-400">0{i+1}</span><div><span className="block text-sm font-semibold">SmartRate {name}™</span><span className="block text-xs text-slate-300">{title}</span></div></div>)}
      </div>
-     <figcaption className="mt-4 text-xs text-slate-300">{m[10]} · {t[4]}</figcaption>
+     <figcaption className="mt-4 text-xs text-slate-300">{r[3]} · {t[4]}</figcaption>
     </figure>
    </div>
   </section>
