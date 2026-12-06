@@ -569,7 +569,7 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
                 ):isHotel?(
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dde6eb] p-4">
                     <p className="text-sm text-[#637782]">{ux.hotelInfo}</p>
-                    <a href={ctaHref} rel="sponsored" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43]" onClick={()=>trackAction('nuitee_hotels')}><Search size={18} aria-hidden="true"/>{copy.hotelStart}</a>
+                    <a href={getNuiteeWhiteLabelSearchHref(locale)} rel="sponsored" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43]" onClick={()=>trackAction('nuitee_hotels')}><Search size={18} aria-hidden="true"/>{copy.hotelStart}</a>
                   </div>
                 ):showKiwitaxi?(
                   <>
