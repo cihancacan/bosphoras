@@ -459,6 +459,7 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
 
   return (
     <div ref={travelPage} lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className={`${raleway.variable} ${presentation.page}`}>
+      <div className={presentation.mobileSearchBackdrop} aria-hidden="true"/>
       <button type="button" className={presentation.mobileSearchClose} aria-label={closeSearchLabels[locale]} onMouseDown={event=>event.preventDefault()} onClick={closeMobileSearch}><X size={23} aria-hidden="true"/></button>
       <BosphorasTravelHeader locale={locale} activeService={privateOpen?privateChoice:service} onPrivate={()=>setPrivateOpen(true)} bookingSupport serviceNavigation/>
       <main lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="bg-white pt-[66px] text-[#172c3c] md:pt-[74px]">

@@ -37,7 +37,7 @@ export function useMobileTravelSearch(pageRef: RefObject<HTMLDivElement>) {
       const height = viewport?.height ?? window.innerHeight;
       page!.style.setProperty('--travel-vv-top', top + 'px');
       // Read after setting the new fixed field position (including iOS viewport panning).
-      const resultsTop = field.getBoundingClientRect().bottom + 8;
+      const resultsTop = Math.max(top + 78, field.getBoundingClientRect().bottom + 10);
       page!.style.setProperty('--travel-results-top', resultsTop + 'px');
       page!.style.setProperty('--travel-results-height', Math.max(0, Math.floor(top + height - resultsTop - 12)) + 'px');
     }
@@ -49,9 +49,9 @@ export function useMobileTravelSearch(pageRef: RefObject<HTMLDivElement>) {
 
     function onFocus(event: FocusEvent) {
       if (!media.matches || !(event.target instanceof HTMLInputElement)) return;
-      const next = event.target.closest<HTMLElement>('[data-travel-airport-field], .field.first');
+      const next = event.target.closest<HTMLElement>('[data-travel-airport-field], .field.first') ?? event.target.closest<HTMLElement>('.simple-typeahead');
       if (!next || !next.closest('#travel-service-panel')) return;
-      if (!event.target.matches('[data-travel-airport-field] input, .search-input')) return;
+      if (!event.target.matches('[data-travel-airport-field] input, .search-input, .simple-typeahead input')) return;
       window.clearTimeout(blurTimer);
       if (field !== next) field?.removeAttribute('data-travel-search-focus');
       field = next; input = event.target;

@@ -108,25 +108,37 @@
 
 /* Mobile search is an unobstructed, viewport-aware focus surface. The original
  * input remains mounted so its SDK/React selection and entered values survive. */
-.mobileSearchClose { display: none; }
+.mobileSearchClose, .mobileSearchBackdrop { display: none; }
 @media (max-width: 1023px) {
-  .page[data-travel-search-editing] :global([data-travel-chrome]) { visibility: hidden; pointer-events: none; }
+  .page[data-travel-search-editing] :global([data-travel-chrome]),
+  .page:has(:global(#travel-service-panel .simple-typeahead input:focus)) :global([data-travel-chrome]),
+  .page:has(:global(#travel-service-panel [data-travel-airport-field] input:focus)) :global([data-travel-chrome]) {
+    display: none !important;
+  }
+  /* The active field must escape the hero's original isolated z-index. Hide
+   * non-active hero content without unmounting the original SDK input. */
+  .page[data-travel-search-editing] :global(#private-travel-top) {
+    z-index: 110 !important; isolation: auto !important; visibility: hidden;
+  }
+  .page[data-travel-search-editing] .mobileSearchBackdrop {
+    display: block; position: fixed; inset: 0; z-index: 100; background: #fff;
+  }
   .page[data-travel-search-editing] .mobileSearchClose {
-    position: fixed; z-index: 80; inset-block-start: calc(var(--travel-vv-top, 0px) + 18px);
+    position: fixed; z-index: 130; top: calc(var(--travel-vv-top, 0px) + max(22px, env(safe-area-inset-top, 0px)));
     inset-inline-end: 12px; display: grid; place-items: center;
-    width: 44px; height: 44px; border: 1px solid #e4e8ed; border-radius: 50%;
-    background: #fff; color: #172c3c; box-shadow: 0 2px 8px rgb(21 43 59 / 9%);
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: #f4f5f6; color: #172c3c;
   }
   .page[data-travel-search-editing] :global([data-travel-search-focus]) {
-    position: fixed !important; z-index: 70 !important;
-    top: calc(var(--travel-vv-top, 0px) + 10px) !important;
+    position: fixed !important; z-index: 120 !important; visibility: visible !important;
+    top: calc(var(--travel-vv-top, 0px) + max(14px, env(safe-area-inset-top, 0px))) !important;
     left: auto !important; right: auto !important;
     inset-inline-start: 12px !important; inset-inline-end: 64px !important;
     width: auto !important; max-width: none !important;
     box-sizing: border-box !important; margin: 0 !important; min-height: 64px !important;
     border: 1px solid #dce4eb !important; border-radius: 12px !important;
     background: #fff !important; padding: 8px 12px !important;
-    box-shadow: 0 0 0 100vmax #fff !important;
+    box-shadow: none !important;
     overflow: visible !important;
   }
   .page[data-travel-search-editing] :global([data-travel-search-focus]) input {
@@ -139,11 +151,11 @@
     max-height: var(--travel-results-height, 35vh) !important;
     overflow-y: auto !important; overflow-x: hidden !important;
     overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-    z-index: 75 !important; margin: 0 !important; border-radius: 12px !important;
-    background: #fff !important; border: 1px solid #dce4eb !important;
+    z-index: 125 !important; margin: 0 !important; border-radius: 0 !important;
+    background: #fff !important; border: 0 !important; box-shadow: none !important; visibility: visible !important;
   }
   .page[data-travel-search-editing] :global(.simple-typeahead-list-item) {
-    min-height: 56px !important; padding: 12px !important; white-space: normal !important;
+    min-height: 56px !important; padding: 13px 8px !important; white-space: normal !important;
     border-bottom: 1px solid #edf2f4;
   }
   .page[data-travel-search-editing] :global(.simple-typeahead-list-item-text) {
