@@ -8,60 +8,153 @@ export const additionalBookingServicesPaused = collectionBookingEnabled;
 
 export const travelCollectionTitleLines: Record<TravelLocale, readonly [string, string]> = {
   "fr": [
-    "Pourquoi payer plus ?",
-    "Voyagez au bon prix."
+    "Voyagez plus intelligemment.",
+    "Payez moins."
   ],
   "en": [
-    "Why pay more?",
-    "Travel at the right price."
+    "Travel smarter.",
+    "Pay less."
   ],
   "de": [
-    "Warum mehr zahlen?",
-    "Reisen zum fairen Preis."
+    "Clever reisen.",
+    "Weniger zahlen."
   ],
   "tr": [
-    "Neden daha çok ödeyesiniz?",
-    "Uygun fiyata seyahat edin."
+    "Daha akıllı seyahat edin.",
+    "Daha az ödeyin."
   ],
   "es": [
-    "¿Por qué pagar más?",
-    "Viaja al precio justo."
+    "Viaja de forma inteligente.",
+    "Paga menos."
   ],
   "it": [
-    "Perché pagare di più?",
-    "Viaggia al giusto prezzo."
+    "Viaggia in modo intelligente.",
+    "Paga meno."
   ],
   "pt": [
-    "Por que pagar mais?",
-    "Viaje pelo preço certo."
+    "Viaje com inteligência.",
+    "Pague menos."
   ],
   "ru": [
-    "Зачем платить больше?",
-    "Путешествуйте выгодно."
+    "Путешествуйте умнее.",
+    "Платите меньше."
   ],
   "ar": [
-    "لماذا تدفع أكثر؟",
-    "سافر بالسعر المناسب."
+    "سافر بذكاء.",
+    "ادفع أقل."
   ],
   "zh": [
-    "何必多花钱？",
-    "以合适的价格旅行。"
+    "更聪明地旅行。",
+    "支付更少。"
   ]
 };
 
 export const travelCollectionTitles = Object.fromEntries(Object.entries(travelCollectionTitleLines).map(([locale, parts])=>[locale,parts.join(' ')])) as Record<TravelLocale,string>;
 
 export const collectionIntroductions: Record<TravelLocale, string> = {
-  "fr": "Vos hôtels et vos vols à des tarifs privilégiés. Comparez par vous-même.",
-  "en": "Your hotels and flights at preferred rates. Compare for yourself.",
-  "de": "Hotels und Flüge zu Vorteilspreisen. Vergleichen Sie selbst.",
-  "tr": "Oteller ve uçuşlar avantajlı fiyatlarla. Kendiniz karşılaştırın.",
-  "es": "Tus hoteles y vuelos a tarifas preferentes. Compara por ti mismo.",
-  "it": "Hotel e voli a tariffe privilegiate. Confronta tu stesso.",
-  "pt": "Seus hotéis e voos com tarifas privilegiadas. Compare você mesmo.",
-  "ru": "Отели и авиабилеты по выгодным тарифам. Сравните сами.",
-  "ar": "فنادقك ورحلاتك الجوية بأسعار تفضيلية. قارن بنفسك.",
-  "zh": "酒店和航班专享优惠价，亲自比较。"
+  "fr": "Des hôtels et des vols à des tarifs compétitifs. Comparez par vous-même.",
+  "en": "Hotels and flights at competitive rates. Compare for yourself.",
+  "de": "Hotels und Flüge zu wettbewerbsfähigen Preisen. Vergleichen Sie selbst.",
+  "tr": "Rekabetçi fiyatlarla oteller ve uçuşlar. Kendiniz karşılaştırın.",
+  "es": "Hoteles y vuelos a tarifas competitivas. Compara por ti mismo.",
+  "it": "Hotel e voli a tariffe competitive. Confronta tu stesso.",
+  "pt": "Hotéis e voos com tarifas competitivas. Compare você mesmo.",
+  "ru": "Отели и авиабилеты по конкурентным ценам. Сравните сами.",
+  "ar": "فنادق ورحلات جوية بأسعار تنافسية. قارن بنفسك.",
+  "zh": "酒店和航班，价格更具竞争力。亲自比较。"
+};
+
+export const bosAlgoHomeCopy: Record<TravelLocale, readonly [string,string,string,string,string,string,string]> = {
+  "fr": [
+    "L’intelligence derrière nos prix.",
+    "Nous développons BosAlgo™ pour identifier les meilleures opportunités tarifaires à conditions comparables.",
+    "Découvrir la technologie BosAlgo™",
+    "Détecter les opportunités.",
+    "Analyser les offres comparables.",
+    "Sélectionner les tarifs pertinents.",
+    "Valider et sécuriser les tarifs éligibles."
+  ],
+  "en": [
+    "The intelligence behind our prices.",
+    "We are developing BosAlgo™ to identify the best rate opportunities on like-for-like terms.",
+    "Discover BosAlgo™ technology",
+    "Detect opportunities.",
+    "Analyse comparable offers.",
+    "Surface relevant rates.",
+    "Validate and hold eligible rates."
+  ],
+  "de": [
+    "Die Intelligenz hinter unseren Preisen.",
+    "Wir entwickeln BosAlgo™, um attraktive Tarife zu vergleichbaren Bedingungen zu erkennen.",
+    "BosAlgo™-Technologie entdecken",
+    "Chancen erkennen.",
+    "Vergleichbare Angebote analysieren.",
+    "Passende Tarife auswählen.",
+    "Geeignete Tarife prüfen und sichern."
+  ],
+  "tr": [
+    "Fiyatlarımızın arkasındaki zekâ.",
+    "BosAlgo™ teknolojisini eşdeğer koşullarda en avantajlı fiyat fırsatlarını belirlemek için geliştiriyoruz.",
+    "BosAlgo™ teknolojisini keşfedin",
+    "Fırsatları tespit et.",
+    "Benzer teklifleri karşılaştır.",
+    "Uygun fiyatları öne çıkar.",
+    "Uygun fiyatları doğrula ve sabitle."
+  ],
+  "es": [
+    "La inteligencia detrás de nuestros precios.",
+    "Desarrollamos BosAlgo™ para identificar las mejores oportunidades tarifarias en condiciones equivalentes.",
+    "Descubre la tecnología BosAlgo™",
+    "Detectar oportunidades.",
+    "Analizar ofertas comparables.",
+    "Seleccionar tarifas relevantes.",
+    "Validar y asegurar tarifas elegibles."
+  ],
+  "it": [
+    "L’intelligenza dietro i nostri prezzi.",
+    "Sviluppiamo BosAlgo™ per individuare le migliori opportunità tariffarie a condizioni equivalenti.",
+    "Scopri la tecnologia BosAlgo™",
+    "Rilevare opportunità.",
+    "Analizzare offerte comparabili.",
+    "Selezionare tariffe pertinenti.",
+    "Convalidare e bloccare le tariffe idonee."
+  ],
+  "pt": [
+    "A inteligência por trás dos nossos preços.",
+    "Estamos desenvolvendo BosAlgo™ para identificar as melhores oportunidades tarifárias em condições equivalentes.",
+    "Conheça a tecnologia BosAlgo™",
+    "Detectar oportunidades.",
+    "Analisar ofertas comparáveis.",
+    "Selecionar tarifas relevantes.",
+    "Validar e manter tarifas elegíveis."
+  ],
+  "ru": [
+    "Интеллект за нашими ценами.",
+    "Мы разрабатываем BosAlgo™ для поиска лучших тарифных предложений при сопоставимых условиях.",
+    "Откройте для себя технологию BosAlgo™",
+    "Находить выгодные предложения.",
+    "Анализировать сопоставимые варианты.",
+    "Выбирать подходящие тарифы.",
+    "Проверять и фиксировать доступные тарифы."
+  ],
+  "ar": [
+    "الذكاء وراء أسعارنا.",
+    "نعمل على تطوير BosAlgo™ لتحديد أفضل الفرص السعرية ضمن شروط متكافئة.",
+    "اكتشف تقنية BosAlgo™",
+    "اكتشاف الفرص.",
+    "تحليل العروض المتكافئة.",
+    "اختيار الأسعار المناسبة.",
+    "التحقق من الأسعار المؤهلة وتثبيتها."
+  ],
+  "zh": [
+    "价格背后的智能。",
+    "我们正在开发 BosAlgo™，旨在同等条件下发现更优的价格机会。",
+    "了解 BosAlgo™ 技术",
+    "发现价格机会。",
+    "分析可比报价。",
+    "筛选合适价格。",
+    "核实并暂时锁定符合条件的价格。"
+  ]
 };
 
 export const hotelBookingLabels: Record<TravelLocale, string> = {

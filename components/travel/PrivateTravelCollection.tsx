@@ -5,12 +5,12 @@ import dynamic from 'next/dynamic';
 import { Raleway } from 'next/font/google';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMobileTravelSearch } from './useMobileTravelSearch';
-import { ArrowRight, ArrowLeftRight, BedDouble, Building2, CalendarDays, CarFront, CarTaxiFront, ChevronDown, Clock3, Compass, Home, MapPin, Plane, PlaneTakeoff, Search, ShieldCheck, Ship, Ticket, UsersRound, X } from 'lucide-react';
+import { ArrowRight, ArrowLeftRight, Cpu, BedDouble, Building2, CalendarDays, CarFront, CarTaxiFront, ChevronDown, Clock3, Compass, Home, MapPin, Plane, PlaneTakeoff, Search, ShieldCheck, Ship, Ticket, UsersRound, X } from 'lucide-react';
 import { trackConversion } from '@/lib/conversionAnalytics';
 import { TravelDiscoverySections, type DiscoveryContext } from '@/components/travel/TravelDiscoverySections';
 import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/travel/BosphorasTravelChrome';
 import { extraBookingCopy, type ExtraBookingLocale } from '@/components/travel/travelBookingExtraCopy';
-import { TravelTrust, TravelTrustPromise } from './TravelTrust';
+import { TravelTrust, TravelTrustPromise, BosAlgoHomeSection } from './TravelTrust';
 import { NuiteeFlightSearch } from '@/components/travel/NuiteeFlightSearch';
 import { travelHref, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import type { Locale } from '@/lib/i18n';
@@ -19,7 +19,7 @@ import { getSlugForPage } from '@/data/pages/types';
 import { getNuiteeWhiteLabelSearchHref, getNuiteeExperiencesHref, NUITEE_WHITE_LABEL_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
 import { withAssessmentContext } from '@/lib/assessmentContext';
 import { getApprovedPartnerUrl, getPrivateTravelPartnerName, type PrivateTravelPartnerService } from '@/lib/travel/privateTravelSupplierGateways';
-import { additionalBookingServicesPaused, bookingCollectionPath, collectionBookingEnabled, collectionIntroductions, hotelBookingLabels, travelCollectionTitleLines } from '@/lib/travel/collectionPresentation';
+import { additionalBookingServicesPaused, bookingCollectionPath, collectionBookingEnabled, collectionIntroductions, hotelBookingLabels, travelCollectionTitleLines, bosAlgoHomeCopy } from '@/lib/travel/collectionPresentation';
 import presentation from './TravelCollectionPresentation.module.css';
 
 type Service = 'flights' | 'hotels' | 'villas' | 'chalets' | 'cars' | 'transfers' | 'jets' | 'helicopters' | 'yachts' | 'activities';
@@ -471,8 +471,8 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
           <div className="container-editorial relative z-10">
             <div className="mb-6 text-center md:mb-8 md:text-start">
               <h1 className="max-w-5xl text-[clamp(19px,6.25vw,26px)] font-bold leading-[1.15] tracking-[-0.035em] text-white drop-shadow-[0_3px_18px_rgba(5,20,30,0.35)] sm:text-[2.5rem] md:text-[3.3rem]">
-                <span className="block whitespace-nowrap">{travelCollectionTitleLines[locale][0]}</span>{' '}
-                <span className="block whitespace-nowrap text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
+                <span className="block">{travelCollectionTitleLines[locale][0]}</span>{' '}
+                <span className="block text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
               </h1>
               <p className="mt-3 max-w-[790px] text-sm leading-5 text-white md:text-base md:leading-6">{collectionIntroductions[locale]}</p>
             </div>
@@ -795,6 +795,7 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
               </div>
             </div>
 
+            <div className="mt-4 flex justify-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Cpu size={17} aria-hidden="true"/>{bosAlgoHomeCopy[locale][2]}<ArrowRight size={15} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
             {collectionBookingEnabled&&<TravelTrust locale={locale}/>}
 
             {!additionalBookingServicesPaused && (
@@ -913,6 +914,7 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
           </div>
         </section>
 
+        <BosAlgoHomeSection locale={locale}/>
         {collectionBookingEnabled&&<TravelTrustPromise locale={locale}/>}
         <TravelDiscoverySections locale={locale} context={discoveryContext} onSelect={choose}/>
         {!collectionBookingEnabled&&<p className="container-editorial py-7 text-xs leading-6 text-[#70838e]">{tr.footnote}</p>}

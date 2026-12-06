@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { rememberTravelLanguage } from '@/lib/travel/languagePreference';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CalendarCheck, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Cpu, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
 import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles, travelText } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
 import { getNuiteeMemberHref, NUITEE_MANAGE_BOOKINGS_URL } from '@/lib/travel/nuiteeWhiteLabel';
@@ -119,6 +119,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
           className={'relative inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] transition-colors hover:text-black '+(active?'text-[#141414] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[#BF0D51]':'text-[#565656]')}>{title}</a>
       ):<button type="button" onClick={searchClick} className="min-h-11 text-[14px] font-medium tracking-[-0.015em] text-[#161616] hover:text-[#9E0B43]">{label.search}</button>}
       <Link href={exploreHref} className="inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] text-[#565656] transition-colors hover:text-black">{label.destinations}</Link>
+      <Link href={travelHref(locale,'bosalgo')} aria-current={guideSlug==='bosalgo'?'page':undefined} className="inline-flex min-h-11 items-center text-[14px] font-semibold tracking-[-0.015em] text-[#9E0B43] transition-colors hover:text-[#BF0D51]">BosAlgo™</Link>
       {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} aria-label={manageLabel} className="inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] text-[#565656] transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]">{desktopBookings}</a>}
       {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="min-h-11 text-[14px] font-medium tracking-[-0.015em] text-[#565656] hover:text-black">{privateLabel}</button>}
     </nav>
@@ -152,6 +153,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
          className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold"><Icon size={19} aria-hidden="true" className="text-[#175d74]"/>{title}</a>
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#BF0D51]"/>{label.search}</button>}
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#BF0D51]"/>{label.destinations}</Link>
+     <Link href={travelHref(locale,'bosalgo')} onClick={()=>setMenuOpen(false)} aria-current={guideSlug==='bosalgo'?'page':undefined} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold text-[#9E0B43]"><Cpu size={19} className="text-[#BF0D51]" aria-hidden="true"/>BosAlgo™</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#BF0D51]"/>{privateLabel}</button>}
      {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold"><CalendarCheck size={19} className="text-[#BF0D51]" aria-hidden="true"/>{manageLabel}</a>}
      <a href={helpHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 py-2 text-sm font-medium"><Headphones size={19} className="text-[#BF0D51]"/>{helpLabel}</a>
