@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { MobileFlightPicker, useMobileFlightPicker } from './MobileFlightPicker';
 import * as Popover from '@radix-ui/react-popover';
 import { format, parseISO } from 'date-fns';
 import { ar, de, enGB, es, fr, it, ptBR, ru, tr, zhCN } from 'date-fns/locale';
@@ -23,15 +24,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
 }) {
   const [open, setOpen] = useState(false);
   const [choosingReturn, setChoosingReturn] = useState(false);
-  const [wide, setWide] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)');
-    const update = () => setWide(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
+  const mobile = useMobileFlightPicker();
 
   const isRange = end !== undefined;
   const label = isRange ? departureLabel + ' · ' + returnLabel : departureLabel;
@@ -55,32 +48,15 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
     }
   }
 
-  return (
-    <div className={isRange ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
-      <Popover.Root open={open} onOpenChange={value => { setOpen(value); setChoosingReturn(Boolean(from && !to)); }}>
-        <Popover.Trigger asChild>
-          <button type="button" className="block w-full min-w-0 text-start">
-            <span className={labelClass}><CalendarDays size={15} aria-hidden="true"/>{label}</span>
-            <span className={fieldClass + ' flex items-center justify-between gap-1'}>
-              <span className="truncate">
-                {from ? dayFormat.format(from) : departureLabel}
-                {isRange && (' – ' + (to ? dayFormat.format(to) : returnLabel))}
-              </span>
-              <ChevronDown size={15} className="shrink-0" aria-hidden="true"/>
-            </span>
-          </button>
-        </Popover.Trigger>
-        <Popover.Content align="end" sideOffset={7} collisionPadding={12} dir={direction} aria-label={label} className={s.calendarPopover}>
-          <div className={s.mobilePickerHeading}><span>{label}</span><Popover.Close className={s.mobilePickerClose} aria-label={label}><X size={22} aria-hidden="true"/></Popover.Close></div>
+  const calendar = <>
           <Calendar
             className={s.calendar}
             dir={direction}
             locale={calendarLocales[locale as keyof typeof calendarLocales] ?? enGB}
             fromDate={minimum}
             defaultMonth={from && (!minimum || from >= minimum) ? from : minimum}
-            numberOfMonths={wide ? 2 : 1}
+            numberOfMonths={2}
             showOutsideDays={false}
-            fixedWeeks
             modifiers={{
               selected: [from, to].filter((day): day is Date => Boolean(day)),
               betweenDates: from && to ? { after: from, before: to } : [],
@@ -104,8 +80,29 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
             onDayClick={choose}
           />
           {isRange && <p className={s.calendarInstruction}>{choosingReturn ? returnLabel : departureLabel}</p>}
-        </Popover.Content>
+  </>;
+
+  return (
+    <div className={isRange ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
+      <Popover.Root open={open} onOpenChange={value => { setOpen(value); setChoosingReturn(Boolean(from && !to)); }}>
+        <Popover.Trigger asChild>
+          <button type="button" className="block w-full min-w-0 text-start">
+            <span className={labelClass}><CalendarDays size={15} aria-hidden="true"/>{label}</span>
+            <span className={fieldClass + ' flex items-center justify-between gap-1'}>
+              <span className="truncate">
+                {from ? dayFormat.format(from) : departureLabel}
+                {isRange && (' – ' + (to ? dayFormat.format(to) : returnLabel))}
+              </span>
+              <ChevronDown size={15} className="shrink-0" aria-hidden="true"/>
+            </span>
+          </button>
+        </Popover.Trigger>
+        {!mobile && <Popover.Content align="end" sideOffset={7} collisionPadding={12} dir={direction} aria-label={label} className={s.calendarPopover}>
+          <div className={s.mobilePickerHeading}><span>{label}</span><Popover.Close className={s.mobilePickerClose} aria-label={label}><X size={22} aria-hidden="true"/></Popover.Close></div>
+          {calendar}
+        </Popover.Content>}
       </Popover.Root>
+      {mobile && <MobileFlightPicker open={open} title={label} onClose={()=>setOpen(false)}>{calendar}</MobileFlightPicker>}
     </div>
   );
 }

@@ -79,7 +79,7 @@ function AirportField({ label, value, onChange, airports, fieldClass, labelClass
   }
 
   return (
-    <div data-travel-airport-field className="relative min-w-0">
+    <div data-travel-airport-field className="relative min-w-0 cursor-text" onClick={event=>{if(!(event.target instanceof Element)||event.target.closest('input,[role="option"]'))return;event.currentTarget.querySelector('input')?.focus();}}>
       <label htmlFor={`${id}-airport`} className={labelClass}><Icon size={15} aria-hidden="true"/>{label}</label>
       <input id={`${id}-airport`} value={value} onChange={event => {onChange(event.target.value);setOption(-1);setFocused(true);}}
         onFocus={()=>setFocused(true)} onBlur={()=>{setFocused(false);setOption(-1);}} onKeyDown={onKeyDown}

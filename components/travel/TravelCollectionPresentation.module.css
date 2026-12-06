@@ -209,3 +209,32 @@
     display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f4f5f6; color: #172c3c;
   }
 }
+
+/* Native top-layer mobile dialogs: no stacking or floating-position conflicts. */
+.mobileFlightDialog { display: none; }
+@media (max-width: 1023px) {
+  .mobileFlightDialog[open] {
+    display: flex; flex-direction: column; position: fixed; inset: 0;
+    margin: 0; padding: 0; width: 100%; max-width: none; height: 100dvh; max-height: none;
+    border: 0; background: #fff; color: #172c3c; overflow: hidden; font-family: inherit;
+  }
+  .mobileFlightDialog::backdrop { background: #fff; }
+  .mobileFlightDialogHeading {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 64px; flex-shrink: 0; padding: max(8px, env(safe-area-inset-top, 0px)) 16px 8px;
+    border-bottom: 1px solid #edf0f2; font-size: 17px;
+  }
+  .mobileFlightDialogBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+  .mobileFlightDialog .calendar { --calendar-day: min(48px, calc((100vw - 32px) / 7)); --calendar-row: 38px; padding: 0; }
+  .mobileFlightDialog .calendarMonths { flex-direction: column; align-items: center; gap: 10px; }
+  .mobileFlightDialog .calendarMonth { width: fit-content; }
+  .mobileFlightDialog .calendarMonth > * + * { margin-top: 4px; }
+  .mobileFlightDialog .calendarCaption { min-height: 38px; }
+  .mobileFlightDialog .weekday { height: 24px; }
+  .mobileFlightDialog .calendarDay { width: 100%; height: 100%; border-radius: 8px; }
+  .mobileFlightDialog .calendarInstruction { text-align: center; font-size: 13px; padding: 9px; }
+  .mobileTravelerControls { display: grid; gap: 22px; padding: 8px 0; }
+  .mobileTravelerControls select { min-height: 44px; font-size: 16px; }
+  .mobileCabinOption { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 58px; text-align: start; padding: 12px 4px; border-bottom: 1px solid #edf0f2; font-size: 15px; font-weight: 600; }
+  .mobileCabinOption svg { color: #BF0D51; }
+}

@@ -12,6 +12,7 @@ import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
 import { readWidgetOccupancy, completeRoomAllocation, type RoomAllocation, type SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import s from './HotelReservation.module.css';
 import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
+import { enhanceMobileHotelFields } from './enhanceMobileHotelFields';
 
 type SearchPayload = {
   place?: { place_id?: string; description?: string };
@@ -21,7 +22,7 @@ type SearchPayload = {
 };
 type SearchSDK = {
   init: (options: { domain: string; deepLinkParams: string; labelsOverride: { searchAction: string; placePlaceholderText: string } }) => void;
-  SearchBar: { create: (options: { selector: string; primaryColor: string; onSearchClick: (data: SearchPayload) => void }) => void };
+  SearchBar: { create: (options: { selector: string; primaryColor: string; onSearchClick: (data: SearchPayload) => void }) => void | Promise<void> };
 };
 
 const cities = [
@@ -128,7 +129,9 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       // Nuitée's place endpoint is not CORS-enabled for Bosphoras. Use our
       // same-origin, read-only place-search relay; final booking uses the validated URL.
       sdk.init({ domain: window.location.host, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
-      sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search });
+      void Promise.resolve(sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search })).then(() => {
+        if (compact && widget.current) enhanceMobileHotelFields(widget.current);
+      }).catch(()=>setError(copy.engineFailed));
       setWidgetReady(true);
     } catch { setError(copy.engineFailed); }
     const element = widget.current;

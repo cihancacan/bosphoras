@@ -498,10 +498,6 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
               </div>
 
               <div id="travel-service-panel" role="tabpanel" aria-label={heroLabel} className="px-4 pb-5 pt-5 md:px-7 md:pb-7 md:pt-6">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[#1c3849]">{copy.searchType} · {heroLabel}</p>
-                </div>
-
                 {!additionalBookingServicesPaused&&(isHotel||isHome)&&(
                   <div role="group" aria-label={copy.stays} className="mb-5 grid grid-cols-3 border-b border-[#e2e9ee]">
                     {(['hotels','villas','chalets'] as const).map(id=>{

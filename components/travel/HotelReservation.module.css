@@ -365,3 +365,11 @@
   .compactPanel .widget :global(.guests-popup) :global(.guest-control) button { width: 44px; height: 44px; border-radius: 50%; color: #BF0D51 !important; }
   .compactPanel .widget :global(.guests-popup) select { min-height: 44px; font-size: 16px !important; }
 }
+
+.compactPanel .widget :global(.field.first), .compactPanel .widget :global(.field.last), .compactPanel .widget :global(.mobile-dates-row), .compactPanel .widget :global(.desktop-dates) { cursor: pointer; }
+@media (max-width: 1023px) {
+  .compactPanel .widget :global(.vc-popover-content-wrapper) :global(.vc-pane-layout) { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 10px !important; }
+  .compactPanel .widget :global(.vc-popover-content-wrapper) :global(.vc-pane) { width: 100% !important; max-width: 420px !important; }
+  .compactPanel .widget :global(.vc-popover-content-wrapper) :global(.vc-day-content) { min-width: 36px; min-height: 36px; }
+  .compactPanel .widget :global(.simple-typeahead-list-item) { cursor: pointer; min-height: 54px; }
+}
