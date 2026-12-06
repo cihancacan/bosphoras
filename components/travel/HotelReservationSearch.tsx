@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Check, Headphones, LockKeyhole, Search, SlidersHorizontal } from 'lucide-react';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
-import { getNuiteeProviderLocale, NUITEE_LEGACY_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
+import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
 import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
 import { readWidgetOccupancy, completeRoomAllocation, type RoomAllocation, type SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import s from './HotelReservation.module.css';
@@ -125,9 +125,9 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     if (!sdk?.SearchBar) { setError(copy.engineFailed); return; }
     widget.current.replaceChildren();
     try {
-      // Initialize autocomplete with the original Nuitée account domain. The validated
-      // search endpoint still generates the final URL on the configured booking origin.
-      sdk.init({ domain: new URL(NUITEE_LEGACY_ORIGIN).hostname, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
+      // Nuitée's place endpoint is not CORS-enabled for Bosphoras. Use our
+      // same-origin, read-only place-search relay; final booking uses the validated URL.
+      sdk.init({ domain: window.location.host, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
       sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search });
       setWidgetReady(true);
     } catch { setError(copy.engineFailed); }
