@@ -7,11 +7,10 @@ import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Check, Headphones, LockKeyhole, Search, SlidersHorizontal } from 'lucide-react';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
-import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
+import { getNuiteeProviderLocale, NUITEE_LEGACY_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
 import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
 import { readWidgetOccupancy, completeRoomAllocation, type RoomAllocation, type SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import s from './HotelReservation.module.css';
-import { presentHotelSuggestions } from './hotelSuggestionPresentation';
 import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
 
 type SearchPayload = {
@@ -38,7 +37,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   const fr = locale === 'fr';
   const copy = bookingSearchCopy[locale];
   const providerLocale = getNuiteeProviderLocale(locale);
-  const widgetId = `booking-search-${useId().replace(/:/g, '')}`;
+  const widgetId = `booking-search-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const widget = useRef<HTMLDivElement>(null);
   const submitting = useRef(false);
   const [sdkReady, setSdkReady] = useState(false);
@@ -126,18 +125,15 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     if (!sdk?.SearchBar) { setError(copy.engineFailed); return; }
     widget.current.replaceChildren();
     try {
-      sdk.init({ domain: new URL(origin).hostname, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
+      // Initialize autocomplete with the original Nuitée account domain. The validated
+      // search endpoint still generates the final URL on the configured booking origin.
+      sdk.init({ domain: new URL(NUITEE_LEGACY_ORIGIN).hostname, deepLinkParams: new URLSearchParams({ language: providerLocale, currency: 'EUR', clientReference: 'bosphoras_search' }).toString(), labelsOverride: { searchAction: copy.hotelSearch, placePlaceholderText: copy.placePlaceholder } });
       sdk.SearchBar.create({ selector: `#${widgetId}`, primaryColor: '#BF0D51', onSearchClick: search });
       setWidgetReady(true);
     } catch { setError(copy.engineFailed); }
     const element = widget.current;
-    const stopPresentingSuggestions = compact ? presentHotelSuggestions(element, {
-      suggestion: s.suggestion, suggestionTitle: s.suggestionTitle, suggestionAddress: s.suggestionAddress,
-    }) : null;
-    return () => {
-      stopPresentingSuggestions?.();
-      element.replaceChildren();
-    };
+    // Keep the SDK-owned autocomplete DOM intact so clicking a result selects it.
+    return () => { element.replaceChildren(); };
   }, [sdkReady, fr, locale, origin, search, widgetId, bookingUrl, compact, copy, providerLocale]);
 
   return <>
