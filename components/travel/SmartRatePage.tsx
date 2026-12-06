@@ -829,7 +829,6 @@ const refined:Record<TravelLocale,string[]> = {
     "BosAlgo™ 是 Bosphoras 设计的四模块定价架构。"
   ]
 };
-const moduleStatus:Record<TravelLocale,string> = {"fr":"Modules en préparation","en":"Modules in development","tr":"Modüller geliştirme aşamasında","de":"Module in Entwicklung","es":"Módulos en desarrollo","it":"Moduli in sviluppo","pt":"Módulos em desenvolvimento","ru":"Модули в разработке","ar":"الوحدات قيد التطوير","zh":"模块正在开发中"};
 const metricLabels:Record<TravelLocale,string[]> = {
   "fr": [
     "Hébergements",
@@ -969,7 +968,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
   <section className="border-b border-slate-200 bg-[#f8f9fb]">
    <div className="container-editorial py-10">
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-     {[{value:'2.9M+',label:k[0],Icon:BedDouble},{value:'190',label:k[1],Icon:Globe2},{value:'600+',label:k[2],Icon:Plane},{value:'24/7',label:k[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p><p className="mt-1 text-xs text-slate-500">{value==='24/7'?k[6]:k[5]}</p></div>)}
+     {[{value:'2.9M+',label:k[0],Icon:BedDouble},{value:'190',label:k[1],Icon:Globe2},{value:'600+',label:k[2],Icon:Plane},{value:'24/7',label:k[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p>{value!=='24/7'&&<p className="mt-1 text-xs text-slate-500">{k[5]}</p>}</div>)}
     </div>
 
    </div>
@@ -977,7 +976,6 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
   <section className="container-editorial py-14 md:py-20">
    <p className="text-sm font-semibold tracking-widest text-[#BF0D51]">BOSPHORAS BOSALGO / TECHNOLOGY</p>
    <h2 className="mt-3 text-3xl font-bold md:text-4xl">{m[0]}</h2>
-   <p className="mt-2 text-sm text-slate-600">{moduleStatus[locale]}</p>
    <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     {stages.map(({name,Icon,title,desc},i)=><article key={name} className={styles.module+" relative rounded-2xl border border-slate-200 p-6"}><div className="flex items-center justify-between"><Icon className="text-[#BF0D51]" size={32} strokeWidth={1.6}/><span className="font-mono text-sm text-slate-400">0{i+1}</span></div><p className="mt-6 text-xs font-semibold tracking-wider text-[#BF0D51]">MODULE 0{i+1}</p><h3 className="mt-2 text-xl font-bold">BosAlgo {name}™</h3><p className="mt-2 text-sm font-semibold text-slate-700">{title}</p><p className="mt-3 leading-7 text-slate-600">{desc}</p></article>)}
    </div>
