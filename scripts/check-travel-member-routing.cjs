@@ -31,7 +31,7 @@ test('member links reject unrelated host, credentials and insecure scheme; fallb
   assert.equal(u.pathname,'/test-fixture');assert.equal(u.searchParams.get('language'),'tr');assert.equal(u.searchParams.get('existing'),'1');
  } finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_NUITEE_LOGIN_URL;else process.env.NEXT_PUBLIC_NUITEE_LOGIN_URL=previous;}
 });
-test('both booking origins retain verified hotel, listing, support and search context',()=>{
+test('production and preview booking origins retain verified hotel, listing, support and search context',()=>{
  const child=`
  const assert=require('node:assert/strict');
  const {getNuiteeMemberHref,getNuiteeWhiteLabelSearchHref,getNuiteeExperiencesHref}=require('./lib/travel/nuiteeWhiteLabel');
@@ -64,9 +64,15 @@ test('both booking origins retain verified hotel, listing, support and search co
  assert.equal(getNuiteeHotelLinks('istanbul:peninsula','fr',now).length,0);
  assert.equal(getNuiteeSearchConnection(now),null);
  `;
- for(const verified of ['false','true']){
-  const expected=verified==='true'?NUITEE_CUSTOM_ORIGIN:NUITEE_LEGACY_ORIGIN;
-  execFileSync(process.execPath,['-r','./scripts/register-ts.cjs','-e',child],{stdio:'pipe',env:{...process.env,NUITEE_BOOKING_DISABLED:'false',EXPECTED_NUITEE_ORIGIN:expected,NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN:NUITEE_CUSTOM_ORIGIN,NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED:verified,NEXT_PUBLIC_NUITEE_ACCOUNT_URL:''}});
+ // Isolate the explicit production configurations from the surrounding Vercel
+ // preview build, and exercise the actual preview configuration separately.
+ const cases=[
+  {environment:'production',verified:'false',configured:NUITEE_CUSTOM_ORIGIN,expected:NUITEE_LEGACY_ORIGIN},
+  {environment:'production',verified:'true',configured:NUITEE_CUSTOM_ORIGIN,expected:NUITEE_CUSTOM_ORIGIN},
+  {environment:'preview',verified:'',configured:'',expected:NUITEE_CUSTOM_ORIGIN},
+ ];
+ for(const {environment,verified,configured,expected} of cases){
+  execFileSync(process.execPath,['-r','./scripts/register-ts.cjs','-e',child],{stdio:'pipe',env:{...process.env,NEXT_PUBLIC_VERCEL_ENV:environment,NUITEE_BOOKING_DISABLED:'false',EXPECTED_NUITEE_ORIGIN:expected,NEXT_PUBLIC_NUITEE_WHITE_LABEL_ORIGIN:configured,NEXT_PUBLIC_NUITEE_CUSTOM_DOMAIN_VERIFIED:verified,NEXT_PUBLIC_NUITEE_ACCOUNT_URL:''}});
  }
 });
 
