@@ -52,16 +52,16 @@ export const travelCollectionTitleLines: Record<TravelLocale, readonly [string, 
 export const travelCollectionTitles = Object.fromEntries(Object.entries(travelCollectionTitleLines).map(([locale, parts])=>[locale,parts.join(' ')])) as Record<TravelLocale,string>;
 
 export const collectionIntroductions: Record<TravelLocale, string> = {
-  "fr": "Des hôtels et des vols à des tarifs compétitifs. Comparez par vous-même.",
-  "en": "Hotels and flights at competitive rates. Compare for yourself.",
-  "de": "Hotels und Flüge zu wettbewerbsfähigen Preisen. Vergleichen Sie selbst.",
-  "tr": "Rekabetçi fiyatlarla oteller ve uçuşlar. Kendiniz karşılaştırın.",
-  "es": "Hoteles y vuelos a tarifas competitivas. Compara por ti mismo.",
-  "it": "Hotel e voli a tariffe competitive. Confronta tu stesso.",
-  "pt": "Hotéis e voos com tarifas competitivas. Compare você mesmo.",
-  "ru": "Отели и авиабилеты по конкурентным ценам. Сравните сами.",
-  "ar": "فنادق ورحلات جوية بأسعار تنافسية. قارن بنفسك.",
-  "zh": "酒店和航班，价格更具竞争力。亲自比较。"
+  "fr": "Une technologie conçue avec un objectif : vous proposer les prix les plus bas du marché.",
+  "en": "Technology designed with one objective: to bring you the lowest prices on the market.",
+  "de": "Eine Technologie mit einem Ziel: Ihnen die niedrigsten Preise auf dem Markt anzubieten.",
+  "tr": "Tek bir hedefle tasarlanan teknoloji: size piyasadaki en düşük fiyatları sunmak.",
+  "es": "Una tecnología diseñada con un objetivo: ofrecerte los precios más bajos del mercado.",
+  "it": "Una tecnologia progettata con un obiettivo: offrirti i prezzi più bassi del mercato.",
+  "pt": "Uma tecnologia concebida com um objetivo: oferecer-lhe os preços mais baixos do mercado.",
+  "ru": "Технология, созданная с одной целью: предложить вам самые низкие цены на рынке.",
+  "ar": "تقنية مصممة لهدف واحد: أن نقدم لك أقل الأسعار في السوق.",
+  "zh": "为一个目标而设计的技术：为您提供市场上的最低价格。"
 };
 
 export const bosAlgoHomeCopy: Record<TravelLocale, readonly [string,string,string,string,string,string,string]> = {
