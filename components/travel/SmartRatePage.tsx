@@ -1,7 +1,7 @@
 import styles from './SmartRatePage.module.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, Radar, Zap, LockKeyhole, Globe2, Clock3, Database, Activity, Cpu, CheckCircle2, Scale, Layers3, Plane } from 'lucide-react';
+import { ArrowRight, Radar, Zap, LockKeyhole, Globe2, Clock3, Database, Activity, Cpu, CheckCircle2, Scale, Layers3, Plane, BedDouble } from 'lucide-react';
 import { travelHref, travelLanguageInfo, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import { BosphorasTravelGuideHeader, BosphorasTravelFooter } from './BosphorasTravelChrome';
 import { bookingCollectionPath } from '@/lib/travel/collectionPresentation';
@@ -830,6 +830,98 @@ const refined:Record<TravelLocale,string[]> = {
   ]
 };
 const moduleStatus:Record<TravelLocale,string> = {"fr":"Modules en préparation","en":"Modules in development","tr":"Modüller geliştirme aşamasında","de":"Module in Entwicklung","es":"Módulos en desarrollo","it":"Moduli in sviluppo","pt":"Módulos em desenvolvimento","ru":"Модули в разработке","ar":"الوحدات قيد التطوير","zh":"模块正在开发中"};
+const metricLabels:Record<TravelLocale,string[]> = {
+  "fr": [
+    "Hébergements",
+    "Pays couverts",
+    "Compagnies aériennes",
+    "Surveillance continue",
+    "Illustration",
+    "Couverture du réseau de réservation",
+    "Fonctionnalité en préparation"
+  ],
+  "en": [
+    "Properties",
+    "Countries covered",
+    "Airlines",
+    "Continuous monitoring",
+    "Illustration",
+    "Booking network coverage",
+    "Planned capability"
+  ],
+  "tr": [
+    "Konaklama tesisi",
+    "Kapsanan ülke",
+    "Havayolu",
+    "Kesintisiz izleme",
+    "Örnek gösterim",
+    "Rezervasyon ağı kapsamı",
+    "Planlanan özellik"
+  ],
+  "de": [
+    "Unterkünfte",
+    "Abgedeckte Länder",
+    "Fluggesellschaften",
+    "Kontinuierliche Überwachung",
+    "Illustration",
+    "Reichweite des Buchungsnetzwerks",
+    "Geplante Funktion"
+  ],
+  "es": [
+    "Alojamientos",
+    "Países cubiertos",
+    "Aerolíneas",
+    "Seguimiento continuo",
+    "Ilustración",
+    "Cobertura de la red de reservas",
+    "Función prevista"
+  ],
+  "it": [
+    "Strutture ricettive",
+    "Paesi coperti",
+    "Compagnie aeree",
+    "Monitoraggio continuo",
+    "Illustrazione",
+    "Copertura della rete di prenotazione",
+    "Funzione prevista"
+  ],
+  "pt": [
+    "Hospedagens",
+    "Países cobertos",
+    "Companhias aéreas",
+    "Monitoramento contínuo",
+    "Ilustração",
+    "Cobertura da rede de reservas",
+    "Recurso planejado"
+  ],
+  "ru": [
+    "Объекты размещения",
+    "Страны охвата",
+    "Авиакомпании",
+    "Непрерывный мониторинг",
+    "Иллюстрация",
+    "Охват сети бронирования",
+    "Планируемая функция"
+  ],
+  "ar": [
+    "أماكن إقامة",
+    "دول مشمولة",
+    "شركات طيران",
+    "مراقبة مستمرة",
+    "رسم توضيحي",
+    "تغطية شبكة الحجز",
+    "ميزة مخطط لها"
+  ],
+  "zh": [
+    "住宿",
+    "覆盖国家",
+    "航空公司",
+    "持续监测",
+    "示意图",
+    "预订网络覆盖范围",
+    "规划中的功能"
+  ]
+};
 export const smartRateLabel = (locale: TravelLocale) => copy[locale][0];
 export function smartRateMetadata(locale:TravelLocale): Metadata {
  const t=copy[locale], origin='https://www.bosphoras.com';
@@ -838,9 +930,9 @@ export function smartRateMetadata(locale:TravelLocale): Metadata {
  return {title,description:refined[locale][1],alternates:{canonical,languages:Object.fromEntries(travelLanguageInfo.map(l=>[l.hreflang,origin+travelHref(l.code,'smartrate')]))},openGraph:{title,description:refined[locale][1],url:canonical,type:'website'},robots:{index:true,follow:true}};
 }
 export function SmartRatePage({locale}:{locale:TravelLocale}){
- const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale], q=moreFaq[locale], r=refined[locale];
+ const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale], q=moreFaq[locale], r=refined[locale], k=metricLabels[locale];
  const stages=[{name:'Detect',Icon:Radar,title:m[2],desc:m[3]},{name:'Compare',Icon:Scale,title:m[4],desc:m[5]},{name:'Surface',Icon:Layers3,title:m[6],desc:m[7]},{name:'Lock',Icon:LockKeyhole,title:m[8],desc:m[9]}];
- const faq=[[v[24],v[25]],[e[11],e[12]],[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],[q[6],q[7]],[q[8],r[4]],[e[13],e[14]]];
+ const faq=[[v[24],v[25]],[e[11],e[12]],[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],[q[6],q[7]],[q[8],r[4]]];
  const href=bookingCollectionPath(locale)+'?service=hotels';
  return <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white text-[#203b4d]">
  <BosphorasTravelGuideHeader locale={locale} slug="smartrate" allowedLanguages={travelLanguageInfo.map(l=>l.code)}/>
@@ -870,14 +962,14 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
       <text x="15" y="28" fill="#a0acbd" fontSize="10">RATE / TIME</text><text x="270" y="194" fill="#ff91ba" fontSize="11">VALIDATED / HOLD</text>
      </svg>
      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300"><span><span className="me-2 inline-block h-0.5 w-5 bg-slate-400 align-middle"/>{v[14]}</span><span><span className="me-2 inline-block h-0.5 w-5 bg-[#ff91ba] align-middle"/>{v[15]}</span></div>
-     <figcaption className="mt-4 border-t border-white/10 pt-3 text-xs text-slate-300" dir={locale==='ar'?'rtl':'ltr'}>{t[4]} · {v[10]}</figcaption>
+     <figcaption className="mt-4 border-t border-white/10 pt-3 text-xs text-slate-300" dir={locale==='ar'?'rtl':'ltr'}>{k[4]} · {v[10]}</figcaption>
     </figure>
    </div>
   </section>
   <section className="border-b border-slate-200 bg-[#f8f9fb]">
    <div className="container-editorial py-10">
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-     {[{value:'2.9M+',label:e[1],Icon:Globe2},{value:'190',label:e[2],Icon:Globe2},{value:'600+',label:r[0],Icon:Plane},{value:'24/7',label:e[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p></div>)}
+     {[{value:'2.9M+',label:k[0],Icon:BedDouble},{value:'190',label:k[1],Icon:Globe2},{value:'600+',label:k[2],Icon:Plane},{value:'24/7',label:k[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p><p className="mt-1 text-xs text-slate-500">{value==='24/7'?k[6]:k[5]}</p></div>)}
     </div>
 
    </div>
@@ -898,7 +990,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
      <div className="grid gap-3">
       {stages.map(({Icon,title,name},i)=><div key={name} className="flex items-center gap-4 rounded-xl border border-slate-600 p-4"><Icon size={22} className="shrink-0 text-[#ff91ba]"/><span className="font-mono text-xs text-slate-400">0{i+1}</span><div><span className="block text-sm font-semibold">SmartRate {name}™</span><span className="block text-xs text-slate-300">{title}</span></div></div>)}
      </div>
-     <figcaption className="mt-4 text-xs text-slate-300">{r[3]} · {t[4]}</figcaption>
+     <figcaption className="mt-4 text-xs text-slate-300">{r[3]}</figcaption>
     </figure>
    </div>
   </section>
