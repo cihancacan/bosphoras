@@ -236,6 +236,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
       <div className="mt-2">
        <Link className={linkClass} href={home+'#travel-trust-promise'}>{modelLabel}</Link>
        <Link className={linkClass} href={home+'#travel-trust-benefits'}>{benefitsLabel}</Link>
+       <Link className={linkClass} href={travelHref(locale,'smartrate')}>Bosphoras SmartRate™</Link>
        <Link className={linkClass} href={travelHref(locale,'destinations')}>{t.destinations}</Link>
        <a className={linkClass} href="mailto:contact@bosphoras.com">{t.contact}</a>
       </div>
