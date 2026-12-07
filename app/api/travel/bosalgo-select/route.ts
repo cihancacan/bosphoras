@@ -1,0 +1,53 @@
+import { NextRequest, NextResponse } from 'next/server';
+import comparisonSnapshot from '@/data/travel/bosAlgoSelectQuotes.json';
+import publicRateSnapshot from '@/data/travel/bosAlgoSelectPublicRates.json';
+import hotels from '@/data/travel/bosAlgoSelectHotels.json';
+import { selectBosAlgoComparisons } from '@/lib/travel/bosAlgoCompare';
+import { selectBosAlgoPublicRates } from '@/lib/travel/bosAlgoPublicRates';
+import { bosAlgoCurrencies, convertBosAlgoMinor, suggestedBosAlgoCurrency } from '@/lib/travel/bosAlgoCurrency';
+import { bosAlgoExchange } from '@/lib/travel/bosAlgoExchange';
+import { bosAlgoRateWindow, loadBosAlgoRateFeed } from '@/lib/travel/bosAlgoRateFeed';
+import { isBosAlgoSelectEnabled } from '@/lib/travel/bosAlgoSelectLaunch';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+  if (!isBosAlgoSelectEnabled()) return new Response(null, { status: 404 });
+  const ids = hotels.flatMap(hotel => hotel.hotelId ? [hotel.hotelId] : []);
+  const now = Date.now();
+  const requested = request.nextUrl.searchParams.get('currency');
+  const language = request.nextUrl.searchParams.get('language') || 'fr';
+  const preferred = requested && bosAlgoCurrencies.includes(requested) ? requested : suggestedBosAlgoCurrency(request.headers.get('x-vercel-ip-country'), language);
+  const [exchange, feed] = await Promise.all([bosAlgoExchange(now), loadBosAlgoRateFeed(now)]);
+  const usesFeed = Boolean(process.env.BOSALGO_VERIFIED_RATE_FEED_URL);
+  const {checkin, checkout, nextRefresh} = bosAlgoRateWindow(now);
+  const matchesStay = (rate: {checkin:string; checkout:string; adults:number; childrenAges:number[]}) =>
+    rate.checkin === checkin && rate.checkout === checkout && rate.adults === 2 && rate.childrenAges.length === 0;
+  const reviewedRates = selectBosAlgoPublicRates(usesFeed ? feed?.publicRates : publicRateSnapshot, ids, now)
+    .filter(rate => matchesStay(rate) && (!usesFeed || Date.parse(rate.checkedAt) >= nextRefresh - 86_400_000));
+  const reviewedComparisons = process.env.VERCEL_ENV === 'production'
+    ? []
+    : selectBosAlgoComparisons(usesFeed ? feed?.comparisons : comparisonSnapshot, ids, now).filter(matchesStay);
+  const currencies = exchange ? bosAlgoCurrencies.filter(code => exchange.rates[code]) : ['EUR'];
+  const currency = currencies.includes(preferred) ? preferred : 'EUR';
+  const convert = (amount: number, from: string) => convertBosAlgoMinor(amount, from, currency, exchange?.rates || {EUR:1});
+  const expiry = (original: string) => currency !== 'EUR' && exchange ? new Date(Math.min(Date.parse(original), Date.parse(exchange.expiresAt))).toISOString() : original;
+  const publicRates = reviewedRates.map(rate => ({
+    ...rate, currency, stayTotalMinor: convert(rate.stayTotalMinor, rate.currency),
+    additionalFeesMinor: convert(rate.additionalFeesMinor, rate.currency),
+    referenceNightlyMinor: rate.referenceNightlyMinor ? convert(rate.referenceNightlyMinor, rate.currency) : undefined,
+    expiresAt: expiry(usesFeed ? new Date(Math.min(Date.parse(rate.expiresAt), nextRefresh)).toISOString() : rate.expiresAt),
+  }));
+  const comparisons = reviewedComparisons.filter(rate => currencies.includes(rate.currency)).map(rate => {
+    const bosphorasMinor = convert(rate.bosphorasMinor, rate.currency);
+    const competitorMinor = convert(rate.competitorMinor, rate.currency);
+    return {...rate, currency, bosphorasMinor, competitorMinor,
+      competitors: rate.competitors.map(offer => ({...offer, totalMinor: convert(offer.totalMinor, rate.currency)})),
+      savingMinor: Math.max(0, competitorMinor - bosphorasMinor),
+      cancellation:{...rate.cancellation,penalties:rate.cancellation.penalties.map(penalty=>({...penalty,amountMinor:convert(penalty.amountMinor,rate.currency)}))},expiresAt:expiry(rate.expiresAt)};
+  });
+  return NextResponse.json({ comparisons, publicRates, currency, currencies,
+    exchange: currency !== 'EUR' && exchange ? {updatedAt:exchange.updatedAt,expiresAt:exchange.expiresAt,base:'EUR'} : null,
+  }, { headers: { 'Cache-Control': 'private, no-store' } });
+}

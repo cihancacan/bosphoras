@@ -1,0 +1,49 @@
+.section {scroll-margin-top:100px;margin-top:2.5rem;padding:2rem 0 1rem;border-top:1px solid #e1e5e9;color:#203343;}
+.eyebrow {font-size:.72rem;font-weight:700;color:#9e0b43;}
+.title {font-size:clamp(1.65rem,3vw,2.6rem);line-height:1.16;margin:.65rem 0;max-width:42rem;}
+.intro {color:#566875;font-size:.9rem;line-height:1.6;}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.5rem;}
+.card {min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e0e5ea;border-radius:1rem;background:#fff;}
+.visual {aspect-ratio:4/3;background:#eef1f4;overflow:hidden;display:grid;place-items:center;}
+.image {width:100%;height:100%;object-fit:cover;transition:transform .35s ease;}
+.card:hover .image {transform:scale(1.025);}
+.emptyVisual {width:2.4rem;height:2.4rem;color:#536575;stroke-width:1.4;}
+.body {position:relative;padding:1rem;display:flex;flex-direction:column;flex:1;}
+.identity {padding-inline-end:2rem;}
+.city {font-size:.68rem;font-weight:600;color:#536575;}
+.name {font-size:1.125rem;font-weight:650;line-height:1.27;margin:.27rem 0 .65rem;overflow-wrap:anywhere;}
+.fallback {font-size:.76rem;line-height:1.5;color:#536575;margin-bottom:.75rem;}
+.observedRate {margin:.1rem 0 .75rem;}
+.nightly {display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .4rem;color:#536575;font-size:.73rem;}
+.price {font-variant-numeric:tabular-nums;font-size:1.35rem;line-height:1.2;color:#172a39;font-weight:700;}
+.benefits {list-style:none;display:grid;gap:.22rem;margin:.5rem 0 0;padding:0;color:#215347;font-size:.72rem;}
+.benefits li {display:flex;align-items:center;gap:.35rem;}
+.benefits svg {width:.875rem;height:.875rem;flex:none;}
+.information summary {position:absolute;inset-block-start:.3rem;inset-inline-end:.3rem;min-width:44px;min-height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;color:#465967;border-radius:50%;}
+.information summary::-webkit-details-marker {display:none;}
+.information summary svg {width:1.1rem;height:1.1rem;stroke-width:1.8;}
+.information summary:hover,.information[open] summary {background:#edf1f5;color:#1f3445;}
+.information summary:focus-visible,.action:focus-visible {outline:2px solid #9e0b43;outline-offset:2px;}
+.details {display:grid;gap:.3rem;background:#f4f6f8;padding:.7rem;margin:0 0 .75rem;border-radius:.55rem;font-size:.73rem;line-height:1.5;color:#364b5b;overflow-wrap:anywhere;}
+.saving {color:#215347;font-weight:600;}
+.action {margin-top:auto;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-size:.76rem;font-weight:650;color:#9e0b43;border-top:1px solid #e7ebef;padding-top:.55rem;}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3rem;}.section{padding-top:2.5rem;}}
+@media(max-width:420px){.grid{gap:.65rem;}.body{padding:.75rem;}.name{font-size:1rem;}.action{font-size:.71rem;}.information summary{inset-block-start:.2rem;inset-inline-end:.15rem;}}
+@media(prefers-reduced-motion:reduce){.image{transition:none;}.card:hover .image{transform:none;}}
+
+.currencyBar {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:1rem;font-size:.8rem;color:#465967;}
+.reference {color:#4d5c69;font-size:1.05rem;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;}
+.attribution {margin-top:1rem;font-size:.65rem;color:#66737e;}
+.attribution a {text-decoration:underline;}
+
+.currencyTrigger,.currencyOption {display:flex;align-items:center;gap:.55rem;min-height:44px;border-radius:.5rem;font-weight:600;}
+.currencyTrigger {border:1px solid #d4dce2;background:#fff;padding:.45rem .7rem;color:#203343;}
+.currencyTrigger svg,.currencyOption svg,.currencySearch svg {width:1rem;height:1rem;flex:none;}
+.currencyTrigger:focus-visible,.currencyOption:focus-visible,.currencySearch:focus-within {outline:2px solid #9e0b43;outline-offset:2px;}
+.currencyDialog {width:calc(100% - 2rem);max-height:min(85dvh,38rem);grid-template-rows:auto auto auto minmax(0,1fr);border-radius:.85rem;color:#203343;background:#fff;}
+.currencySearch {display:flex;align-items:center;gap:.6rem;padding:0 .75rem;border:1px solid #d4dce2;border-radius:.5rem;}
+.currencySearch input {width:100%;min-height:44px;background:transparent;outline:0;}
+.currencyOption {width:100%;justify-content:space-between;text-align:start;padding:.4rem .65rem;}
+.currencyOption:hover,.currencyOption[aria-pressed=true] {background:#f1f4f7;}
+.currencyList {overflow:auto;overscroll-behavior:contain;padding:.2rem;list-style:none;}
+.currencyStatus {font-size:.74rem;}

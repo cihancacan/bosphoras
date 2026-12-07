@@ -1,3 +1,6 @@
+import bosAlgoHotels from '@/data/travel/bosAlgoSelectHotels.json';
+import bosAlgoCredits from '@/data/travel/bosAlgoSelectPhotoCredits.json';
+import { bosAlgoCardCopy } from './bosAlgoPublicRateCopy';
 import Link from 'next/link';
 import { featuredCityGuides } from '@/data/travel/featuredCityGuides';
 import { istanbulCityScenes } from '@/data/travel/istanbulCityScenes';
@@ -13,6 +16,7 @@ type PhotoCredit = {
   sourcePage: string;
   license?: string;
   licenseUrl?: string;
+  resized?: boolean;
 };
 
 function sourceCredits() {
@@ -58,6 +62,7 @@ export function TravelPhotoCredits({locale}: {locale:Language}) {
  ar:{back:'العودة إلى الوجهات',title:'حقوق الصور ومصادرها',intro:'نجمع هنا معلومات المصورين والمصادر والتراخيص لتبقى الأدلة ومعارض الصور سهلة التصفح. تظل الحقوق محفوظة لأصحابها من المصورين والفنادق.',source:'مصدر الصورة',license:'الترخيص',property:'صورة الفندق'}
  }[locale];
   const sections = sourceCredits();
+  const selectionCredits: Partial<Record<string, { author: string; source: string; licence?: string; licenceUrl?: string; resized?: boolean }>> = bosAlgoCredits;
   return (
     <main lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white px-5 pb-20 pt-16 text-[#202629]">
       <div className="mx-auto max-w-5xl">
@@ -71,6 +76,22 @@ export function TravelPhotoCredits({locale}: {locale:Language}) {
           {c.intro}
         </p>
         <div className="mt-12 space-y-3">
+          <details className="group border border-[#e1e5e5] bg-[#f5f5f3]">
+            <summary className="cursor-pointer px-5 py-4 text-base font-medium text-[#193344]">BosAlgo™ Select (12)</summary>
+            <ul className="space-y-4 border-t border-[#e1e5e5] bg-white px-5 py-6 text-sm leading-6">
+              {bosAlgoHotels.map(hotel => {
+                const credit = selectionCredits[hotel.key];
+                return credit && <li key={hotel.key} className="border-b border-[#e1e5e5] pb-4 last:border-0">
+                  <strong className="block">{hotel.name}</strong>
+                  <span className="block break-all text-xs text-[#647078]">{hotel.image}</span>
+                  <span className="block">{credit.author}</span>
+                  <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline">{c.source} ↗</a>
+                  {credit.licenceUrl && <a href={credit.licenceUrl} target="_blank" rel="noopener noreferrer" className="ml-3 underline">{credit.licence} ↗</a>}
+                  {credit.resized && <span className="block">{bosAlgoCardCopy[locale].resized}</span>}
+                </li>;
+              })}
+            </ul>
+          </details>
           {sections.map(({city,photos})=>(
             <details key={city.slug} className="group border border-[#e1e5e5] bg-[#f5f5f3]">
               <summary className="cursor-pointer px-5 py-4 text-base font-medium text-[#193344]">

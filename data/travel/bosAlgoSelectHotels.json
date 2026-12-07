@@ -1,0 +1,205 @@
+[
+  {
+    "key": "marina-bay-sands",
+    "name": "Marina Bay Sands",
+    "city": "Singapore",
+    "country": "SG",
+    "hotelId": "lp52e1e",
+    "addressPattern": "bayfront",
+    "image": "/images/travel/singapore-premium/mbs/mbs-2.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Marina Bay Sands",
+      "country": "sg",
+      "address": "10 Bayfront Avenue"
+    }
+  },
+  {
+    "key": "rixos-tersane-istanbul",
+    "name": "Rixos Tersane Istanbul",
+    "city": "Istanbul",
+    "country": "TR",
+    "hotelId": "lp656c3c91",
+    "addressPattern": "taskizak|tersane",
+    "image": "https://nuitee-hotels.b-cdn.net/hotels/595012198.jpg?width=600&height=400&quality=85&sharpen=true",
+    "verifiedAt": "2026-12-07T11:41:15.983Z",
+    "identityEvidence": {
+      "name": "Rixos Tersane Istanbul",
+      "country": "tr",
+      "address": "Camiikebir Mahallesi Taskizak Tersanesi Caddesi No 23 2 Beyoglu"
+    }
+  },
+  {
+    "key": "bellagio",
+    "name": "Bellagio",
+    "city": "Las Vegas",
+    "country": "US",
+    "hotelId": "lp1d30e",
+    "addressPattern": "3600|las vegas boulevard",
+    "image": "/images/travel/las-vegas-premium/bellagio/bellagio-4.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Bellagio",
+      "country": "us",
+      "address": "3600 Las Vegas Boulevard South"
+    }
+  },
+  {
+    "key": "atlantis-the-royal",
+    "name": "Atlantis The Royal",
+    "city": "Dubai",
+    "country": "AE",
+    "hotelId": "lp6556acf7",
+    "addressPattern": "palm|crescent",
+    "image": "/images/travel/dubai-premium/atlantis-the-royal/atlantis-architecture.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Atlantis The Royal",
+      "country": "ae",
+      "address": "Crescent Road East, Palm Jumeirah, Dubai, Dubai"
+    }
+  },
+  {
+    "key": "ritz-paris",
+    "name": "Ritz Paris",
+    "aliases": [
+      "Hotel Ritz Paris",
+      "Hôtel Ritz Paris"
+    ],
+    "city": "Paris",
+    "country": "FR",
+    "hotelId": "lp1aaee",
+    "addressPattern": "vendome|vendôme",
+    "image": "/images/travel/bosalgo-select/ritz-paris.jpg",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Ritz Paris",
+      "country": "fr",
+      "address": "15 Place Vendôme"
+    }
+  },
+  {
+    "key": "the-plaza",
+    "name": "The Plaza New York",
+    "aliases": [
+      "The Plaza",
+      "The Plaza Hotel",
+      "The Plaza - A Fairmont Managed Hotel",
+      "The Plaza, A Fairmont Managed Hotel",
+      "The Plaza, A Fairmont Hotel"
+    ],
+    "city": "New York",
+    "country": "US",
+    "hotelId": "lp19b62",
+    "addressPattern": "fifth|5th|central park",
+    "image": "/images/travel/bosalgo-select/the-plaza.jpg",
+    "lookupName": "The Plaza",
+    "verifiedAt": "2026-12-07T09:40:42.220Z",
+    "identityEvidence": {
+      "name": "The Plaza, A Fairmont Hotel",
+      "country": "us",
+      "address": "768 5th Avenue"
+    }
+  },
+  {
+    "key": "peninsula-istanbul",
+    "name": "The Peninsula Istanbul",
+    "city": "Istanbul",
+    "country": "TR",
+    "hotelId": "lp6558f17c",
+    "addressPattern": "kemanke|karak",
+    "image": "/images/travel/bosalgo-select/peninsula-istanbul.jpg",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "The Peninsula Istanbul",
+      "country": "tr",
+      "address": "Karakoy, Kemankes Karamustafapasa Mah., Kemankes Caddesi N 34, Beyoglu, Istanbul"
+    }
+  },
+  {
+    "key": "savoy-london",
+    "name": "The Savoy",
+    "city": "London",
+    "country": "GB",
+    "hotelId": "lp2a32f",
+    "addressPattern": "strand",
+    "image": "/images/travel/london-premium/savoy/savoy-3.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "The Savoy",
+      "country": "gb",
+      "address": "Strand"
+    }
+  },
+  {
+    "key": "kulm-st-moritz",
+    "name": "Kulm Hotel St. Moritz",
+    "city": "St. Moritz",
+    "country": "CH",
+    "hotelId": "lp1c1f8",
+    "addressPattern": "veglia",
+    "image": "/images/travel/bosalgo-select/kulm-hotel.jpg",
+    "verifiedAt": "2026-12-07T11:41:15.983Z",
+    "identityEvidence": {
+      "name": "Kulm Hotel St. Moritz",
+      "country": "ch",
+      "address": "Via Veglia 18"
+    }
+  },
+  {
+    "key": "beverly-hills-hotel",
+    "name": "The Beverly Hills Hotel",
+    "aliases": [
+      "The Beverly Hills Hotel - Dorchester Collection"
+    ],
+    "city": "Beverly Hills",
+    "country": "US",
+    "hotelId": "lp1e498",
+    "addressPattern": "sunset",
+    "image": "/images/travel/los-angeles-premium/beverly-hills/view-3.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "The Beverly Hills Hotel",
+      "country": "us",
+      "address": "9641 Sunset Blvd, Beverly Hills, California, 90210"
+    }
+  },
+  {
+    "key": "fontainebleau-miami",
+    "name": "Fontainebleau Miami Beach",
+    "aliases": [
+      "Fontainebleau Miami Beach, Tresor"
+    ],
+    "city": "Miami Beach",
+    "country": "US",
+    "hotelId": "lp3a64c",
+    "addressPattern": "4441|collins",
+    "image": "/images/travel/bosalgo-select/fontainebleau-miami.jpg",
+    "lookupName": "Fontainebleau",
+    "verifiedAt": "2026-12-07T09:40:42.220Z",
+    "identityEvidence": {
+      "name": "Fontainebleau Miami Beach",
+      "country": "us",
+      "address": "4441 Collins Avenue"
+    }
+  },
+  {
+    "key": "maxx-royal-belek",
+    "name": "Maxx Royal Belek Golf Resort",
+    "aliases": [
+      "Maxx Royal Belek Golf Resort - Kids Concept",
+      "Maxx Royal Belek Golf Resort - All Inclusive"
+    ],
+    "city": "Belek",
+    "country": "TR",
+    "hotelId": "lp77b33",
+    "addressPattern": "belek|iskele|kele",
+    "image": "/images/travel/bosalgo-select/maxx-royal-belek.jpg",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Maxx Royal Belek Golf Resort",
+      "country": "tr",
+      "address": "İskele Mevkii, Serik, Antalya"
+    }
+  }
+]

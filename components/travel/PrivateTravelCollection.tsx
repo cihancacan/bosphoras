@@ -11,6 +11,7 @@ import { TravelDiscoverySections, type DiscoveryContext } from '@/components/tra
 import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/travel/BosphorasTravelChrome';
 import { extraBookingCopy, type ExtraBookingLocale } from '@/components/travel/travelBookingExtraCopy';
 import { TravelTrust, BosAlgoHomeSection } from './TravelTrust';
+import { BosAlgoSelect } from './BosAlgoSelect';
 import { NuiteeFlightSearch } from '@/components/travel/NuiteeFlightSearch';
 import { travelHref, travelText, type TravelLocale } from '@/lib/travel/i18n';
 import type { Locale } from '@/lib/i18n';
@@ -256,7 +257,7 @@ const searchCopy:Record<Locale,SearchCopy> = {
 const fieldClass = 'block h-[58px] w-full min-w-0 rounded-xl border border-[#dde5eb] bg-white px-4 text-sm font-medium text-[#172c3c] placeholder:font-normal placeholder:text-[#8d9ca8] transition-colors focus:border-[#006da8] focus:outline-none focus:ring-2 focus:ring-[#b7dfed]';
 const labelClass = 'mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#536575]';
 
-export function PrivateTravelCollection({ locale, hotelBooking }: { locale: TravelLocale; hotelBooking?: { enabled: boolean; origin: string } }) {
+export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSelect = false }: { locale: TravelLocale; hotelBooking?: { enabled: boolean; origin: string }; enableBosAlgoSelect?: boolean }) {
   const travelPage = useRef<HTMLDivElement>(null);
   const closeMobileSearch = useMobileTravelSearch(travelPage);
   const closeSearchLabels: Record<TravelLocale,string> = {fr:'Fermer la recherche',en:'Close search',ru:'Закрыть поиск',ar:'إغلاق البحث',de:'Suche schließen',tr:'Aramayı kapat',es:'Cerrar búsqueda',it:'Chiudi ricerca',pt:'Fechar pesquisa',zh:'关闭搜索'};
@@ -797,6 +798,7 @@ export function PrivateTravelCollection({ locale, hotelBooking }: { locale: Trav
 
             <div className="mt-4 flex justify-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Cpu size={17} aria-hidden="true"/>{bosAlgoHomeCopy[locale][2]}<ArrowRight size={15} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
             {collectionBookingEnabled&&<TravelTrust locale={locale}/>}
+            {collectionBookingEnabled&&enableBosAlgoSelect&&<BosAlgoSelect locale={locale}/>}
 
             {!additionalBookingServicesPaused && (
             <section id="travel-private-section" aria-label={copy.privateAccess} className="mt-5 scroll-mt-[92px] overflow-hidden rounded-2xl border border-[#dae6ec] bg-white shadow-[0_6px_25px_rgba(20,49,70,0.055)]">

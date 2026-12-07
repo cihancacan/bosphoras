@@ -1,0 +1,142 @@
+{
+  "source": "booking.bosphoras.com",
+  "checkin": "2026-12-21",
+  "checkout": "2026-12-23",
+  "currency": "EUR",
+  "adults": 2,
+  "displayUntil": "2026-12-13T21:00:00Z",
+  "rates": [
+    {
+      "hotelId": "lp52e1e",
+      "room": "Sands Premier King",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-18",
+      "shownStayEuros": 1941,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:05:34Z",
+      "referenceNightlyEuros": 1073,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp1d30e",
+      "room": "Premier King",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-16",
+      "shownStayEuros": 242,
+      "additionalFeesEuros": 102,
+      "checkedAt": "2026-12-07T10:06:13Z",
+      "referenceNightlyEuros": 185,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp6556acf7",
+      "room": "Seascape King",
+      "board": "breakfast",
+      "freeCancellationBefore": null,
+      "shownStayEuros": 2101,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:07:08Z",
+      "referenceNightlyEuros": 1162,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp1aaee",
+      "room": "Superior Room",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-16",
+      "shownStayEuros": 6338,
+      "additionalFeesEuros": 24,
+      "checkedAt": "2026-12-07T10:06:11Z",
+      "referenceNightlyEuros": 3517,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp19b62",
+      "room": "Plaza Room",
+      "board": "breakfast",
+      "freeCancellationBefore": null,
+      "shownStayEuros": 6444,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:07:07Z",
+      "referenceNightlyEuros": 3563,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp6558f17c",
+      "room": "Superior Room, 1 King Bed",
+      "board": "roomOnly",
+      "freeCancellationBefore": null,
+      "shownStayEuros": 1394,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:06:40Z",
+      "referenceNightlyEuros": 790,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp2a32f",
+      "room": "Deluxe King",
+      "board": "roomOnly",
+      "freeCancellationBefore": null,
+      "shownStayEuros": 2093,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:06:39Z",
+      "referenceNightlyEuros": 1157,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp1e498",
+      "room": "Superior Room",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-18",
+      "shownStayEuros": 2651,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:06:41Z",
+      "referenceNightlyEuros": 1466,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp3a64c",
+      "room": "Deluxe Bayview Room, King Bed",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-13",
+      "shownStayEuros": 594,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:58:06.625Z",
+      "referenceNightlyEuros": 328,
+      "referenceEvidence": "Selected Deluxe Bayview King room-only free-cancellation offer: EUR328 crossed out / EUR297 nightly; EUR594 for 21–23 Dec 2026, 2 adults, taxes included. Observed on booking.bosphoras.com/hotels/lp3a64c."
+    },
+    {
+      "hotelId": "lp77b33",
+      "room": "Family Terrace Suite",
+      "board": "breakfast",
+      "freeCancellationBefore": null,
+      "shownStayEuros": 2845,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T10:06:39Z",
+      "referenceNightlyEuros": 1573,
+      "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp656c3c91",
+      "room": "Premium Twin Room",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-19",
+      "shownStayEuros": 564,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T11:41:15.983Z",
+      "referenceNightlyEuros": 312,
+      "referenceEvidence": "EUR 312 crossed out and EUR 282 nightly in the same public refundable Premium Twin Room offer for 21–23 December 2026, two adults, EUR 564 total including taxes."
+    },
+    {
+      "hotelId": "lp1c1f8",
+      "room": "Superior Traditional Double Room, North Village Side",
+      "board": "breakfast",
+      "freeCancellationBefore": "2026-12-13",
+      "shownStayEuros": 4222,
+      "additionalFeesEuros": 23,
+      "checkedAt": "2026-12-07T11:41:15.983Z",
+      "referenceNightlyEuros": 2346.5,
+      "referenceEvidence": "EUR 2335 crossed out next to EUR 2111 for the same public refundable breakfast offer for 21–23 December 2026, two adults. EUR 23 displayed separately for the stay and carried over equally in the nightly amounts."
+    }
+  ]
+}

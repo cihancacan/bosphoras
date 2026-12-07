@@ -4,6 +4,7 @@ import { bookingCollectionPath, travelCollectionTitles } from '@/lib/travel/coll
 import { travelText, type TravelLocale } from '@/lib/travel/i18n';
 import { siteUrl } from '@/lib/routes';
 import { isNuiteeBookingLive, nuiteeLaunch } from '@/lib/travel/nuiteeLaunch';
+import { isBosAlgoSelectEnabled } from '@/lib/travel/bosAlgoSelectLaunch';
 
 export function CollectionPage({ locale }: { locale: TravelLocale }) {
   const url = siteUrl + bookingCollectionPath(locale);
@@ -19,6 +20,6 @@ export function CollectionPage({ locale }: { locale: TravelLocale }) {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, '\\u003c')}}/>
-    <PrivateTravelCollection locale={locale} hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}/>
+    <PrivateTravelCollection locale={locale} enableBosAlgoSelect={isBosAlgoSelectEnabled()} hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}/>
   </>;
 }
