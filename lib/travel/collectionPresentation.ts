@@ -67,93 +67,93 @@ export const collectionIntroductions: Record<TravelLocale, string> = {
 export const bosAlgoHomeCopy: Record<TravelLocale, readonly [string,string,string,string,string,string,string]> = {
   "fr": [
     "L’intelligence derrière nos prix.",
-    "BosAlgo™ : une architecture algorithmique conçue pour détecter, comparer et optimiser les opportunités tarifaires.",
-    "Découvrir la technologie BosAlgo™",
-    "Détection des fluctuations.",
-    "Normalisation et analyse multicritère.",
-    "Scoring et hiérarchisation des offres.",
-    "Revalidation des tarifs éligibles."
+    "BosAlgo™ — Une architecture d’intelligence tarifaire conçue pour vous aider à payer moins.",
+    "L’intelligence derrière nos prix",
+    "Identifier les variations de prix.",
+    "Comparer à conditions identiques.",
+    "Identifier les tarifs les plus avantageux.",
+    "Revalider le prix avant réservation."
   ],
   "en": [
     "The intelligence behind our prices.",
-    "BosAlgo™: an algorithmic architecture designed to detect, compare and optimise pricing opportunities.",
-    "Discover BosAlgo™ technology",
-    "Rate fluctuation detection.",
-    "Normalisation and multi-criteria analysis.",
-    "Offer scoring and ranking.",
-    "Eligible rate revalidation."
+    "BosAlgo™ — A pricing intelligence architecture designed to help you pay less.",
+    "The intelligence behind our prices",
+    "Identify price changes.",
+    "Compare like-for-like conditions.",
+    "Identify the most attractive rates.",
+    "Revalidate the price before booking."
   ],
   "de": [
     "Die Intelligenz hinter unseren Preisen.",
-    "BosAlgo™: algorithmische Architektur zur Erkennung, zum Vergleich und zur Optimierung von Tarifchancen.",
-    "BosAlgo™-Technologie entdecken",
-    "Preisschwankungen erkennen.",
-    "Normalisierung und multikriterielle Analyse.",
-    "Angebote bewerten und einordnen.",
-    "Geeignete Tarife erneut prüfen."
+    "BosAlgo™ — Eine Architektur für Preisintelligenz, damit Sie weniger bezahlen.",
+    "Die Intelligenz hinter unseren Preisen",
+    "Preisänderungen erkennen.",
+    "Gleiche Bedingungen vergleichen.",
+    "Die attraktivsten Tarife ermitteln.",
+    "Den Preis vor der Buchung erneut prüfen."
   ],
   "tr": [
     "Fiyatlarımızın arkasındaki zekâ.",
-    "BosAlgo™: fiyat fırsatlarını tespit etmek, karşılaştırmak ve optimize etmek için tasarlanmış algoritmik mimari.",
-    "BosAlgo™ teknolojisini keşfedin",
-    "Fiyat dalgalanmalarını tespit.",
-    "Normalizasyon ve çok kriterli analiz.",
-    "Teklif puanlama ve sıralama.",
-    "Uygun fiyatların yeniden doğrulanması."
+    "BosAlgo™ — Daha az ödemenize yardımcı olmak için tasarlanan fiyat zekâsı mimarisi.",
+    "Fiyatlarımızın arkasındaki zekâ",
+    "Fiyat değişikliklerini tespit edin.",
+    "Aynı koşulları karşılaştırın.",
+    "En avantajlı fiyatları belirleyin.",
+    "Rezervasyon öncesi fiyatı doğrulayın."
   ],
   "es": [
     "La inteligencia detrás de nuestros precios.",
-    "BosAlgo™: arquitectura algorítmica diseñada para detectar, comparar y optimizar oportunidades tarifarias.",
-    "Descubre la tecnología BosAlgo™",
-    "Detección de fluctuaciones.",
-    "Normalización y análisis multicriterio.",
-    "Puntuación y clasificación de ofertas.",
-    "Revalidación de tarifas elegibles."
+    "BosAlgo™ — Una arquitectura de inteligencia tarifaria diseñada para ayudarte a pagar menos.",
+    "La inteligencia detrás de nuestros precios",
+    "Identificar las variaciones de precios.",
+    "Comparar condiciones equivalentes.",
+    "Identificar las tarifas más atractivas.",
+    "Revalidar el precio antes de reservar."
   ],
   "it": [
     "L’intelligenza dietro i nostri prezzi.",
-    "BosAlgo™: architettura algoritmica progettata per rilevare, confrontare e ottimizzare le opportunità tariffarie.",
-    "Scopri la tecnologia BosAlgo™",
-    "Rilevamento delle variazioni.",
-    "Normalizzazione e analisi multicriterio.",
-    "Scoring e classificazione delle offerte.",
-    "Riconvalida delle tariffe idonee."
+    "BosAlgo™ — Un’architettura di intelligenza tariffaria pensata per aiutarti a pagare meno.",
+    "L’intelligenza dietro i nostri prezzi",
+    "Identificare le variazioni di prezzo.",
+    "Confrontare condizioni equivalenti.",
+    "Individuare le tariffe più vantaggiose.",
+    "Verificare il prezzo prima della prenotazione."
   ],
   "pt": [
     "A inteligência por trás dos nossos preços.",
-    "BosAlgo™: arquitetura algorítmica concebida para detetar, comparar e otimizar oportunidades tarifárias.",
-    "Conheça a tecnologia BosAlgo™",
-    "Deteção de flutuações.",
-    "Normalização e análise multicritério.",
-    "Pontuação e classificação de ofertas.",
-    "Revalidação de tarifas elegíveis."
+    "BosAlgo™ — Uma arquitetura de inteligência tarifária concebida para ajudar você a pagar menos.",
+    "A inteligência por trás dos nossos preços",
+    "Identificar variações de preço.",
+    "Comparar condições equivalentes.",
+    "Identificar as tarifas mais vantajosas.",
+    "Revalidar o preço antes da reserva."
   ],
   "ru": [
     "Интеллект за нашими ценами.",
-    "BosAlgo™ — алгоритмическая архитектура для выявления, сравнения и оптимизации тарифных предложений.",
-    "Откройте для себя технологию BosAlgo™",
-    "Выявление ценовых колебаний.",
-    "Нормализация и многокритериальный анализ.",
-    "Скоринг и ранжирование предложений.",
-    "Повторная проверка тарифов."
+    "BosAlgo™ — Архитектура интеллектуального анализа тарифов, созданная, чтобы помочь вам платить меньше.",
+    "Интеллект за нашими ценами",
+    "Выявлять изменения цен.",
+    "Сравнивать одинаковые условия.",
+    "Находить самые выгодные тарифы.",
+    "Проверять цену перед бронированием."
   ],
   "ar": [
     "الذكاء وراء أسعارنا.",
-    "BosAlgo™ بنية خوارزمية مصممة لاكتشاف الفرص السعرية ومقارنتها وتحسينها.",
-    "اكتشف تقنية BosAlgo™",
-    "رصد تقلبات الأسعار.",
-    "توحيد البيانات والتحليل متعدد المعايير.",
-    "تقييم العروض وترتيبها.",
-    "إعادة التحقق من الأسعار المؤهلة."
+    "BosAlgo™ — بنية ذكية للتسعير صُممت لمساعدتك على دفع أقل.",
+    "الذكاء وراء أسعارنا",
+    "رصد تغيرات الأسعار.",
+    "مقارنة الشروط المتكافئة.",
+    "تحديد الأسعار الأكثر جاذبية.",
+    "إعادة التحقق من السعر قبل الحجز."
   ],
   "zh": [
-    "价格背后的智能。",
-    "BosAlgo™：旨在发现、比较和优化价格机会的算法架构。",
-    "了解 BosAlgo™ 技术",
-    "识别价格波动。",
-    "数据标准化与多维分析。",
-    "报价评分与排序。",
-    "重新核实符合条件的价格。"
+    "价格背后的智能.",
+    "BosAlgo™ — 旨在帮助您减少旅行支出的智能定价架构。",
+    "价格背后的智能",
+    "识别价格变化。",
+    "比较相同条件的报价。",
+    "识别最具吸引力的价格。",
+    "预订前重新核实价格。"
   ]
 };
 
