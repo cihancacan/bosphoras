@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { MobileFlightPicker, useMobileFlightPicker } from './MobileFlightPicker';
-import * as Popover from '@radix-ui/react-popover';
+import { GuestPicker } from './GuestPicker';
 import * as Select from '@radix-ui/react-select';
-import { Armchair, Check, ChevronDown, Minus, Plus, UsersRound, X } from 'lucide-react';
+import { Armchair, Check, ChevronDown, Minus, Plus, UsersRound } from 'lucide-react';
 import { maxFlightPassengers, type FlightCabin } from '@/lib/travel/nuiteeFlightSearch';
 import s from './TravelCollectionPresentation.module.css';
 
@@ -32,7 +32,6 @@ export function FlightSearchTravelers({ french, passengers, onChange, fieldClass
   french: boolean; passengers: FlightPassengers; onChange: (passengers: FlightPassengers) => void; fieldClass: string; labelClass: string;
 }) {
   const [open, setOpen] = useState(false);
-  const mobile = useMobileFlightPicker();
   const { adults, children, infants } = passengers;
   const total = adults + children.length + infants;
   const remaining = maxFlightPassengers - total;
@@ -74,17 +73,11 @@ export function FlightSearchTravelers({ french, passengers, onChange, fieldClass
           </button>
   </>;
 
-  const trigger = <button type="button" className="block w-full text-start" aria-expanded={open} onClick={mobile?()=>setOpen(true):undefined}><span className={labelClass}><UsersRound size={15} aria-hidden="true"/>{label}</span><span className={fieldClass + ' flex items-center justify-between gap-2'}>{total} {count}<ChevronDown size={15} aria-hidden="true"/></span></button>;
+  const trigger = <button type="button" data-travel-guest-trigger="flight" className="block w-full cursor-pointer text-start" aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}><span className={labelClass}><UsersRound size={15} aria-hidden="true"/>{label}</span><span className={fieldClass + ' flex items-center justify-between gap-2'}><span>{total} {count}</span><ChevronDown size={15} aria-hidden="true"/></span></button>;
   return (
     <div className="min-w-0">
-      {mobile?trigger:<Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-        <Popover.Portal><Popover.Content align="start" sideOffset={7} collisionPadding={12} aria-label={label} className={s.travelersPopover}>
-          <div className={s.mobilePickerHeading}><span>{label}</span><Popover.Close className={s.mobilePickerClose} aria-label={french ? 'Fermer' : 'Close'}><X size={22} aria-hidden="true"/></Popover.Close></div>
-          {controls}
-        </Popover.Content></Popover.Portal>
-      </Popover.Root>}
-      {mobile && <MobileFlightPicker open={open} title={label} onClose={()=>setOpen(false)}><div className={s.mobileTravelerControls}>{controls}</div></MobileFlightPicker>}
+      {trigger}
+      <GuestPicker open={open} title={label} closeLabel={french?'Fermer':'Close'} onClose={()=>setOpen(false)}>{controls}</GuestPicker>
     </div>
   );
 }
