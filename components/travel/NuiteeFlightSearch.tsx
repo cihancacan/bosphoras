@@ -1,4 +1,5 @@
 'use client';
+import { trackConversion } from '@/lib/conversionAnalytics';
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowLeftRight, PlaneLanding, PlaneTakeoff, Search } from 'lucide-react';
@@ -183,10 +184,11 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
       return;
     }
 
+    trackConversion('flight_search_submit', { service_id: 'flights', language: locale });
     onSearch();
     departingRef.current=true;setDeparting(true);
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
-    const depart=()=>{try{window.location.assign(href);}catch{departingRef.current=false;setDeparting(false);setError(copy.invalidFlight);window.dispatchEvent(new Event('bosphoras:travel-search-end'));}};
+    const depart=()=>{try{trackConversion('booking_engine_open', { service_id: 'flights', language: locale });window.location.assign(href);}catch{departingRef.current=false;setDeparting(false);setError(copy.invalidFlight);window.dispatchEvent(new Event('bosphoras:travel-search-end'));}};
     // One short visual takeoff, never delay reduced-motion users.
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)depart();
     else handoffTimer.current=window.setTimeout(depart,700);
