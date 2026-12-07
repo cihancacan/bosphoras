@@ -1,0 +1,155 @@
+{
+  "checkedAt": "2026-12-07T09:37:18.981Z",
+  "credentialConfigured": true,
+  "hotels": [
+    {
+      "key": "marina-bay-sands",
+      "name": "Marina Bay Sands",
+      "hotelId": "lp52e1e",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Marina Bay Sands",
+      "supplierCountry": "sg",
+      "supplierCity": "Singapore",
+      "address": "10 Bayfront Avenue"
+    },
+    {
+      "key": "burj-al-arab",
+      "name": "Burj Al Arab",
+      "hotelId": "lp2a16c",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Jumeirah Burj Al Arab Dubai",
+      "supplierCountry": "ae",
+      "supplierCity": "Dubai",
+      "address": "Jumeirah Beach Road, Dubai"
+    },
+    {
+      "key": "bellagio",
+      "name": "Bellagio",
+      "hotelId": "lp1d30e",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Bellagio",
+      "supplierCountry": "us",
+      "supplierCity": "Las Vegas",
+      "address": "3600 Las Vegas Boulevard South"
+    },
+    {
+      "key": "atlantis-the-royal",
+      "name": "Atlantis The Royal",
+      "hotelId": "lp6556acf7",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Atlantis The Royal",
+      "supplierCountry": "ae",
+      "supplierCity": "Dubai",
+      "address": "Crescent Road East, Palm Jumeirah, Dubai, Dubai"
+    },
+    {
+      "key": "ritz-paris",
+      "name": "Ritz Paris",
+      "hotelId": "lp1aaee",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Ritz Paris",
+      "supplierCountry": "fr",
+      "supplierCity": "Paris",
+      "address": "15 Place Vendôme"
+    },
+    {
+      "key": "the-plaza",
+      "name": "The Plaza New York",
+      "hotelId": "lp19b62",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "The Plaza, A Fairmont Hotel",
+      "supplierCountry": "us",
+      "supplierCity": "New York",
+      "address": "768 5th Avenue"
+    },
+    {
+      "key": "peninsula-istanbul",
+      "name": "The Peninsula Istanbul",
+      "hotelId": "lp6558f17c",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "The Peninsula Istanbul",
+      "supplierCountry": "tr",
+      "supplierCity": "Istanbul",
+      "address": "Karakoy, Kemankes Karamustafapasa Mah., Kemankes Caddesi N 34, Beyoglu, Istanbul"
+    },
+    {
+      "key": "savoy-london",
+      "name": "The Savoy",
+      "hotelId": "lp2a32f",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "The Savoy",
+      "supplierCountry": "gb",
+      "supplierCity": "London",
+      "address": "Strand"
+    },
+    {
+      "key": "soneva-jani",
+      "name": "Soneva Jani",
+      "hotelId": "lp9218d",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Soneva Jani",
+      "supplierCountry": "mv",
+      "supplierCity": "Dhigurah",
+      "address": "Medhufaru Island"
+    },
+    {
+      "key": "beverly-hills-hotel",
+      "name": "The Beverly Hills Hotel",
+      "hotelId": "lp1e498",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "The Beverly Hills Hotel",
+      "supplierCountry": "us",
+      "supplierCity": "Beverly Hills",
+      "address": "9641 Sunset Blvd, Beverly Hills, California, 90210"
+    },
+    {
+      "key": "fontainebleau-miami",
+      "name": "Fontainebleau Miami Beach",
+      "hotelId": "lp3a64c",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Fontainebleau Miami Beach",
+      "supplierCountry": "us",
+      "supplierCity": "Miami Beach",
+      "address": "4441 Collins Avenue"
+    },
+    {
+      "key": "maxx-royal-belek",
+      "name": "Maxx Royal Belek Golf Resort",
+      "hotelId": "lp77b33",
+      "http": 200,
+      "status": "verified",
+      "supplierName": "Maxx Royal Belek Golf Resort",
+      "supplierCountry": "tr",
+      "supplierCity": "Belek",
+      "address": "İskele Mevkii, Serik, Antalya"
+    }
+  ],
+  "enrichment": {
+    "status": "no_source_evidence",
+    "sourcesObserved": [],
+    "displayAuthorized": false,
+    "comparisonReady": false,
+    "http": 200,
+    "checkin": "2027-01-21",
+    "checkout": "2027-01-23",
+    "adults": 2,
+    "rooms": 1,
+    "currency": "EUR",
+    "offersReturned": 8,
+    "reason": "SSP is a public selling floor; source presence does not prove named display rights or room/cancellation equivalence. No public prices released."
+  },
+  "priceIndex": "not_called_billable",
+  "booking": "not_called",
+  "identityRecheckedAt": "2026-12-07T09:40:42.220Z"
+}

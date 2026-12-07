@@ -4,9 +4,11 @@ Checked 7 December 2026. Branch: `preview/bosalgo-select-compare`. No production
 
 ## Nuitée access
 
-The existing repository workflow references `NUITEE_API_KEY`. The one-shot server audit on commit `8005deaa7c4a5b7f5a1d143ced0b43b537175cfe` confirmed that it was **not available to the runner**. No authenticated supplier request was therefore made, and Public Price Enrichment rights remain unverified. The owner has been shown the existing Production PRIVATE key page at https://connect.nuitee.com/apikeys/ and the repository secret setup. No key has been revealed or copied by the agent.
+The owner configured the existing Production PRIVATE key as the repository Actions secret NUITEE_API_KEY. The agent did not reveal or copy the key. Authenticated supplier requests now succeed (HTTP 200), exclusively on the server runner. All twelve hotel identities are verified by supplier name, country and address.
 
-Evidence: https://github.com/cihancacan/bosphoras/actions/runs/47789741119 . The script can be run again server-side after the owner configures the existing secret. It uses only `/data/hotels`, `/data/hotel` and one bounded `/hotels/rates` request. It never books/prebooks, changes markup, activates add-ons, calls Price Index, stores raw rate responses or prints credentials.
+The bounded rates probe returned eight offers for 21–23 January 2027, one room, two adults, EUR, French nationality. It provided no named public-platform source evidence. **This is not proof that enrichment is disabled, and it does not establish Booking.com, Expedia or Hotels.com display rights.** No prices were released. The reviewed quote/authorization store stays empty.
+
+Evidence: [authenticated access run](https://github.com/cihancacan/bosphoras/actions/runs/47791397081) and [final exact-property verification](https://github.com/cihancacan/bosphoras/actions/runs/47792357741). The first attempt had no runner credential; the later authenticated run supersedes that access result. The API tests use only hotel content and one bounded hotel-rates request. No booking/prebook, markup change, paid Price Index request, subscription activation or recurring schedule was performed. Raw rate responses are not retained.
 
 ## Official documentation checked
 
@@ -25,29 +27,29 @@ Evidence: https://github.com/cihancacan/bosphoras/actions/runs/47789741119 . The
 
 ## Twelve hotel identities
 
-The seven IDs below are historical repository matches, **not new API verification**. The other five stay unresolved; no homonym is substituted.
+All twelve IDs below were checked against authenticated hotel-detail API responses on 7 December 2026. Similar names and independently sold private suites were excluded.
 
 | Hotel | Existing Nuitée ID | Existing exact-property photo |
 |---|---|---|
 | Marina Bay Sands | lp52e1e | Yes |
-| Burj Al Arab | Unresolved | No |
+| Burj Al Arab | lp2a16c | No |
 | Bellagio | lp1d30e | Yes |
 | Atlantis The Royal | lp6556acf7 | Yes |
-| Ritz Paris | Unresolved | No |
-| The Plaza New York | Unresolved | No |
+| Ritz Paris | lp1aaee | No |
+| The Plaza New York | lp19b62 | No |
 | The Peninsula Istanbul | lp6558f17c | Yes |
 | The Savoy London | lp2a32f | Yes |
 | Soneva Jani | lp9218d | Yes |
 | The Beverly Hills Hotel | lp1e498 | Yes |
-| Fontainebleau Miami Beach | Unresolved | No |
-| Maxx Royal Belek | Unresolved | No |
+| Fontainebleau Miami Beach | lp3a64c | No |
+| Maxx Royal Belek | lp77b33 | No |
 
 Fontainebleau Las Vegas, Maxx Royal Kemer/Bodrum, other Ritz hotels and other Peninsula hotels are deliberately excluded as matches. Five cards use a neutral monogram, never a photograph of another property. Seven photos reuse the repository's exact-property files. Existing private-preview photo rights restrictions remain; production enablement requires review.
 
 ## Preview behavior and comparison gate
 
 - The section appears immediately after reassurance in the existing booking homepage, with 4 desktop / 2 mobile cards, all 12 hotels, ten complete locale dictionaries and Arabic RTL.
-- Known hotel IDs link directly to that property on `booking.bosphoras.com`; unresolved hotels link to the existing booking search homepage without invented IDs.
+- All twelve verified hotel IDs link directly to their property on `booking.bosphoras.com`. The generic fallback remains available for any future unresolved identity.
 - No price or competitor claim is currently released: the reviewed server snapshot has no authorizations and no quotes. Failure, timeout and unavailable credentials keep the editorial fallback.
 - The server gate requires exact hotel/room mapping, dates, room occupancy and child ages, board, bed, view, currency, nationality/market, payment and complete cancellation schedule. Mandatory taxes/fees must be included, the rate must permit public display, and the selling floor must be respected. Missing/unknown data suppresses comparisons.
 - Authorized quotes must be under 15 minutes old, unexpired, no more than 5 minutes apart, and within source permission expiry. The lowest eligible comparator is used. A competitor that is cheaper produces no positive saving claim.
@@ -57,8 +59,8 @@ Fontainebleau Las Vegas, Maxx Royal Kemer/Bodrum, other Ritz hotels and other Pe
 
 ## Checks
 
-48 comparison/fallback/localization/link checks passed, plus 17 existing member-routing/search-handoff/occupancy regression checks. Full TypeScript check passed. Visual desktop/mobile and Vercel preview checks are recorded in the final handoff after deployment.
+48 comparison/fallback/localization/link checks passed, plus 17 existing member-routing/search-handoff/occupancy regression checks. Full TypeScript check passed. Browser inspection confirmed four columns on desktop and two at 390px, twelve cards, all seven photos loaded and no horizontal overflow. Vercel preview built READY for commit b138354fd4abbb4c96f0a6964378a73cc79c6c92; authenticated HTTP checks returned 200 for /voyages and the no-store API response {"comparisons":[]}. The final commit must also finish its preview build before handoff.
 
 ## Remaining before real comparison activation
 
-Make the existing API credential available server-side; rerun identity/access audit; establish per-source display authorization; obtain room-level comparable public observations and public Bosphoras selling rates; review photos for public commercial reuse; test actual authorized prices and freshness end to end. Until those prerequisites are met, keep the no-price fallback. Production needs owner validation.
+Establish per-source display authorization with Nuitée (API access and twelve identities are confirmed); obtain room-level comparable public observations and public Bosphoras selling rates; review photos for public commercial reuse; test actual authorized prices and freshness end to end. Until those prerequisites are met, keep the no-price fallback. Production needs owner validation.

@@ -1,14 +1,12 @@
 'use client';
 import {useEffect,useState} from 'react';
 import hotels from '@/data/travel/bosAlgoSelectHotels.json';
-import {nativeTravelName} from '@/data/travel/localizedNames';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import type {BosAlgoComparison} from '@/lib/travel/bosAlgoCompare';
-import {bosAlgoSelectCopy} from './bosAlgoSelectCopy';
+import {bosAlgoSelectCopy,bosAlgoSelectCities} from './bosAlgoSelectCopy';
 import styles from './BosAlgoSelect.module.css';
 import {bosAlgoBookingHref} from '@/lib/travel/bosAlgoSelectBooking';
 const sourceNames={booking:'Booking.com',expedia:'Expedia',hotels:'Hotels.com'};
-const destinations=['singapore','dubai','las-vegas','dubai','paris','new-york','istanbul','london','maldives','los-angeles','miami','antalya'];
 export function BosAlgoSelect({locale}:{locale:TravelLocale}){
  const t=bosAlgoSelectCopy[locale];
  const [comparisons,setComparisons]=useState<BosAlgoComparison[]>([]);
@@ -32,7 +30,7 @@ export function BosAlgoSelect({locale}:{locale:TravelLocale}){
    return <article key={hotel.key} className={styles.card}>
     <div className={styles.visual}>{hotel.image?<img src={hotel.image} alt={hotel.name} className={styles.image} loading="lazy" width={640} height={480}/>:<span className={styles.monogram} aria-label={t.noImage}>{hotel.name.split(' ').filter(s=>!['The','Al'].includes(s)).slice(0,2).map(s=>s[0]).join('')}</span>}</div>
     <div className={styles.body}>
-     <p className={styles.city}>{nativeTravelName(destinations[index],locale,hotel.city)}</p>
+     <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
      <h3 className={styles.name}>{hotel.name}</h3>
      {q?<div className={styles.details}>
       <p>{q.checkin} → {q.checkout} · 1 {t.room} · {q.adults} {t.adults}{q.childrenAges.length?` · ${q.childrenAges.length} ${t.children} (${q.childrenAges.join(', ')})`:''}</p>

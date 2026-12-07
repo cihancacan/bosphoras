@@ -12,3 +12,16 @@ export const bosAlgoSelectCopy:Record<TravelLocale,Copy>={
  ar:{title:'عناوين استثنائية. إقامتك القادمة.',intro:'اثنا عشر فندقاً مميزاً اخترناها حول العالم.',action:'تحقق من التوفر',fallback:'اختر تواريخك لاكتشاف الأسعار.',noImage:'عنوان يستحق الاكتشاف',total:'إجمالي الإقامة',checked:'تم التحقق في',versus:'مقارنة مع',saving:'توفير تم التحقق منه',conditions:'شروط الإقامة',adults:'بالغين',children:'أطفال',room:'غرفة',taxes:'تشمل الضرائب والرسوم الإلزامية',refundable:'قابل للاسترداد وفق الشروط أدناه',nonrefundable:'غير قابل للاسترداد',board:'نظام الوجبات',payment:'الدفع',market:'السوق / الجنسية'},
  zh:{title:'非凡酒店，开启下一段旅程。',intro:'精选五洲十二家标志性酒店。',action:'查看空房',fallback:'选择入住日期，探索房价。',noImage:'探索非凡之所',total:'住宿总价',checked:'核实时间',versus:'对比平台',saving:'已核实节省金额',conditions:'住宿条件',adults:'成人',children:'儿童',room:'间客房',taxes:'包含必付税费',refundable:'可按以下条款退款',nonrefundable:'不可退款',board:'餐食',payment:'付款',market:'市场 / 国籍'},
 };
+
+export const bosAlgoSelectCities:Record<TravelLocale,readonly string[]>={
+ fr:['Singapour','Dubaï','Las Vegas','Dubaï','Paris','New York','Istanbul','Londres','Maldives · Noonu','Beverly Hills','Miami Beach','Belek'],
+ en:['Singapore','Dubai','Las Vegas','Dubai','Paris','New York','Istanbul','London','Maldives · Noonu','Beverly Hills','Miami Beach','Belek'],
+ de:['Singapur','Dubai','Las Vegas','Dubai','Paris','New York','Istanbul','London','Malediven · Noonu','Beverly Hills','Miami Beach','Belek'],
+ tr:['Singapur','Dubai','Las Vegas','Dubai','Paris','New York','İstanbul','Londra','Maldivler · Noonu','Beverly Hills','Miami Beach','Belek'],
+ es:['Singapur','Dubái','Las Vegas','Dubái','París','Nueva York','Estambul','Londres','Maldivas · Noonu','Beverly Hills','Miami Beach','Belek'],
+ it:['Singapore','Dubai','Las Vegas','Dubai','Parigi','New York','Istanbul','Londra','Maldive · Noonu','Beverly Hills','Miami Beach','Belek'],
+ pt:['Singapura','Dubai','Las Vegas','Dubai','Paris','Nova York','Istambul','Londres','Maldivas · Noonu','Beverly Hills','Miami Beach','Belek'],
+ ru:['Сингапур','Дубай','Лас-Вегас','Дубай','Париж','Нью-Йорк','Стамбул','Лондон','Мальдивы · Ноону','Беверли-Хиллз','Майами-Бич','Белек'],
+ ar:['سنغافورة','دبي','لاس فيغاس','دبي','باريس','نيويورك','إسطنبول','لندن','المالديف · نونو','بيفرلي هيلز','ميامي بيتش','بيليك'],
+ zh:['新加坡','迪拜','拉斯维加斯','迪拜','巴黎','纽约','伊斯坦布尔','伦敦','马尔代夫 · 诺努','比佛利山庄','迈阿密海滩','贝莱克'],
+};

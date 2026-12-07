@@ -94,11 +94,16 @@
     ],
     "city": "New York",
     "country": "US",
-    "hotelId": null,
+    "hotelId": "lp19b62",
     "addressPattern": "fifth|5th|central park",
     "image": null,
     "lookupName": "The Plaza",
-    "candidateHotelId": "lp19b62"
+    "verifiedAt": "2026-12-07T09:40:42.220Z",
+    "identityEvidence": {
+      "name": "The Plaza, A Fairmont Hotel",
+      "country": "us",
+      "address": "768 5th Avenue"
+    }
   },
   {
     "key": "peninsula-istanbul",
@@ -171,11 +176,16 @@
     ],
     "city": "Miami Beach",
     "country": "US",
-    "hotelId": null,
+    "hotelId": "lp3a64c",
     "addressPattern": "4441|collins",
     "image": null,
     "lookupName": "Fontainebleau",
-    "candidateHotelId": "lp3a64c"
+    "verifiedAt": "2026-12-07T09:40:42.220Z",
+    "identityEvidence": {
+      "name": "Fontainebleau Miami Beach",
+      "country": "us",
+      "address": "4441 Collins Avenue"
+    }
   },
   {
     "key": "maxx-royal-belek",
