@@ -1,0 +1,13 @@
+.preferences.preferences{position:fixed;bottom:12px;left:12px;z-index:90;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#334155;padding:8px 12px;font-size:12px;min-height:36px;box-shadow:0 1px 3px #0001;cursor:pointer}
+.panel.panel{position:fixed;inset:auto 12px 12px;z-index:100;margin:0 auto;max-width:672px;max-height:85vh;overflow:auto;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#1e293b;padding:24px;box-shadow:0 16px 48px #0003;text-align:start;font-family:inherit}
+.panel h2{font-size:18px;line-height:1.4;font-weight:600;margin:0 0 8px;color:#193344}
+.panel p{font-size:14px;line-height:1.65;margin:0 0 4px}
+.panel a{font-size:14px;text-decoration:underline;color:#193344}
+.choices{display:grid;gap:12px;margin:18px 0;font-size:14px}
+.choices label{display:flex;align-items:center;gap:12px;cursor:pointer}
+.choices input{width:18px;height:18px;flex-shrink:0;accent-color:#193344}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{min-height:44px;border:1px solid #526477;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;font-family:inherit;line-height:1.4;color:#193344;background:#fff;cursor:pointer;flex:1}
+.actions button:last-child{background:#193344;color:#fff}
+.panel button:focus-visible,.panel a:focus-visible,.preferences:focus-visible{outline:2px solid #bf0d51;outline-offset:3px}
+@media(max-width:480px){.panel.panel{padding:18px}.actions button{flex-basis:calc(50% - 8px)}.actions button:last-child{flex-basis:100%}}
