@@ -1,0 +1,20 @@
+{
+  "source": "booking.bosphoras.com",
+  "checkin": "2026-12-21",
+  "checkout": "2026-12-23",
+  "currency": "EUR",
+  "adults": 2,
+  "displayUntil": "2026-12-13T21:00:00Z",
+  "rates": [
+    {"hotelId":"lp52e1e","room":"Sands Premier King","board":"roomOnly","freeCancellationBefore":"2026-12-18","shownStayEuros":1941,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:05:34Z"},
+    {"hotelId":"lp1d30e","room":"Premier King","board":"roomOnly","freeCancellationBefore":"2026-12-16","shownStayEuros":242,"additionalFeesEuros":102,"checkedAt":"2026-12-07T10:06:13Z"},
+    {"hotelId":"lp6556acf7","room":"Seascape King","board":"breakfast","freeCancellationBefore":null,"shownStayEuros":2101,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:07:08Z"},
+    {"hotelId":"lp1aaee","room":"Superior Room","board":"roomOnly","freeCancellationBefore":"2026-12-16","shownStayEuros":6338,"additionalFeesEuros":24,"checkedAt":"2026-12-07T10:06:11Z"},
+    {"hotelId":"lp19b62","room":"Plaza Room","board":"breakfast","freeCancellationBefore":null,"shownStayEuros":6444,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:07:07Z"},
+    {"hotelId":"lp6558f17c","room":"Superior Room, 1 King Bed","board":"roomOnly","freeCancellationBefore":null,"shownStayEuros":1394,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:06:40Z"},
+    {"hotelId":"lp2a32f","room":"Deluxe King","board":"roomOnly","freeCancellationBefore":null,"shownStayEuros":2093,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:06:39Z"},
+    {"hotelId":"lp1e498","room":"Superior Room","board":"roomOnly","freeCancellationBefore":"2026-12-18","shownStayEuros":2651,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:06:41Z"},
+    {"hotelId":"lp3a64c","room":"Deluxe Bayview Room, King Bed","board":"roomOnly","freeCancellationBefore":"2026-12-13","shownStayEuros":594,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:06:43Z"},
+    {"hotelId":"lp77b33","room":"Family Terrace Suite","board":"breakfast","freeCancellationBefore":null,"shownStayEuros":2845,"additionalFeesEuros":0,"checkedAt":"2026-12-07T10:06:39Z"}
+  ]
+}

@@ -20,3 +20,5 @@
 @media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3rem;}.section{padding-top:2.5rem;}}
 @media(max-width:380px){.grid{gap:.6rem;}.body{padding:.75rem;}.name{font-size:1.05rem;}.action{font-size:.7rem;}}
 @media(prefers-reduced-motion:reduce){.image{transition:none;}.card:hover .image{transform:none;}}
+.observedRate {display:grid;gap:.24rem;margin:0 0 .75rem;font-variant-numeric:tabular-nums;}
+.observedDate {margin-top:.28rem;font-size:.7rem;line-height:1.45;color:#536575;overflow-wrap:anywhere;}

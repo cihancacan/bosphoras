@@ -1,7 +1,7 @@
 import type {TravelLocale} from './i18n';
-import type {BosAlgoComparison} from './bosAlgoCompare';
+type BookingStay = { hotelId: string; checkin: string; checkout: string; currency: string; adults: number; childrenAges: number[] };
 /** Same supplier hotel route and occupancy encoding as the existing white-label handoff. */
-export function bosAlgoBookingHref(hotelId:string|null,locale:TravelLocale,quote?:BosAlgoComparison):string {
+export function bosAlgoBookingHref(hotelId:string|null,locale:TravelLocale,quote?:BookingStay):string {
  const url=new URL(hotelId?`/hotels/${hotelId}`:'/','https://booking.bosphoras.com');
  url.searchParams.set('language',locale);url.searchParams.set('currency',quote?.currency||'EUR');
  url.searchParams.set('clientReference','bosphoras_bosalgo_select');
