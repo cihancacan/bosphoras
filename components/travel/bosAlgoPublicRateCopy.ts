@@ -30,14 +30,14 @@ type CardCopy = {
 };
 
 export const bosAlgoCardCopy: Record<TravelLocale, CardCopy> = {
-  fr: { nightly: 'par nuit en moyenne', freeCancellation: 'Annulation gratuite', photo: 'Photo', resized: 'Photo redimensionnée et recadrée à l’affichage' },
-  en: { nightly: 'average per night', freeCancellation: 'Free cancellation', photo: 'Photo', resized: 'Resized and cropped for display' },
-  de: { nightly: 'durchschnittlich pro Nacht', freeCancellation: 'Kostenlose Stornierung', photo: 'Foto', resized: 'Für die Anzeige skaliert und zugeschnitten' },
-  tr: { nightly: 'gecelik ortalama', freeCancellation: 'Ücretsiz iptal', photo: 'Fotoğraf', resized: 'Görüntüleme için yeniden boyutlandırıldı ve kırpıldı' },
-  es: { nightly: 'por noche de media', freeCancellation: 'Cancelación gratuita', photo: 'Foto', resized: 'Redimensionada y recortada para su visualización' },
-  it: { nightly: 'in media a notte', freeCancellation: 'Cancellazione gratuita', photo: 'Foto', resized: 'Ridimensionata e ritagliata per la visualizzazione' },
-  pt: { nightly: 'em média por noite', freeCancellation: 'Cancelamento gratuito', photo: 'Foto', resized: 'Redimensionada e recortada para exibição' },
-  ru: { nightly: 'в среднем за ночь', freeCancellation: 'Бесплатная отмена', photo: 'Фото', resized: 'Размер и кадрирование изменены для показа' },
-  ar: { nightly: 'متوسط السعر لليلة', freeCancellation: 'إلغاء مجاني', photo: 'الصورة', resized: 'تم تغيير حجم الصورة واقتصاصها للعرض' },
-  zh: { nightly: '平均每晚', freeCancellation: '免费取消', photo: '照片', resized: '已缩放并裁剪以供展示' },
+  fr: { nightly: '/ nuit', freeCancellation: 'Annulation gratuite', photo: 'Photo', resized: 'Photo redimensionnée et recadrée à l’affichage' },
+  en: { nightly: '/ night', freeCancellation: 'Free cancellation', photo: 'Photo', resized: 'Resized and cropped for display' },
+  de: { nightly: '/ Nacht', freeCancellation: 'Kostenlose Stornierung', photo: 'Foto', resized: 'Für die Anzeige skaliert und zugeschnitten' },
+  tr: { nightly: '/ gece', freeCancellation: 'Ücretsiz iptal', photo: 'Fotoğraf', resized: 'Görüntüleme için yeniden boyutlandırıldı ve kırpıldı' },
+  es: { nightly: '/ noche', freeCancellation: 'Cancelación gratuita', photo: 'Foto', resized: 'Redimensionada y recortada para su visualización' },
+  it: { nightly: '/ notte', freeCancellation: 'Cancellazione gratuita', photo: 'Foto', resized: 'Ridimensionata e ritagliata per la visualizzazione' },
+  pt: { nightly: '/ noite', freeCancellation: 'Cancelamento gratuito', photo: 'Foto', resized: 'Redimensionada e recortada para exibição' },
+  ru: { nightly: '/ ночь', freeCancellation: 'Бесплатная отмена', photo: 'Фото', resized: 'Размер и кадрирование изменены для показа' },
+  ar: { nightly: '/ ليلة', freeCancellation: 'إلغاء مجاني', photo: 'الصورة', resized: 'تم تغيير حجم الصورة واقتصاصها للعرض' },
+  zh: { nightly: '/ 晚', freeCancellation: '免费取消', photo: '照片', resized: '已缩放并裁剪以供展示' },
 };

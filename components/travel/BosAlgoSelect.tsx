@@ -149,6 +149,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                     <strong className={styles.price}>
                       <span className="sr-only">{currencyCopy.after} </span><bdi>{nightlyPrice}</bdi>
                     </strong>
+                    <span style={{ whiteSpace: 'nowrap' }}>{labels.nightly}</span>
                   </p>
                   {(freeCancellation || breakfast) && (
                     <ul className={styles.benefits}>
