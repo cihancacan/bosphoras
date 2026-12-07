@@ -24,7 +24,7 @@ function matches(h,d){
 (async()=>{
  if(!key) report.hotels=hotels.map(h=>({key:h.key,name:h.name,hotelId:h.hotelId,status:'not_reverified_missing_server_credential'}));
  if(key) for(const h of hotels){
-  let id=h.hotelId;let lookupHttp;
+  let id=h.hotelId||h.candidateHotelId;let lookupHttp;
   if(!id){
    const list=await request('/data/hotels',{countryCode:h.country,cityName:h.city,hotelName:h.lookupName||h.name,limit:20,language:'en'});lookupHttp=list.http;
    let candidates=Array.isArray(list.body?.data)?list.body.data:[];

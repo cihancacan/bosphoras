@@ -89,14 +89,16 @@
       "The Plaza",
       "The Plaza Hotel",
       "The Plaza - A Fairmont Managed Hotel",
-      "The Plaza, A Fairmont Managed Hotel"
+      "The Plaza, A Fairmont Managed Hotel",
+      "The Plaza, A Fairmont Hotel"
     ],
     "city": "New York",
     "country": "US",
     "hotelId": null,
     "addressPattern": "fifth|5th|central park",
     "image": null,
-    "lookupName": "The Plaza"
+    "lookupName": "The Plaza",
+    "candidateHotelId": "lp19b62"
   },
   {
     "key": "peninsula-istanbul",
@@ -172,7 +174,8 @@
     "hotelId": null,
     "addressPattern": "4441|collins",
     "image": null,
-    "lookupName": "Fontainebleau"
+    "lookupName": "Fontainebleau",
+    "candidateHotelId": "lp3a64c"
   },
   {
     "key": "maxx-royal-belek",
