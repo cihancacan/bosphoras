@@ -26,7 +26,7 @@
 .calendarPopover,
 .travelersPopover,
 .cabinMenu {
-  z-index: 45;
+  z-index: 160;
   box-sizing: border-box;
   max-width: calc(100vw - 24px);
   border: 1px solid #dce3e9;
@@ -238,3 +238,7 @@
   .mobileCabinOption { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 58px; text-align: start; padding: 12px 4px; border-bottom: 1px solid #edf0f2; font-size: 15px; font-weight: 600; }
   .mobileCabinOption svg { color: #BF0D51; }
 }
+
+/* Portaled occupancy popovers and dialogs must not inherit the hero's visibility/stacking state. */
+.travelersPopover { max-height: min(460px, var(--radix-popover-content-available-height, 65vh)); visibility: visible; }
+.mobileFlightDialog[open] { visibility: visible; }

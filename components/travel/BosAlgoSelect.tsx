@@ -105,8 +105,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
   const orderedHotels = hotels.map((hotel,index)=>({hotel,index})).sort((a,b)=>(priority.indexOf(a.hotel.key)<0?priority.length+a.index:priority.indexOf(a.hotel.key))-(priority.indexOf(b.hotel.key)<0?priority.length+b.index:priority.indexOf(b.hotel.key)));
   return (
     <section id="bosalgo-select" aria-labelledby="bosalgo-select-title" className={styles.section} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <p className={styles.eyebrow}>BosAlgo™ Select</p>
-      <h2 id="bosalgo-select-title" className={styles.title}>{t.title}</h2>
+      <p className={styles.eyebrow}>Technology — BosAlgo™ Select</p>
+      <h2 id="bosalgo-select-title" className={styles.title}>{locale==='fr'?<><span className={styles.titleLine}>Des hôtels d’exception.</span>{' '}<span className={styles.titleLine}>Des prix exceptionnels.</span></>:t.title}</h2>
       <p className={styles.intro}>{t.intro}</p>
       {sharedStay && <p className={styles.stayContext}>{date.formatRange(new Date(sharedStay.checkin),new Date(sharedStay.checkout))} · 1 {t.room} · {sharedStay.adults} {t.adults}</p>}
       <BosAlgoCurrencyPicker

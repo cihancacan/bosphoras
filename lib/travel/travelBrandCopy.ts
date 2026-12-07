@@ -3,7 +3,7 @@ import type {TravelLocale} from '@/lib/travel/i18n';
 export const travelBrandCopy:Record<TravelLocale,readonly [string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string]> = {
   "fr": [
     "Même hôtel. Mêmes conditions. Pourquoi payer plus ?",
-    "Des hôtels d’exception. Des prix d’exception.",
+    "Des hôtels d’exception. Des prix exceptionnels.",
     "Le prestige reste le même. Le prix fait la différence.",
     "Le monde n’attend que vous",
     "Des destinations extraordinaires",

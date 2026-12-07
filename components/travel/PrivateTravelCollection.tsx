@@ -458,6 +458,8 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
   const hasOrigin=isTransport;
   const hasDestination=!isCar||!returnSame;
   const searchHasPopovers=showHotelSearch||showNuiteeFlightSearch;
+  const introParts=collectionIntroductions[locale].match(/^(.+?[:：])\s*(.+)$/u);
+  const comparisonParts=travelBrandCopy[locale][0].match(/^(.+?[.。]\s*.+?[.。])\s*(.+)$/u);
 
   return (
     <div ref={travelPage} lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className={`${raleway.variable} ${presentation.page}`}>
@@ -477,7 +479,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
                 <span className="block">{travelCollectionTitleLines[locale][0]}</span>{' '}
                 <span className="block text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
               </h1>
-              <p className="mt-3 max-w-[790px] text-sm leading-5 text-white md:text-base md:leading-6">{collectionIntroductions[locale]}</p>
+              <p className="mt-3 max-w-[790px] text-[13px] leading-5 text-white sm:text-sm md:text-base md:leading-6">{introParts?<><span className="block md:inline">{introParts[1]}</span>{' '}<span className="block md:inline">{introParts[2]}</span></>:collectionIntroductions[locale]}</p>
             </div>
 
             <div className={'rounded-2xl border border-[#e2e9ee] bg-white shadow-[0_18px_55px_rgba(20,49,70,0.08)] '+
@@ -798,7 +800,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
               </div>
             </div>
 
-            <div className="mt-4 flex justify-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Cpu size={17} aria-hidden="true"/>{travelBrandCopy[locale][0]}<ArrowRight size={15} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
+            <div className="mt-4 flex justify-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Cpu size={17} className="shrink-0" aria-hidden="true"/><span className="text-center leading-snug">{comparisonParts?<><span className="block md:inline">{comparisonParts[1]}</span>{' '}<span className="block md:inline">{comparisonParts[2]}</span></>:travelBrandCopy[locale][0]}</span><ArrowRight size={15} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
             {collectionBookingEnabled&&<TravelTrust locale={locale}/>}
             {collectionBookingEnabled&&enableBosAlgoSelect&&<BosAlgoSelect locale={locale}/>}
 

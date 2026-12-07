@@ -74,20 +74,16 @@ export function FlightSearchTravelers({ french, passengers, onChange, fieldClass
           </button>
   </>;
 
+  const trigger = <button type="button" className="block w-full text-start" aria-expanded={open} onClick={mobile?()=>setOpen(true):undefined}><span className={labelClass}><UsersRound size={15} aria-hidden="true"/>{label}</span><span className={fieldClass + ' flex items-center justify-between gap-2'}>{total} {count}<ChevronDown size={15} aria-hidden="true"/></span></button>;
   return (
     <div className="min-w-0">
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger asChild>
-          <button type="button" className="block w-full text-start">
-            <span className={labelClass}><UsersRound size={15} aria-hidden="true"/>{label}</span>
-            <span className={fieldClass + ' flex items-center justify-between gap-2'}>{total} {count}<ChevronDown size={15} aria-hidden="true"/></span>
-          </button>
-        </Popover.Trigger>
-        {!mobile && <Popover.Content align="start" sideOffset={7} collisionPadding={12} aria-label={label} className={s.travelersPopover}>
+      {mobile?trigger:<Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+        <Popover.Portal><Popover.Content align="start" sideOffset={7} collisionPadding={12} aria-label={label} className={s.travelersPopover}>
           <div className={s.mobilePickerHeading}><span>{label}</span><Popover.Close className={s.mobilePickerClose} aria-label={french ? 'Fermer' : 'Close'}><X size={22} aria-hidden="true"/></Popover.Close></div>
           {controls}
-        </Popover.Content>}
-      </Popover.Root>
+        </Popover.Content></Popover.Portal>
+      </Popover.Root>}
       {mobile && <MobileFlightPicker open={open} title={label} onClose={()=>setOpen(false)}><div className={s.mobileTravelerControls}>{controls}</div></MobileFlightPicker>}
     </div>
   );
