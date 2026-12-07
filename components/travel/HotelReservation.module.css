@@ -382,7 +382,9 @@
 .nativeLabel svg { flex-shrink:0; }
 .nativeField { display:flex; align-items:center; justify-content:space-between; gap:6px; box-sizing:border-box; width:100%; min-width:0; min-height:56px; padding:0 12px; border:1px solid #dde5eb; border-radius:11px; background:white; color:#172c3c; font-family:inherit; font-size:14px; font-weight:550; text-align:start; }
 .nativeField:focus { outline:2px solid #BF0D51; outline-offset:-1px; }
-.nativeGuestButton { display:block; text-align:start; width:100%; min-width:0; }
+.nativeGuestButton { display:block; text-align:start; width:100%; min-width:0; cursor:pointer; }
+.nativeGuestButton .nativeField > span { min-width:0; }
+.nativeGuestButton .nativeField > svg { flex-shrink:0; }
 .nativeSubmit { display:flex; justify-content:center; align-items:center; gap:8px; min-height:56px; border-radius:10px; border:0; background:#BF0D51; color:white; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
 .nativeSubmit:disabled { opacity:.65; cursor:wait; }
 .nativeError { grid-column:1/-1; font-size:13px; color:#a23121; }

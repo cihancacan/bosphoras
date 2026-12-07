@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import * as Popover from '@radix-ui/react-popover';
 import { BedDouble, Building2, MapPin, Search, UsersRound, ChevronDown, Minus, Plus, X } from 'lucide-react';
 import { addDays, format } from 'date-fns';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
@@ -9,9 +8,8 @@ import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import { FlightSearchDateField } from './FlightSearchDateField';
-import { MobileFlightPicker, useMobileFlightPicker } from './MobileFlightPicker';
+import { GuestPicker } from './GuestPicker';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
-import layout from './TravelCollectionPresentation.module.css';
 import s from './HotelReservation.module.css';
 
 type Prediction = {place_id: string; description: string; types?: string[]; structured_formatting?: {main_text?: string; secondary_text?: string}};
@@ -32,7 +30,6 @@ const words:Record<TravelLocale, string[]> = {
 export function CompactHotelSearch({locale,busy,onSearch}:{locale:TravelLocale;busy:boolean;onSearch:(place:Prediction,checkin:string,checkout:string,rooms:SearchRoom[])=>void}) {
  const copy=bookingSearchCopy[locale];
  const [destination,arrival,departure,guests,adultsLabel,childrenLabel,roomLabel,addRoom,remove,age,done,close,noResults,searching,hotelLabel,cityLabel]=words[locale];
- const mobile=useMobileFlightPicker();
  const id=useId();
  const input=useRef<HTMLInputElement>(null);
  const blurTimer=useRef<number>();
@@ -82,7 +79,7 @@ export function CompactHotelSearch({locale,busy,onSearch}:{locale:TravelLocale;b
  <button type="button" className={s.nativeSubmit} onClick={()=>{if(rooms.some(r=>r.children.some(a=>a===null))){setError(copy.checkGuests);return;}setGuestOpen(false);}}>{done}</button>
  {error&&<p role="alert" className={s.error}>{error}</p>}
  </div>;
- const guestButton=<button type="button" className={s.nativeGuestButton} aria-expanded={guestOpen} onClick={mobile?()=>setGuestOpen(true):undefined}><span className={s.nativeLabel}><UsersRound size={16}/>{guests}</span><span className={s.nativeField}>{totalGuests} · {rooms.length} {roomLabel}<ChevronDown size={16}/></span></button>;
+ const guestButton=<button type="button" data-travel-guest-trigger="hotel" className={s.nativeGuestButton} aria-haspopup="dialog" aria-expanded={guestOpen} onClick={()=>setGuestOpen(true)}><span className={s.nativeLabel}><UsersRound size={16}/>{guests}</span><span className={s.nativeField}><span>{totalGuests} · {rooms.length} {roomLabel}</span><ChevronDown size={16}/></span></button>;
  const showList=focused&&!selected&&query.trim().length>=3;
  return <form className={s.nativeHotelForm} onSubmit={search}>
    <div data-travel-airport-field className={s.nativePlaceField} onClick={e=>{if(e.target instanceof Element&&!e.target.closest('input,[role="option"]'))input.current?.focus();}}>
@@ -101,7 +98,7 @@ export function CompactHotelSearch({locale,busy,onSearch}:{locale:TravelLocale;b
      </ul>}
    </div>
    <FlightSearchDateField locale={locale} start={checkin} end={checkout} min={today} minimumNights={1} departureLabel={arrival} returnLabel={departure} labelClass={s.nativeLabel} fieldClass={s.nativeField} onChange={(a,b)=>{setCheckin(a);setCheckout(b??'');setError('');}}/>
-   {mobile?<>{guestButton}<MobileFlightPicker open={guestOpen} title={guests} onClose={()=>setGuestOpen(false)}>{controls}</MobileFlightPicker></>:<Popover.Root open={guestOpen} onOpenChange={setGuestOpen}><Popover.Trigger asChild>{guestButton}</Popover.Trigger><Popover.Portal><Popover.Content className={layout.travelersPopover} dir={locale==='ar'?'rtl':'ltr'} align="end" sideOffset={8} collisionPadding={12} aria-label={guests}>{controls}</Popover.Content></Popover.Portal></Popover.Root>}
+   {guestButton}<GuestPicker open={guestOpen} title={guests} closeLabel={close} rtl={locale==='ar'} onClose={()=>setGuestOpen(false)}>{controls}</GuestPicker>
    <button type="submit" className={s.nativeSubmit} disabled={busy}>{busy?<SearchMaskIndicator/>:<Search size={20}/>} {copy.hotelSearch}</button>
    {error&&!guestOpen&&<p role="alert" className={s.nativeError}>{error}</p>}
  </form>;
