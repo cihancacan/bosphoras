@@ -9,6 +9,8 @@ import { ArrowRight, CalendarCheck, Cpu, BedDouble, BookOpenText, ChevronDown, C
 import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles, travelText } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
 import { getNuiteeMemberHref, NUITEE_MANAGE_BOOKINGS_URL } from '@/lib/travel/nuiteeWhiteLabel';
+import { travelBrandCopy } from '@/lib/travel/travelBrandCopy';
+import { whyTravelCopy } from './whyTravelCopy';
 import { TravelNewsletter } from './TravelNewsletter';
 import { institutionalCopy, bookingNavLabels } from './travelInstitutionalCopy';
 import { AnimatedTravelLogo } from './AnimatedTravelLogo';
@@ -41,8 +43,16 @@ const memberActions:Record<TravelLocale,{login:string;register:string}>={
  pt:{login:'Entrar',register:'Criar conta'},it:{login:'Accedi',register:'Registrati'}
 };
 const memberLabels:Record<TravelLocale,string>={
- fr:'Espace membre',en:'My account',ru:'Личный кабинет',ar:'حسابي',de:'Mein Konto',
- tr:'Hesabım',es:'Mi cuenta',zh:'我的账户',pt:'Minha conta',it:'Il mio account'
+  "fr": "Mon espace Bosphoras",
+  "en": "My Bosphoras account",
+  "de": "Mein Bosphoras-Konto",
+  "tr": "Bosphoras hesabım",
+  "es": "Mi cuenta Bosphoras",
+  "it": "Il mio account Bosphoras",
+  "pt": "Minha conta Bosphoras",
+  "ru": "Мой аккаунт Bosphoras",
+  "ar": "حسابي في Bosphoras",
+  "zh": "我的 Bosphoras 账户"
 };
 const keyForLanguage=(loc:TravelLocale)=>(loc==='fr'?'FR':loc==='pt'?'PT-BR':loc.toUpperCase());
 export function bookingPageHref(locale:TravelLocale,service?:string){
@@ -236,7 +246,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
      <div className="min-w-0">
       <h2 className="text-sm font-bold text-[#203b4d]">{brandHeading}</h2>
       <div className="mt-2">
-       <Link className={linkClass} href={home+'#travel-trust-promise'}>{modelLabel}</Link>
+       <Link className={linkClass} href={travelHref(locale,'why-bosphoras')}>{whyTravelCopy[locale][0]}</Link>
        <Link className={linkClass} href={home+'#travel-trust-benefits'}>{benefitsLabel}</Link>
        <Link className={linkClass} href={travelHref(locale,'bosalgo')}>Bosphoras BosAlgo™</Link>
        <Link className={linkClass} href={travelHref(locale,'destinations')}>{t.destinations}</Link>

@@ -168,8 +168,9 @@ console.log('Destinations 89–99 rendered metadata:',renderedRecentTitles.size,
 const {bookingCollectionPaths}=require('../lib/travel/collectionPresentation');
 (async()=>{const headers=await require('../next.config.js').headers();for(const [locale,source] of Object.entries(bookingCollectionPaths)){const rule=headers.find(row=>row.source===source);assert.equal(rule?.headers.find(h=>h.key==='Content-Language')?.value,travelText(locale).hreflang,source);}console.log('Ten canonical booking Content-Language headers verified');})().catch(error=>{console.error(error);process.exitCode=1;});
 
-// Trust messages and links: all ten locales, no unsupported guarantees or payment badge.
+// Trust messages and links: ten localized checkout assurances and booking support.
 const {trustCopy,TravelTrust,TravelTrustPromise,TravelTrustHelp}=require('../components/travel/TravelTrust');
+const {whyTravelCopy}=require('../components/travel/whyTravelCopy');
 const {travelLocaleCodes}=require('../lib/travel/i18n');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 for(const locale of travelLocaleCodes){
@@ -177,7 +178,10 @@ for(const locale of travelLocaleCodes){
  for(const pair of [...t.items,...t.faq])assert.ok(pair.length===2&&pair.every(v=>typeof v==='string'&&v.trim()),locale);
  const bar=renderToStaticMarkup(React.createElement(TravelTrust,{locale}));
  assert.ok(bar.includes('href="#assistance-reservation"'),locale);
- assert.ok(t.items.every(([title])=>bar.includes(title.replace(/&/g,'&amp;'))),locale);
+ const c=whyTravelCopy[locale];assert.equal(c.length,22,locale);
+ for(const i of [3,5,7,9])assert.ok(bar.includes(c[i].replace(/&/g,'&amp;').replace(/'/g,'&#x27;')),locale);
+ assert.ok(bar.includes('why-bosphoras'),locale);
+ assert.ok(bar.includes('Stripe'),locale);
  assert.ok(renderToStaticMarkup(React.createElement(TravelTrustPromise,{locale})).includes('travel-trust-promise'));
  const faq=renderToStaticMarkup(React.createElement(TravelTrustHelp,{locale}));assert.equal((faq.match(/<details/g)||[]).length,3,locale);
 }

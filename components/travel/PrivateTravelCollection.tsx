@@ -10,6 +10,7 @@ import { trackConversion } from '@/lib/conversionAnalytics';
 import { TravelDiscoverySections, type DiscoveryContext } from '@/components/travel/TravelDiscoverySections';
 import { BosphorasTravelHeader, BosphorasTravelFooter } from '@/components/travel/BosphorasTravelChrome';
 import { extraBookingCopy, type ExtraBookingLocale } from '@/components/travel/travelBookingExtraCopy';
+import { travelBrandCopy } from '@/lib/travel/travelBrandCopy';
 import { TravelTrust, BosAlgoHomeSection } from './TravelTrust';
 import { BosAlgoSelect } from './BosAlgoSelect';
 import { NuiteeFlightSearch } from '@/components/travel/NuiteeFlightSearch';
@@ -471,6 +472,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
             style={{backgroundImage:"linear-gradient(180deg,rgba(7,30,45,0.69) 0%,rgba(9,38,53,0.42) 58%,#FAF8F9 100%),url('/images/travel/saint-tropez-premium/destination/saint-tropez-pampelonne-bay.webp')"}}/>
           <div className="container-editorial relative z-10">
             <div className="mb-6 text-center md:mb-8 md:text-start">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] text-[#FFD5E5] md:text-xs"><Cpu size={13} aria-hidden="true"/>BOSALGO™ — INTELLIGENT TRAVEL TECHNOLOGY</p>
               <h1 className="max-w-5xl text-[clamp(19px,6.25vw,26px)] font-bold leading-[1.15] tracking-[-0.035em] text-white drop-shadow-[0_3px_18px_rgba(5,20,30,0.35)] sm:text-[2.5rem] md:text-[3.3rem]">
                 <span className="block">{travelCollectionTitleLines[locale][0]}</span>{' '}
                 <span className="block text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
@@ -796,7 +798,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
               </div>
             </div>
 
-            <div className="mt-4 flex justify-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Cpu size={17} aria-hidden="true"/>{bosAlgoHomeCopy[locale][2]}<ArrowRight size={15} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
+            <div className="mt-4 flex justify-center"><Link href={travelHref(locale,'bosalgo')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#9E0B43] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><Cpu size={17} aria-hidden="true"/>{travelBrandCopy[locale][0]}<ArrowRight size={15} aria-hidden="true" className={locale==='ar'?'rotate-180':''}/></Link></div>
             {collectionBookingEnabled&&<TravelTrust locale={locale}/>}
             {collectionBookingEnabled&&enableBosAlgoSelect&&<BosAlgoSelect locale={locale}/>}
 

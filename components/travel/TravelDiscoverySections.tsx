@@ -1,4 +1,5 @@
 'use client';
+import { travelBrandCopy } from '@/lib/travel/travelBrandCopy';
 import Image from 'next/image';
 import Link from 'next/link';
 import { additionalBookingServicesPaused } from '@/lib/travel/collectionPresentation';
@@ -111,8 +112,8 @@ export function TravelDiscoverySections({locale,context,onSelect}:{
    <div className="container-editorial">
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
      <div className="max-w-[750px]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#577b91]">{t.eyebrow}</p>
-      <h2 id="travel-stories-title" className="mt-2 text-2xl font-semibold text-[#193748] md:text-[2rem]">{story[0]}</h2>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#577b91]">{travelBrandCopy[locale][3]}</p>
+      <h2 id="travel-stories-title" className="mt-2 text-2xl font-semibold text-[#193748] md:text-[2rem]">{context==='stays'?travelBrandCopy[locale][4]:story[0]}</h2>
       {(!additionalBookingServicesPaused||context==='flights')&&<p className="mt-3 text-sm leading-6 text-[#5c7180]">{story[1]}</p>}
      </div>
      <Link href={travelHref(locale,'destinations')} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#006da5] underline underline-offset-4">{t.all}<ArrowRight size={16}/></Link>
@@ -125,7 +126,7 @@ export function TravelDiscoverySections({locale,context,onSelect}:{
         <Image src={p.image} alt={p.name} fill sizes="(max-width: 767px) 50vw, 25vw" className="object-cover transition-transform duration-500 motion-reduce:transform-none group-hover:scale-[1.035]"/>
        </div>
        <div className="p-3.5 md:p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#748b99]">{t.eyebrow}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#748b99]">{travelBrandCopy[locale][3]}</p>
         <h3 className="mt-1 text-base font-semibold text-[#203f50] md:text-lg">{p.name}</h3>
         {!additionalBookingServicesPaused&&<p className="mt-2 line-clamp-3 text-xs leading-5 text-[#5f7380] md:text-sm">{additional?additional.scenes[slug]:p.copy[baseLocale]}</p>}
         <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0073a9] md:text-sm">{t.viewGuide}<ArrowRight size={14}/></span>

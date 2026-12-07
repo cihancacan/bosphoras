@@ -1,3 +1,4 @@
+import { travelBrandCopy } from '@/lib/travel/travelBrandCopy';
 import styles from './SmartRatePage.module.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -930,7 +931,7 @@ export function smartRateMetadata(locale:TravelLocale): Metadata {
 }
 export function SmartRatePage({locale}:{locale:TravelLocale}){
  const t=copy[locale], e=extra[locale], v=engine[locale], m=suite[locale], q=moreFaq[locale], r=refined[locale], k=metricLabels[locale];
- const stages=[{name:'Detect',Icon:Radar,title:m[2],desc:m[3]},{name:'Compare',Icon:Scale,title:m[4],desc:m[5]},{name:'Surface',Icon:Layers3,title:m[6],desc:m[7]},{name:'Lock',Icon:LockKeyhole,title:m[8],desc:m[9]}];
+ const stages=[{name:'Detect',Icon:Radar,title:m[2],desc:travelBrandCopy[locale][10]},{name:'Compare',Icon:Scale,title:m[4],desc:travelBrandCopy[locale][11]},{name:'Surface',Icon:Layers3,title:m[6],desc:travelBrandCopy[locale][12]},{name:'Lock',Icon:LockKeyhole,title:m[8],desc:travelBrandCopy[locale][13]}];
  const faq=[[v[24],v[25]],[e[11],e[12]],[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],[q[6],q[7]],[q[8],r[4]]];
  const href=bookingCollectionPath(locale)+'?service=hotels';
  return <div lang={travelText(locale).hreflang} dir={locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-white text-[#203b4d]">
@@ -942,8 +943,8 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
     <div>
      <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ff91ba]/30 px-4 py-2 text-xs font-semibold tracking-widest text-[#ff91ba]"><Cpu size={16}/> INTELLIGENT TRAVEL PRICING TECHNOLOGY</div>
      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Bosphoras <span className="text-[#ff91ba]">BosAlgo™</span></h1>
-     <h2 className="mt-7 text-2xl font-semibold sm:text-4xl">{e[0]}</h2>
-     <p className="mt-4 max-w-xl text-base leading-8 text-slate-300">{r[1]}</p>
+     <h2 className="mt-7 text-2xl font-semibold sm:text-4xl">{travelBrandCopy[locale][7]}</h2>
+     <p className="mt-4 max-w-xl text-base leading-8 text-slate-300">{travelBrandCopy[locale][8]}</p>
      <div className="mt-5 flex flex-wrap gap-2 text-xs"><span className="rounded-full border border-slate-500 px-3 py-1.5">{q[10]}</span><span className="rounded-full border border-[#ff91ba]/40 px-3 py-1.5 text-[#ff91ba]">{q[11]}</span></div><p className="mt-5 text-xl font-semibold">Data. Intelligence. Precision.</p><p className="mt-2 text-sm text-slate-300">Travel smarter. Pay less.</p>
      <Link href={href} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#BF0D51] px-6 font-semibold text-white hover:bg-[#a30942]">{t[13]}<ArrowRight size={18}/></Link>
     </div>
@@ -968,7 +969,7 @@ export function SmartRatePage({locale}:{locale:TravelLocale}){
   <section className="border-b border-slate-200 bg-[#f8f9fb]">
    <div className="container-editorial py-10">
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-     {[{value:'2.9M+',label:k[0],Icon:BedDouble},{value:'190',label:k[1],Icon:Globe2},{value:'600+',label:k[2],Icon:Plane},{value:'24/7',label:k[3],Icon:Clock3}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p>{value!=='24/7'&&<p className="mt-1 text-xs text-slate-500">{k[5]}</p>}</div>)}
+     {[{value:'2.9M+',label:k[0],Icon:BedDouble},{value:'190',label:k[1],Icon:Globe2},{value:'600+',label:k[2],Icon:Plane},{value:'4',label:locale==='fr'?'Modules technologiques':locale==='en'?'Technology modules':locale==='de'?'Technologiemodule':locale==='tr'?'Teknoloji modülü':locale==='es'?'Módulos tecnológicos':locale==='it'?'Moduli tecnologici':locale==='pt'?'Módulos tecnológicos':locale==='ru'?'Технологических модуля':locale==='ar'?'وحدات تقنية':'技术模块',Icon:Cpu}].map(({value,label,Icon})=><div key={value} className="rounded-2xl border border-slate-200 bg-white p-6"><Icon size={24} className="text-[#BF0D51]"/><p className="mt-4 text-4xl font-bold tracking-tight">{value}</p><p className="mt-2 text-sm text-slate-600">{label}</p>{value!=='4'&&<p className="mt-1 text-xs text-slate-500">{k[5]}</p>}</div>)}
     </div>
 
    </div>

@@ -47,3 +47,5 @@
 .currencyOption:hover,.currencyOption[aria-pressed=true] {background:#f1f4f7;}
 .currencyList {overflow:auto;overscroll-behavior:contain;padding:.2rem;list-style:none;}
 .currencyStatus {font-size:.74rem;}
+
+.stayContext{margin-top:.6rem;font-size:.83rem;color:#364b5b;font-weight:600}.referenceLabel{display:block;font-size:.66rem;color:#536575;font-weight:400;line-height:1.3}.stayTotal{margin:.35rem 0 0;font-size:.75rem;font-weight:650;color:#364b5b;overflow-wrap:anywhere}.feeNote{font-size:.68rem;color:#536575;line-height:1.4}.observedRate>.saving{font-size:.73rem;margin-top:.35rem;line-height:1.4}.price{color:#9e0b43}.action{background:#9e0b43;color:white;border:0;border-radius:.5rem;padding:.55rem .65rem;margin-top:auto}.action:hover{background:#bf0d51}
