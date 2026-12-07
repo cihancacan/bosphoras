@@ -1,0 +1,30 @@
+name: BosAlgo hotel reviews access check
+on:
+  push:
+    branches: [preview/travel-conversion-trust]
+    paths:
+      - '.github/workflows/bosalgo-review-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test hotel content endpoint (read only)
+        env:
+          NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          if (!process.env.NUITEE_API_KEY) { console.log('REVIEWS_AUDIT missing_credential'); process.exit(1); }
+          for (const hotelId of ['lp52e1e','lp1d30e','lp656c3c91']) {
+            const url=new URL('https://api.liteapi.travel/v3.0/data/reviews');
+            url.search=new URLSearchParams({hotelId,limit:'2',timeout:'4'}).toString();
+            try {
+              const r=await fetch(url,{headers:{'X-API-Key':process.env.NUITEE_API_KEY,accept:'application/json'},signal:AbortSignal.timeout(15000),redirect:'error'});
+              const json=r.ok?await r.json():null;
+              const rows=Array.isArray(json?.data)?json.data:[];
+              console.log('REVIEWS_AUDIT '+JSON.stringify({hotelId,http:r.status,total:typeof json?.total==='number'?json.total:null,returned:rows.length,scored:rows.filter(x=>typeof x.averageScore==='number').length,sources:[...new Set(rows.map(x=>typeof x.source==='string'?x.source.slice(0,50):'unknown'))]}));
+            } catch { console.log('REVIEWS_AUDIT '+JSON.stringify({hotelId,error:'request_failed'})); }
+          }
+          JS

@@ -236,7 +236,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
      <div className="min-w-0">
       <h2 className="text-sm font-bold text-[#203b4d]">{brandHeading}</h2>
       <div className="mt-2">
-       <Link className={linkClass} href={home+'#travel-trust-promise'}>{modelLabel}</Link>
+       <Link className={linkClass} href={travelHref(locale,'why-bosphoras')}>{modelLabel}</Link>
        <Link className={linkClass} href={home+'#travel-trust-benefits'}>{benefitsLabel}</Link>
        <Link className={linkClass} href={travelHref(locale,'bosalgo')}>Bosphoras BosAlgo™</Link>
        <Link className={linkClass} href={travelHref(locale,'destinations')}>{t.destinations}</Link>
