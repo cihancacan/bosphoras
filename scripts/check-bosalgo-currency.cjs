@@ -53,3 +53,30 @@ test('weekly stay advances on Monday at midnight in Istanbul, including year rol
   assert.deepEqual([tuesday.checkin,tuesday.checkout],['2027-01-11','2027-01-13']);
   assert.notEqual(monday.day,tuesday.day);
 });
+
+test('production serves reviewed, current Bosphoras rates and honors the launch switch', async () => {
+  const {NextRequest}=require('next/server');
+  const {GET}=require('../app/api/travel/bosalgo-select/route');
+  const saved={env:process.env.VERCEL_ENV,disable:process.env.BOSALGO_SELECT_DISABLED,now:Date.now,fetch:global.fetch};
+  const request=new NextRequest('https://bosphoras.com/api/travel/bosalgo-select?currency=EUR');
+  try {
+    process.env.VERCEL_ENV='production';
+    delete process.env.BOSALGO_SELECT_DISABLED;
+    Date.now=()=>now;
+    global.fetch=async()=>{throw Error('offline');};
+    const response=await GET(request);
+    assert.equal(response.status,200);
+    const rates=await response.json();
+    assert.equal(rates.publicRates.length,12);
+    assert.deepEqual(rates.comparisons,[]);
+    Date.now=()=>Date.parse('2026-12-14T00:00:00Z');
+    assert.deepEqual((await (await GET(request)).json()).publicRates,[]);
+    process.env.BOSALGO_SELECT_DISABLED='true';
+    assert.equal((await GET(request)).status,404);
+  } finally {
+    Date.now=saved.now;
+    global.fetch=saved.fetch;
+    if(saved.env===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=saved.env;
+    if(saved.disable===undefined)delete process.env.BOSALGO_SELECT_DISABLED;else process.env.BOSALGO_SELECT_DISABLED=saved.disable;
+  }
+});

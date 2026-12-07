@@ -4,7 +4,6 @@ on:
     branches: [preview/bosalgo-select-compare]
     paths:
       - scripts/audit-bosalgo-access.cjs
-      - scripts/probe-bosalgo-production.cjs
       - .github/workflows/bosalgo-access-preview.yml
 permissions:
   contents: read
@@ -20,10 +19,6 @@ jobs:
         env:
           NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
         run: node scripts/audit-bosalgo-access.cjs --hotel-keys=rixos-tersane-istanbul,kulm-st-moritz --identity-only
-      - name: Check current prices and licensed gallery metadata
-        env:
-          NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
-        run: node scripts/probe-bosalgo-production.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: bosalgo-sanitized-access-report

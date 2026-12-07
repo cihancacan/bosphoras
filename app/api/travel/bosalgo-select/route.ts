@@ -7,12 +7,13 @@ import { selectBosAlgoPublicRates } from '@/lib/travel/bosAlgoPublicRates';
 import { bosAlgoCurrencies, convertBosAlgoMinor, suggestedBosAlgoCurrency } from '@/lib/travel/bosAlgoCurrency';
 import { bosAlgoExchange } from '@/lib/travel/bosAlgoExchange';
 import { bosAlgoRateWindow, loadBosAlgoRateFeed } from '@/lib/travel/bosAlgoRateFeed';
+import { isBosAlgoSelectEnabled } from '@/lib/travel/bosAlgoSelectLaunch';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  if (process.env.VERCEL_ENV !== 'preview' && process.env.NODE_ENV !== 'development') return new Response(null, { status: 404 });
+  if (!isBosAlgoSelectEnabled()) return new Response(null, { status: 404 });
   const ids = hotels.flatMap(hotel => hotel.hotelId ? [hotel.hotelId] : []);
   const now = Date.now();
   const requested = request.nextUrl.searchParams.get('currency');
@@ -25,8 +26,9 @@ export async function GET(request: NextRequest) {
     rate.checkin === checkin && rate.checkout === checkout && rate.adults === 2 && rate.childrenAges.length === 0;
   const reviewedRates = selectBosAlgoPublicRates(usesFeed ? feed?.publicRates : publicRateSnapshot, ids, now)
     .filter(rate => matchesStay(rate) && (!usesFeed || Date.parse(rate.checkedAt) >= nextRefresh - 86_400_000));
-  const reviewedComparisons = selectBosAlgoComparisons(usesFeed ? feed?.comparisons : comparisonSnapshot, ids, now)
-    .filter(matchesStay);
+  const reviewedComparisons = process.env.VERCEL_ENV === 'production'
+    ? []
+    : selectBosAlgoComparisons(usesFeed ? feed?.comparisons : comparisonSnapshot, ids, now).filter(matchesStay);
   const currencies = exchange ? bosAlgoCurrencies.filter(code => exchange.rates[code]) : ['EUR'];
   const currency = currencies.includes(preferred) ? preferred : 'EUR';
   const convert = (amount: number, from: string) => convertBosAlgoMinor(amount, from, currency, exchange?.rates || {EUR:1});
