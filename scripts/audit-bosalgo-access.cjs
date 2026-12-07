@@ -1,7 +1,9 @@
 /** One-shot server-only read audit. Never logs credentials or raw supplier payloads. */
 'use strict';
 const fs=require('node:fs');
-const hotels=require('../data/travel/bosAlgoSelectHotels.json');
+const allHotels=require('../data/travel/bosAlgoSelectHotels.json');
+const scope=process.argv.find(x=>x.startsWith('--hotel-keys='))?.split('=')[1].split(',');
+const hotels=scope?allHotels.filter(h=>scope.includes(h.key)):allHotels;
 const key=process.env.NUITEE_API_KEY;
 // Re-run only after the existing key is configured; no paid service activation.
 const report={checkedAt:new Date().toISOString(),credentialConfigured:Boolean(key),hotels:[],enrichment:{status:'not_verified',sourcesObserved:[],displayAuthorized:false,comparisonReady:false},priceIndex:'not_called_billable',booking:'not_called'};
@@ -24,18 +26,23 @@ function matches(h,d){
  if(key) for(const h of hotels){
   let id=h.hotelId;let lookupHttp;
   if(!id){
-   const list=await request('/data/hotels',{countryCode:h.country,cityName:h.city,hotelName:h.name,limit:20,language:'en'});lookupHttp=list.http;
-   const candidates=Array.isArray(list.body?.data)?list.body.data:[];
+   const list=await request('/data/hotels',{countryCode:h.country,cityName:h.city,hotelName:h.lookupName||h.name,limit:20,language:'en'});lookupHttp=list.http;
+   let candidates=Array.isArray(list.body?.data)?list.body.data:[];
+   if(!candidates.some(d=>[h.name,...h.aliases||[]].some(n=>norm(n)===norm(d.name)))){
+    const broader=await request('/data/hotels',{countryCode:h.country,hotelName:h.lookupName||h.name,limit:25,language:'en'});
+    if(Array.isArray(broader.body?.data))candidates=broader.body.data;
+   }
+   h.candidates=candidates.slice(0,8).map(d=>({hotelId:d.id,name:d.name,address:d.address,country:d.country,city:d.city}));
    const exact=candidates.filter(d=>[h.name,...h.aliases||[]].some(n=>norm(n)===norm(d.name)));
    if(exact.length===1)id=exact[0].id;
   }
-  if(!id||!/^lp[a-z0-9]+$/i.test(id)){report.hotels.push({key:h.key,name:h.name,status:'unresolved',lookupHttp});continue;}
+  if(!id||!/^lp[a-z0-9]+$/i.test(id)){report.hotels.push({key:h.key,name:h.name,status:'unresolved',lookupHttp,candidates:h.candidates});continue;}
   const detail=await request('/data/hotel',{hotelId:id,language:'en'});const d=detail.body?.data;
   const verified=Boolean(d&&matches(h,d));
   report.hotels.push({key:h.key,name:h.name,hotelId:id,http:detail.http,status:verified?'verified':'requires_review',...(d?{supplierName:d.name,supplierCountry:d.countryCode||d.country,supplierCity:d.city,address:d.address}:{})});
   await new Promise(r=>setTimeout(r,150));
  }
- if(key){
+ if(key&&!process.argv.includes('--identity-only')){
   const ids=report.hotels.filter(h=>h.status==='verified').map(h=>h.hotelId);
   if(ids.length){
    const day=new Date();day.setUTCDate(day.getUTCDate()+45);const checkin=day.toISOString().slice(0,10);day.setUTCDate(day.getUTCDate()+2);const checkout=day.toISOString().slice(0,10);

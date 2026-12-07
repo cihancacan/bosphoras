@@ -18,7 +18,7 @@ jobs:
       - name: Read-only supplier access and identity audit
         env:
           NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
-        run: node scripts/audit-bosalgo-access.cjs
+        run: node scripts/audit-bosalgo-access.cjs --hotel-keys=the-plaza,fontainebleau-miami --identity-only
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: bosalgo-sanitized-access-report

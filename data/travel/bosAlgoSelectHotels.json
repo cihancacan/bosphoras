@@ -6,7 +6,13 @@
     "country": "SG",
     "hotelId": "lp52e1e",
     "addressPattern": "bayfront",
-    "image": "/images/travel/singapore-premium/mbs/mbs-1.webp"
+    "image": "/images/travel/singapore-premium/mbs/mbs-1.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Marina Bay Sands",
+      "country": "sg",
+      "address": "10 Bayfront Avenue"
+    }
   },
   {
     "key": "burj-al-arab",
@@ -17,9 +23,15 @@
     ],
     "city": "Dubai",
     "country": "AE",
-    "hotelId": null,
+    "hotelId": "lp2a16c",
     "addressPattern": "jumeira|umm suq",
-    "image": null
+    "image": null,
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Jumeirah Burj Al Arab Dubai",
+      "country": "ae",
+      "address": "Jumeirah Beach Road, Dubai"
+    }
   },
   {
     "key": "bellagio",
@@ -28,7 +40,13 @@
     "country": "US",
     "hotelId": "lp1d30e",
     "addressPattern": "3600|las vegas boulevard",
-    "image": "/images/travel/las-vegas-premium/bellagio/bellagio-1.webp"
+    "image": "/images/travel/las-vegas-premium/bellagio/bellagio-1.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Bellagio",
+      "country": "us",
+      "address": "3600 Las Vegas Boulevard South"
+    }
   },
   {
     "key": "atlantis-the-royal",
@@ -37,7 +55,13 @@
     "country": "AE",
     "hotelId": "lp6556acf7",
     "addressPattern": "palm|crescent",
-    "image": "/images/travel/dubai-premium/atlantis-the-royal/atlantis-architecture.webp"
+    "image": "/images/travel/dubai-premium/atlantis-the-royal/atlantis-architecture.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Atlantis The Royal",
+      "country": "ae",
+      "address": "Crescent Road East, Palm Jumeirah, Dubai, Dubai"
+    }
   },
   {
     "key": "ritz-paris",
@@ -48,9 +72,15 @@
     ],
     "city": "Paris",
     "country": "FR",
-    "hotelId": null,
+    "hotelId": "lp1aaee",
     "addressPattern": "vendome|vendôme",
-    "image": null
+    "image": null,
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Ritz Paris",
+      "country": "fr",
+      "address": "15 Place Vendôme"
+    }
   },
   {
     "key": "the-plaza",
@@ -58,13 +88,15 @@
     "aliases": [
       "The Plaza",
       "The Plaza Hotel",
-      "The Plaza - A Fairmont Managed Hotel"
+      "The Plaza - A Fairmont Managed Hotel",
+      "The Plaza, A Fairmont Managed Hotel"
     ],
     "city": "New York",
     "country": "US",
     "hotelId": null,
     "addressPattern": "fifth|5th|central park",
-    "image": null
+    "image": null,
+    "lookupName": "The Plaza"
   },
   {
     "key": "peninsula-istanbul",
@@ -73,7 +105,13 @@
     "country": "TR",
     "hotelId": "lp6558f17c",
     "addressPattern": "kemanke|karak",
-    "image": "/images/Peninsula.pool.andwiew.jpg"
+    "image": "/images/Peninsula.pool.andwiew.jpg",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "The Peninsula Istanbul",
+      "country": "tr",
+      "address": "Karakoy, Kemankes Karamustafapasa Mah., Kemankes Caddesi N 34, Beyoglu, Istanbul"
+    }
   },
   {
     "key": "savoy-london",
@@ -82,7 +120,13 @@
     "country": "GB",
     "hotelId": "lp2a32f",
     "addressPattern": "strand",
-    "image": "/images/travel/london-premium/savoy/savoy-1.webp"
+    "image": "/images/travel/london-premium/savoy/savoy-1.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "The Savoy",
+      "country": "gb",
+      "address": "Strand"
+    }
   },
   {
     "key": "soneva-jani",
@@ -91,7 +135,13 @@
     "country": "MV",
     "hotelId": "lp9218d",
     "addressPattern": "medhufaru|noonu",
-    "image": "/images/travel/maldives-premium/soneva-jani/overwater-lagoon.webp"
+    "image": "/images/travel/maldives-premium/soneva-jani/overwater-lagoon.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Soneva Jani",
+      "country": "mv",
+      "address": "Medhufaru Island"
+    }
   },
   {
     "key": "beverly-hills-hotel",
@@ -103,7 +153,13 @@
     "country": "US",
     "hotelId": "lp1e498",
     "addressPattern": "sunset",
-    "image": "/images/travel/los-angeles-premium/beverly-hills/view-1.webp"
+    "image": "/images/travel/los-angeles-premium/beverly-hills/view-1.webp",
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "The Beverly Hills Hotel",
+      "country": "us",
+      "address": "9641 Sunset Blvd, Beverly Hills, California, 90210"
+    }
   },
   {
     "key": "fontainebleau-miami",
@@ -115,7 +171,8 @@
     "country": "US",
     "hotelId": null,
     "addressPattern": "4441|collins",
-    "image": null
+    "image": null,
+    "lookupName": "Fontainebleau"
   },
   {
     "key": "maxx-royal-belek",
@@ -126,8 +183,14 @@
     ],
     "city": "Belek",
     "country": "TR",
-    "hotelId": null,
+    "hotelId": "lp77b33",
     "addressPattern": "belek|iskele|kele",
-    "image": null
+    "image": null,
+    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "identityEvidence": {
+      "name": "Maxx Royal Belek Golf Resort",
+      "country": "tr",
+      "address": "İskele Mevkii, Serik, Antalya"
+    }
   }
 ]
