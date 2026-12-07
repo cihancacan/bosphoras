@@ -25,10 +25,16 @@
 .information summary:hover,.information[open] summary {background:#edf1f5;color:#1f3445;}
 .information summary:focus-visible,.action:focus-visible {outline:2px solid #9e0b43;outline-offset:2px;}
 .details {display:grid;gap:.3rem;background:#f4f6f8;padding:.7rem;margin:0 0 .75rem;border-radius:.55rem;font-size:.73rem;line-height:1.5;color:#364b5b;overflow-wrap:anywhere;}
-.photoCredit {padding-top:.15rem;color:#465967;}
-.photoCredit a {text-decoration:underline;text-underline-offset:2px;}
 .saving {color:#215347;font-weight:600;}
 .action {margin-top:auto;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-size:.76rem;font-weight:650;color:#9e0b43;border-top:1px solid #e7ebef;padding-top:.55rem;}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3rem;}.section{padding-top:2.5rem;}}
 @media(max-width:420px){.grid{gap:.65rem;}.body{padding:.75rem;}.name{font-size:1rem;}.action{font-size:.71rem;}.information summary{inset-block-start:.2rem;inset-inline-end:.15rem;}}
 @media(prefers-reduced-motion:reduce){.image{transition:none;}.card:hover .image{transform:none;}}
+
+.currencyBar {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:1rem;font-size:.8rem;color:#465967;}
+.currencyBar select {min-height:44px;max-width:100%;width:20rem;border:1px solid #d4dce2;border-radius:.5rem;background:white;padding:.5rem;color:#203343;}
+.currencyBar select:focus-visible {outline:2px solid #9e0b43;outline-offset:2px;}
+.currencyBar [role=status] {font-size:.72rem;}
+.reference {color:#66737e;font-size:.85rem;line-height:1.4;font-variant-numeric:tabular-nums;}
+.attribution {margin-top:1rem;font-size:.65rem;color:#66737e;}
+.attribution a {text-decoration:underline;}

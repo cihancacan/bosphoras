@@ -6,7 +6,7 @@ Checked 7 December 2026. Branch: `preview/bosalgo-select-compare`. No production
 
 The owner configured the existing Production PRIVATE key as the repository Actions secret NUITEE_API_KEY. The agent did not reveal or copy the key. Authenticated supplier requests now succeed (HTTP 200), exclusively on the server runner. All twelve hotel identities are verified by supplier name, country and address.
 
-The bounded rates probe returned eight offers for 21–23 January 2027, one room, two adults, EUR, French nationality. It provided no named public-platform source evidence. **This is not proof that enrichment is disabled, and it does not establish Booking.com, Expedia or Hotels.com display rights.** No prices were released. The reviewed quote/authorization store stays empty.
+The bounded rates probe returned eight offers for 21–23 January 2027, one room, two adults, EUR, French nationality. It provided no named public-platform source evidence. **This is not proof that enrichment is disabled, and it does not establish Booking.com, Expedia or Hotels.com display rights.** No competitor prices were released. The reviewed comparison quote/authorization store stays empty. Separate dated own-store observations are now shown in preview as described below.
 
 Evidence: [authenticated access run](https://github.com/cihancacan/bosphoras/actions/runs/47791397081) and [final exact-property verification](https://github.com/cihancacan/bosphoras/actions/runs/47792357741). The first attempt had no runner credential; the later authenticated run supersedes that access result. The API tests use only hotel content and one bounded hotel-rates request. No booking/prebook, markup change, paid Price Index request, subscription activation or recurring schedule was performed. Raw rate responses are not retained.
 
@@ -44,23 +44,33 @@ All twelve IDs below were checked against authenticated hotel-detail API respons
 | Fontainebleau Miami Beach | lp3a64c | No |
 | Maxx Royal Belek | lp77b33 | No |
 
-Fontainebleau Las Vegas, Maxx Royal Kemer/Bodrum, other Ritz hotels and other Peninsula hotels are deliberately excluded as matches. Five cards use a neutral monogram, never a photograph of another property. Seven photos reuse the repository's exact-property files. Existing private-preview photo rights restrictions remain; production enablement requires review.
+Fontainebleau Las Vegas, Maxx Royal Kemer/Bodrum, other Ritz hotels and other Peninsula hotels are deliberately excluded as matches. All twelve cards now have exterior photographs. Existing exact-property photos are reused where possible, with five credited Commons exterior photos and a supplier exterior for Burj Al Arab. Existing private-preview photo rights restrictions remain; production enablement requires review.
 
 ## Preview behavior and comparison gate
 
 - The section appears immediately after reassurance in the existing booking homepage, with 4 desktop / 2 mobile cards, all 12 hotels, ten complete locale dictionaries and Arabic RTL.
 - All twelve verified hotel IDs link directly to their property on `booking.bosphoras.com`. The generic fallback remains available for any future unresolved identity.
-- No price or competitor claim is currently released: the reviewed server snapshot has no authorizations and no quotes. Failure, timeout and unavailable credentials keep the editorial fallback.
+- Ten dated own-store offers for 21–23 December 2026, one room/two adults, are shown until their observed/cancellation/display expiry. Burj Al Arab and Soneva Jani retain fallback. No competitor claim is released: the comparison snapshot has no authorizations or quotes.
 - The server gate requires exact hotel/room mapping, dates, room occupancy and child ages, board, bed, view, currency, nationality/market, payment and complete cancellation schedule. Mandatory taxes/fees must be included, the rate must permit public display, and the selling floor must be respected. Missing/unknown data suppresses comparisons.
 - Authorized quotes must be under 15 minutes old, unexpired, no more than 5 minutes apart, and within source permission expiry. The lowest eligible comparator is used. A competitor that is cheaper produces no positive saving claim.
-- Displayed amounts would be whole-stay totals with dates, occupancy, conditions and verification time. Booking links preserve dates, currency and occupancy. They do not promise that an observed room is held for checkout.
-- No supplier call occurs on page view. The endpoint reads reviewed server-only data and emits only filtered display fields with `no-store`; client timers remove expired prices. There is no public quote-ingestion endpoint and no scheduled updater.
+- Cards show average nightly amounts; whole-stay totals, dates, occupancy, conditions and verification time are available in the information disclosure. Booking links preserve dates, currency and occupancy. They do not promise that an observed room is held for checkout.
+- No supplier call occurs on page view. The endpoint reads reviewed server-only hotel data, optionally fetches hourly-cached free daily FX reference data, and emits only filtered/conversion display fields with `no-store`; client timers remove expired prices. There is no public quote-ingestion endpoint and no scheduled updater.
 - Both section and endpoint are limited to Preview/development. Production remains disabled even if this branch is later merged without an explicit activation change.
 
 ## Checks
 
-48 comparison/fallback/localization/link checks passed, plus 17 existing member-routing/search-handoff/occupancy regression checks. Full TypeScript check passed. Browser inspection confirmed four columns on desktop and two at 390px, twelve cards, all seven photos loaded and no horizontal overflow. Vercel preview built READY for commit b138354fd4abbb4c96f0a6964378a73cc79c6c92; authenticated HTTP checks returned 200 for /voyages and the no-store API response {"comparisons":[]}. The final commit must also finish its preview build before handoff.
+90 comparison, currency, fallback, localization, booking handoff and regression tests passed. TypeScript check passed. Browser and final preview checks are recorded below.
 
 ## Remaining before real comparison activation
 
-Establish per-source display authorization with Nuitée (API access and twelve identities are confirmed); obtain room-level comparable public observations and public Bosphoras selling rates; review photos for public commercial reuse; test actual authorized prices and freshness end to end. Until those prerequisites are met, keep the no-price fallback. Production needs owner validation.
+Establish per-source display authorization with Nuitée (API access and twelve identities are confirmed); obtain room-level comparable public observations and public Bosphoras selling rates; review photos for public commercial reuse; test actual authorized prices and freshness end to end. Until those prerequisites are met, keep competitor comparisons suppressed. Own-store dated observations remain separate. Production needs owner validation.
+
+## Currency and discount presentation — 7 December 2026
+
+- 58 currencies verified in the booking.bosphoras.com currency chooser; conversion choices are limited to the intersection with the active FX feed. Country header selects the automatic default; browser language/region is a fallback (GB→GBP, US→USD, TR→TRY, AE→AED). Unavailable currencies default to EUR with a visible message. A manual choice is remembered locally, with an Automatic reset. Booking handoffs retain the selected supported currency, dates and occupants.
+- [ExchangeRate-API free access documentation](https://www.exchangerate-api.com/docs/free) checked today: no account, key, paid subscription or recurring job is created. The fixed EUR feed is cached server-side for one hour. Only converted hotel amounts and source dates leave the endpoint; no raw FX table is redistributed or committed. Data older than 48 hours or dated in the future is rejected. Conversion timestamps and final-price confirmation appear in the information disclosure; source attribution appears beside the central photo-credits link.
+- Struck amounts are the actual before-discount nightly figures observed beside each selected same-offer Bosphoras rate, including the same separately displayed fees per night. No synthetic +20% reference, competitor reference, historical-low claim or guessed discount is used. References require recorded evidence and a value above the observed payable nightly price. Fontainebleau's selected cancellable offer was rechecked: EUR328 crossed/EUR297 nightly, EUR594 total, taxes included, same two-night dates and occupancy.
+- Observed source amounts were rounded on the booking engine. The cards omit “approximately” and ≈; details disclose recorded rounding and that the booking engine confirms availability and the final charge. Reference FX conversion is a display conversion, not a newly obtained supplier quote. Source and converted rates use correct currency precision, including JPY/KRW zero decimals.
+- All 12 photo authors, source pages, licences and resize/crop notices are included in the existing photo credits page. None appears inside the hotel information disclosure. Existing production gating remains in place.
+
+Browser verification: USD selection changed both original and discounted prices, the same currency reached the booking URL with the exact stay, reload retained USD, and JPY displayed no decimals. At 390px the grid has two columns, ten crossed references and no horizontal overflow. The central credits accordion shows all twelve hotel authors/sources and the five Commons licences/crop notices.

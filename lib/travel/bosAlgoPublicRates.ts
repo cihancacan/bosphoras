@@ -18,6 +18,8 @@ const batchSchema = z.object({
     freeCancellationBefore: day.nullable(),
     shownStayEuros: z.number().int().positive().max(1000000),
     additionalFeesEuros: z.number().int().nonnegative().max(1000000),
+    referenceNightlyEuros: z.number().int().positive().optional(),
+    referenceEvidence: z.string().min(20).optional(),
     checkedAt: z.string().datetime(),
   })),
 });
@@ -28,7 +30,7 @@ export type BosAlgoPublicRate = {
   hotelId: string;
   checkin: string;
   checkout: string;
-  currency: 'EUR';
+  currency: string;
   adults: number;
   childrenAges: number[];
   room: string;
@@ -36,6 +38,7 @@ export type BosAlgoPublicRate = {
   freeCancellationBefore: string | null;
   stayTotalMinor: number;
   additionalFeesMinor: number;
+  referenceNightlyMinor?: number;
   checkedAt: string;
   expiresAt: string;
 };
@@ -63,6 +66,8 @@ export function selectBosAlgoPublicRates(input: unknown, hotelIds: string[], now
       room: rate.room, board: rate.board, freeCancellationBefore: rate.freeCancellationBefore,
       stayTotalMinor: (rate.shownStayEuros + rate.additionalFeesEuros) * 100,
       additionalFeesMinor: rate.additionalFeesEuros * 100,
+      ...(rate.referenceNightlyEuros && rate.referenceEvidence && rate.referenceNightlyEuros > (rate.shownStayEuros + rate.additionalFeesEuros) / 2
+        ? { referenceNightlyMinor: rate.referenceNightlyEuros * 100 } : {}),
       checkedAt: rate.checkedAt, expiresAt: new Date(expires).toISOString(),
     }];
   });
