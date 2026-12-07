@@ -22,6 +22,15 @@ const React=require('react');const {renderToStaticMarkup}=require('react-dom/ser
 const {BosAlgoSelect}=require('../components/travel/BosAlgoSelect');
 const hotels=require('../data/travel/bosAlgoSelectHotels.json');
 for(const locale of ['fr','en','ru','ar','de','tr','es','zh','pt','it'])test('editorial fallback in '+locale,()=>{
- const html=renderToStaticMarkup(React.createElement(BosAlgoSelect,{locale}));assert.equal((html.match(/<article/g)||[]).length,12);assert.equal((html.match(/href="https:\/\/booking.bosphoras.com/g)||[]).length,12);assert(!/Booking.com|Expedia|Hotels.com|€|25000|20000/.test(html));if(locale==='ar')assert(html.includes('dir="rtl"'));for(const h of hotels)if(h.image)assert(require('fs').existsSync('public'+h.image));
+ const html=renderToStaticMarkup(React.createElement(BosAlgoSelect,{locale}));assert.equal((html.match(/<article/g)||[]).length,12);assert.equal((html.match(/href="https:\/\/booking\.bosphoras\.com\/hotels\/lp[a-z0-9]+\?/g)||[]).length,12);assert(!/Booking.com|Expedia|Hotels.com|€|25000|20000/.test(html));if(locale==='ar')assert(html.includes('dir="rtl"'));
 });
 test('server snapshot ships no unverified authorizations or prices',()=>assert.deepEqual(require('../data/travel/bosAlgoSelectQuotes.json'),{authorizations:[],quotes:[]}));
+
+test('all twelve exterior images have provenance and a supported source', () => {
+  const credits = require('../data/travel/bosAlgoSelectPhotoCredits.json');
+  for (const hotel of hotels) {
+    assert(credits[hotel.key]?.source);
+    assert(hotel.image?.startsWith('/images/') || new URL(hotel.image).hostname === 'nuitee-hotels.b-cdn.net');
+    if (hotel.image.startsWith('/')) assert(require('node:fs').existsSync('public' + hotel.image));
+  }
+});

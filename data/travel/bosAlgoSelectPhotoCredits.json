@@ -1,0 +1,65 @@
+{
+  "marina-bay-sands": {
+    "author": "Marina Bay Sands / The Peak",
+    "source": "https://www.thepeakmagazine.com.sg/lifestyle/marina-bay-sands-up-luxury-factor-with-more-suites-and-revamped-tech-enabled-rooms"
+  },
+  "burj-al-arab": {
+    "author": "Nuitée · Jumeirah Burj Al Arab",
+    "source": "https://booking.bosphoras.com/hotels/lp2a16c"
+  },
+  "bellagio": {
+    "author": "Bellagio / Marriott",
+    "source": "https://www.marriott.com/en-us/hotels/lasbl-bellagio-a-luxury-collection-resort-and-casino-las-vegas/photos/"
+  },
+  "atlantis-the-royal": {
+    "author": "Ssangyong Engineering & Construction",
+    "source": "https://www.ssyenc.com/en/business/overseas/view/759"
+  },
+  "ritz-paris": {
+    "author": "Quintin Soloviev",
+    "source": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_H%C3%B4tel_Ritz_Paris.jpg",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "resized": true
+  },
+  "the-plaza": {
+    "author": "Kidfly182",
+    "source": "https://commons.wikimedia.org/wiki/File:Plaza_Hotel_New_York.jpg",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "resized": true
+  },
+  "peninsula-istanbul": {
+    "author": "Antoloji",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Peninsula_Istanbul.jpg",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "resized": true
+  },
+  "savoy-london": {
+    "author": "Accor / The Savoy",
+    "source": "https://all.accor.com/hotel/A597/index.en.shtml"
+  },
+  "soneva-jani": {
+    "author": "Condé Nast Traveler / Soneva Jani",
+    "source": "https://www.cntraveler.com/gallery/the-best-all-inclusive-hotels-in-the-maldives"
+  },
+  "beverly-hills-hotel": {
+    "author": "The Beverly Hills Hotel / The Arcadia",
+    "source": "https://www.thearcadiaonline.com/magazine-exclusive-the-beverly-hills-hotel/"
+  },
+  "fontainebleau-miami": {
+    "author": "Phillip Pessar",
+    "source": "https://commons.wikimedia.org/wiki/File:Fontainbleau_Hotel_Miami_Beach.jpg",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "resized": true
+  },
+  "maxx-royal-belek": {
+    "author": "edykbo · 2015",
+    "source": "https://commons.wikimedia.org/wiki/File:MAXX_ROYAL_BELEK_5(2015)_-_panoramio_(2).jpg",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "resized": true
+  }
+}

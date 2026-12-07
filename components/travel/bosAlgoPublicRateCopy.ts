@@ -21,3 +21,23 @@ export const bosAlgoPublicRateCopy: Record<TravelLocale, PublicRateCopy> = {
   ar: { observed: 'تم رصد السعر في', confirm: 'تحقق من السعر والتوفر', fees: 'تشمل الضرائب والرسوم المعروضة', freeBefore: 'إلغاء مجاني قبل', roomOnly: 'غرفة فقط', breakfast: 'الإفطار مشمول' },
   zh: { observed: '采价日期', confirm: '请确认价格及空房', fees: '含页面所示税费', freeBefore: '在此日期前可免费取消', roomOnly: '不含餐', breakfast: '含早餐' },
 };
+
+type CardCopy = {
+  nightly: string;
+  freeCancellation: string;
+  photo: string;
+  resized: string;
+};
+
+export const bosAlgoCardCopy: Record<TravelLocale, CardCopy> = {
+  fr: { nightly: 'par nuit en moyenne', freeCancellation: 'Annulation gratuite', photo: 'Photo', resized: 'Photo redimensionnée et recadrée à l’affichage' },
+  en: { nightly: 'average per night', freeCancellation: 'Free cancellation', photo: 'Photo', resized: 'Resized and cropped for display' },
+  de: { nightly: 'durchschnittlich pro Nacht', freeCancellation: 'Kostenlose Stornierung', photo: 'Foto', resized: 'Für die Anzeige skaliert und zugeschnitten' },
+  tr: { nightly: 'gecelik ortalama', freeCancellation: 'Ücretsiz iptal', photo: 'Fotoğraf', resized: 'Görüntüleme için yeniden boyutlandırıldı ve kırpıldı' },
+  es: { nightly: 'por noche de media', freeCancellation: 'Cancelación gratuita', photo: 'Foto', resized: 'Redimensionada y recortada para su visualización' },
+  it: { nightly: 'in media a notte', freeCancellation: 'Cancellazione gratuita', photo: 'Foto', resized: 'Ridimensionata e ritagliata per la visualizzazione' },
+  pt: { nightly: 'em média por noite', freeCancellation: 'Cancelamento gratuito', photo: 'Foto', resized: 'Redimensionada e recortada para exibição' },
+  ru: { nightly: 'в среднем за ночь', freeCancellation: 'Бесплатная отмена', photo: 'Фото', resized: 'Размер и кадрирование изменены для показа' },
+  ar: { nightly: 'متوسط السعر لليلة', freeCancellation: 'إلغاء مجاني', photo: 'الصورة', resized: 'تم تغيير حجم الصورة واقتصاصها للعرض' },
+  zh: { nightly: '平均每晚', freeCancellation: '免费取消', photo: '照片', resized: '已缩放并裁剪以供展示' },
+};
