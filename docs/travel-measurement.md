@@ -88,3 +88,7 @@ No live purchase, paid test, new service, webhook or storage provisioning was pe
 `node -r ./scripts/register-ts.cjs --test scripts/check-travel-measurement.cjs`
 
 Also run typecheck, repository prebuild, production build, member/newsletter/Select tests and browser tests for no choice, rejection, category choices, withdrawal, redacted URLs, UTM preservation and navigation. Browser tests with intercepted provider requests prove application behavior only; they do not prove actual provider ingestion. Inspect real provider receipt separately after the necessary account access is restored.
+
+## Travel consent UI
+
+Travel pages no longer automatically display the consent panel or a floating preferences control. A localized preferences link remains in the Travel footer; visitors may opt in or revoke consent there. The default remains denied for analytics, advertising and support chat. Nuitée manages its separate consent; its choices are not assumed to apply to Bosphoras. As a result, traffic without an existing or explicitly granted Bosphoras consent does not generate optional measurement events. Non-Travel consent presentation is unchanged.

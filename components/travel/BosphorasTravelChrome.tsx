@@ -277,6 +277,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
       <div className="mt-2">
        <Link className={linkClass} href={legal} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.legal}{legalIsEnglish?' (EN)':''}</Link>
        <Link className={linkClass} href={privacy} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.privacy}{legalIsEnglish?' (EN)':''}</Link>
+       <button type="button" className={`${linkClass} text-start`} onClick={()=>window.dispatchEvent(new Event('bosphoras:open-consent'))}>{({fr:'Préférences cookies',en:'Cookie preferences',ru:'Настройки cookie',ar:'تفضيلات ملفات تعريف الارتباط',de:'Cookie-Einstellungen',tr:'Çerez tercihleri',es:'Preferencias de cookies',zh:'Cookie 偏好设置',pt:'Preferências de cookies',it:'Preferenze cookie'} as Record<TravelLocale,string>)[locale]}</button>
        <Link className={linkClass} href={terms} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.terms}{legalIsEnglish?' (EN)':''}</Link>
        {bookingSupport&&<a className={linkClass} href={supportHref}>{bookingTermsLabel}</a>}
        <Link className={linkClass} href={travelHref(locale,'credits')}>

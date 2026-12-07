@@ -9,18 +9,24 @@ export function ConsentManager() {
   const pathname = usePathname() || '/';
   const locale = /^(en|de|tr|es|it|pt|ru|ar|zh)$/.test(pathname.split('/')[1]) ? pathname.split('/')[1] : 'fr';
   const t = consentCopy(locale);
+  const isTravel = /\/(travel|voyages|trips|reisen|seyahat|viajes|viaggi|viagens|puteshestviya|rihlat)(\/|$)/.test(pathname);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState(deniedConsent());
   const [revision, setRevision] = useState(0);
   const dialog = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const manualOpener = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const update = () => { const c = readConsent(); setChoice(c); if (!c.updatedAt) setOpen(true); setRevision(n => n + 1); };
+    const update = () => { const c = readConsent(); setChoice(c); if (!c.updatedAt && !isTravel) setOpen(true); setRevision(n => n + 1); };
+    const openPreferences = () => { manualOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setChoice(readConsent()); setOpen(true); };
+    // Travel never opens a cookie prompt on arrival. Optional tracking still requires consent.
+    if (isTravel) setOpen(false);
     update(); setReady(true);
     window.addEventListener(CONSENT_CHANGED, update);
-    return () => window.removeEventListener(CONSENT_CHANGED, update);
-  }, []);
+    window.addEventListener('bosphoras:open-consent', openPreferences);
+    return () => { window.removeEventListener(CONSENT_CHANGED, update); window.removeEventListener('bosphoras:open-consent', openPreferences); };
+  }, [isTravel]);
   useEffect(() => {
     let active = true;
     const c = readConsent();
@@ -40,9 +46,9 @@ export function ConsentManager() {
     return () => { active = false; };
   }, [pathname, revision]);
   useEffect(() => { if (open) dialog.current?.focus(); }, [open]);
-  const choose = (value: { analytics: boolean; advertising: boolean; support: boolean }) => { saveConsent(value); setOpen(false); opener.current?.focus(); };
+  const choose = (value: { analytics: boolean; advertising: boolean; support: boolean }) => { saveConsent(value); setOpen(false); (manualOpener.current || opener.current)?.focus(); };
   return <>
-    <button ref={opener} type="button" disabled={!ready} onClick={() => { setChoice(readConsent()); setOpen(true); }} className={styles.preferences}>{t.settings}</button>
+    {!isTravel && <button ref={opener} type="button" disabled={!ready} onClick={() => { setChoice(readConsent()); setOpen(true); }} className={styles.preferences}>{t.settings}</button>}
     {open && <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="privacy-choice-title" dir={locale === 'ar' ? 'rtl' : undefined} className={styles.panel}>
       <h2 id="privacy-choice-title" className="mb-2 text-lg font-semibold">{t.title}</h2>
       <p className="text-sm leading-6">{t.body}</p>
