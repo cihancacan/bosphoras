@@ -1,4 +1,5 @@
 'use client';
+import { attributedBookingHref } from '@/lib/measurement/handoff';
 import { trackConversion } from '@/lib/conversionAnalytics';
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
@@ -188,7 +189,7 @@ export function NuiteeFlightSearch({ locale, trip, initialDestination, labels, f
     onSearch();
     departingRef.current=true;setDeparting(true);
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
-    const depart=()=>{try{trackConversion('booking_engine_open', { service_id: 'flights', language: locale });window.location.assign(href);}catch{departingRef.current=false;setDeparting(false);setError(copy.invalidFlight);window.dispatchEvent(new Event('bosphoras:travel-search-end'));}};
+    const depart=async()=>{try{trackConversion('booking_engine_open', { service_id: 'flights', language: locale });window.location.assign(await attributedBookingHref(href));}catch{departingRef.current=false;setDeparting(false);setError(copy.invalidFlight);window.dispatchEvent(new Event('bosphoras:travel-search-end'));}};
     // One short visual takeoff, never delay reduced-motion users.
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)depart();
     else handoffTimer.current=window.setTimeout(depart,700);
