@@ -29,6 +29,8 @@ test('HTTP consent, origin, disabled configuration and protected event boundary'
  process.env.OPENAI_MEASUREMENT_ENABLED='true';process.env.OPENAI_PIXEL_ID='test-pixel';process.env.OPENAI_CONVERSIONS_API_KEY='test-key';
  for(const body of [{...input(),name:'purchase'},{...input(),name:'order_created'},{...input(),name:'begin_checkout'},{...input(),email:'guest@example.com'},{...input(),timestamp_ms:0},{...input(),event_id:'invalid'},{...input(),oppref:'a\nb'}]) assert.equal((await handleMeasurement(request(body))).status,400);
  const original=global.fetch;let forwarded;
+ const originalInfo=console.info, originalWarn=console.warn, logs=[];
+ console.info=(...args)=>logs.push(args);console.warn=(...args)=>logs.push(args);
  try{
  global.fetch=async(url,options)=>{forwarded={url,options};return new Response('{}',{status:200});};
  const event={...input(),oppref:'opaque-test-click'};
@@ -40,7 +42,12 @@ test('HTTP consent, origin, disabled configuration and protected event boundary'
  assert.ok(!forwarded.options.body.includes('test-key'));
  global.fetch=async()=>new Response('{}',{status:429});
  assert.equal((await handleMeasurement(request(input()))).status,502);
- }finally{global.fetch=original;delete process.env.OPENAI_MEASUREMENT_ENABLED;delete process.env.OPENAI_PIXEL_ID;delete process.env.OPENAI_CONVERSIONS_API_KEY;}
+ assert.deepEqual(logs,[['[travel-measurement] accepted_by_provider','hotel_search_submit'],['[travel-measurement] provider_rejected','hotel_search_submit',429]]);
+ assert.ok(!JSON.stringify(logs).includes('opaque-test-click'));
+ global.fetch=async()=>{throw Error('private provider detail');};
+ assert.equal((await handleMeasurement(request(input()))).status,502);
+ assert.deepEqual(logs.at(-1),['[travel-measurement] delivery_failed','hotel_search_submit']);
+ }finally{console.info=originalInfo;console.warn=originalWarn;global.fetch=original;delete process.env.OPENAI_MEASUREMENT_ENABLED;delete process.env.OPENAI_PIXEL_ID;delete process.env.OPENAI_CONVERSIONS_API_KEY;}
 });
 test('client is silent before consent and separates analytics from advertising',()=>{
  const sent=[];const stored=new Map();const scripts=[];

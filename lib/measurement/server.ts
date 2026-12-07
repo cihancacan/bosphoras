@@ -42,7 +42,16 @@ export async function handleMeasurement(request: Request): Promise<Response> {
       body: JSON.stringify({ integration_source: 'bosphoras_travel', events: [event] }), signal: controller.signal,
     });
     // Never log a provider response, click reference, credential, IP or user agent.
-    return result.ok ? reply(202, { status: 'accepted_by_provider' }) : reply(502, { status: 'provider_rejected' });
-  } catch { return reply(502, { status: 'delivery_failed' }); }
+    // Fixed vocabulary only: no payload, URL, click reference, timestamp, ID or customer data.
+    if (result.ok) {
+      console.info('[travel-measurement] accepted_by_provider', data.name);
+      return reply(202, { status: 'accepted_by_provider' });
+    }
+    console.warn('[travel-measurement] provider_rejected', data.name, result.status);
+    return reply(502, { status: 'provider_rejected' });
+  } catch {
+    console.warn('[travel-measurement] delivery_failed', data.name);
+    return reply(502, { status: 'delivery_failed' });
+  }
   finally { clearTimeout(timer); }
 }

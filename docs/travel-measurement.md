@@ -88,3 +88,11 @@ No live purchase, paid test, new service, webhook or storage provisioning was pe
 `node -r ./scripts/register-ts.cjs --test scripts/check-travel-measurement.cjs`
 
 Also run typecheck, repository prebuild, production build, member/newsletter/Select tests and browser tests for no choice, rejection, category choices, withdrawal, redacted URLs, UTM preservation and navigation. Browser tests with intercepted provider requests prove application behavior only; they do not prove actual provider ingestion. Inspect real provider receipt separately after the necessary account access is restored.
+
+## Follow-up verification — 7 December 2026
+
+The production status endpoint returned `{"enabled":true}`. The Bosphoras web source named “Bosphoras Travel — site et réservations” was confirmed in Ads Manager. No conversion settings were returned and the most recent 15-minute event sample was empty; this does not establish that no event has ever been received. The measurement connection is configured but ingestion and attribution remain unverified. The connected GA4 account list did not contain Bosphoras. Do not change the campaign objective or attach a purchase conversion until supplier events have been validated.
+
+A fixed-vocabulary runtime diagnostic is added for real, consented, allowlisted requests: `[travel-measurement] accepted_by_provider`, `provider_rejected` (HTTP status only) and `delivery_failed`. These logs contain the allowed event name only, never click references, identifiers, customer details or provider responses. They measure transport outcomes, not unique users or attributed purchases. No synthetic production conversion is sent. The one-shot validation script may be run in a trusted shell with the existing server-side environment; it always uses validate_only, no user identifiers, and does not store events. Never paste API credentials into chat or run the script in a browser.
+
+Manual handoff: create/reuse a Web GTM container for booking.bosphoras.com; do not publish duplicate Google tags until Nuitée confirms the existing GA4 stream and consent behavior. Ask Nuitée for the exact confirmation event/dataLayer schema, gross amount/currency, supported attribution/deep-link fields and signed booking webhook access. Existing checkout instrumentation must be audited before enabling purchases.
