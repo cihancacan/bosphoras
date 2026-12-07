@@ -21,8 +21,8 @@ test('unknown hotel uses booking homepage without a guessed ID',()=>assert.equal
 const React=require('react');const {renderToStaticMarkup}=require('react-dom/server');
 const {BosAlgoSelect}=require('../components/travel/BosAlgoSelect');
 const hotels=require('../data/travel/bosAlgoSelectHotels.json');
-for(const locale of ['fr','en','ru','ar','de','tr','es','zh','pt','it'])test('editorial fallback in '+locale,()=>{
- const html=renderToStaticMarkup(React.createElement(BosAlgoSelect,{locale}));assert.equal((html.match(/<article/g)||[]).length,12);assert.equal((html.match(/href="https:\/\/booking\.bosphoras\.com\/hotels\/lp[a-z0-9]+\?/g)||[]).length,12);assert(!/Booking.com|Expedia|Hotels.com|€|25000|20000/.test(html));if(locale==='ar')assert(html.includes('dir="rtl"'));
+for(const locale of ['fr','en','ru','ar','de','tr','es','zh','pt','it'])test('no unpriced cards in initial HTML in '+locale,()=>{
+ const html=renderToStaticMarkup(React.createElement(BosAlgoSelect,{locale}));assert.equal((html.match(/<article/g)||[]).length,0);assert.equal((html.match(/href="https:\/\/booking\.bosphoras\.com\/hotels\/lp[a-z0-9]+\?/g)||[]).length,0);assert(!/Booking.com|Expedia|Hotels.com|€|25000|20000/.test(html));if(locale==='ar')assert(html.includes('dir="rtl"'));
 });
 test('server snapshot ships no unverified authorizations or prices',()=>assert.deepEqual(require('../data/travel/bosAlgoSelectQuotes.json'),{authorizations:[],quotes:[]}));
 
@@ -33,4 +33,13 @@ test('all twelve exterior images have provenance and a supported source', () => 
     assert(hotel.image?.startsWith('/images/') || new URL(hotel.image).hostname === 'nuitee-hotels.b-cdn.net');
     if (hotel.image.startsWith('/')) assert(require('node:fs').existsSync('public' + hotel.image));
   }
+});
+
+test('one row per authorized vendor for the exact same own offer', () => {
+  const data=fixture();
+  data.quotes.push({...structuredClone(q),source:'expedia',totalMinor:23000});
+  data.quotes.push({...structuredClone(q),source:'booking',totalMinor:26000});
+  data.quotes.push({...structuredClone(q),source:'hotels',totalMinor:21000,board:'Breakfast'});
+  const [result]=select(data);
+  assert.deepEqual(result.competitors,[{source:'expedia',totalMinor:23000},{source:'booking',totalMinor:25000}]);
 });

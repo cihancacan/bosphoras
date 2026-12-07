@@ -21,7 +21,7 @@ export type BosAlgoQuote = z.infer<typeof quote>;
 export type BosAlgoComparison = {
  hotelId: string; currency: string; checkin: string; checkout: string; adults: number; childrenAges: number[];
  room: string; board: string; refundable: boolean; cancellation: BosAlgoQuote['cancellation']; paymentTerms: string; nationality: string; market: string;
- bosphorasMinor: number; competitorMinor: number; savingMinor: number; source: 'booking'|'expedia'|'hotels'; checkedAt: string; expiresAt: string;
+ bosphorasMinor: number; competitorMinor: number; savingMinor: number; source: 'booking'|'expedia'|'hotels'; competitors: {source:'booking'|'expedia'|'hotels';totalMinor:number}[]; checkedAt: string; expiresAt: string;
 };
 const maxAge = 15 * 60 * 1000;
 function signature(q: BosAlgoQuote) {
@@ -46,12 +46,17 @@ export function selectBosAlgoComparisons(input: unknown, allowedHotelIds: string
   pairs.sort((a,b)=>a.other.totalMinor-b.other.totalMinor||a.own.totalMinor-b.own.totalMinor);
   const pair=pairs[0];if(!pair)return [];
   const {own,other}=pair;
+  const matching = pairs.filter(candidate => candidate.own === own);
+  const alternatives = [...new Map(matching.slice().reverse().map(({other}) => [other.source, other])).values()]
+    .sort((first, second) => first.totalMinor - second.totalMinor);
+  const compared = [own, ...alternatives];
   return [{hotelId,currency:own.currency,checkin:own.checkin,checkout:own.checkout,
    adults:own.occupancies[0].adults,childrenAges:own.occupancies[0].childrenAges,
    room:own.roomLabel,board:own.board,refundable:own.cancellation.refundable,cancellation:own.cancellation,paymentTerms:own.paymentTerms,nationality:own.nationality,market:own.market,
    bosphorasMinor:own.totalMinor,competitorMinor:other.totalMinor,savingMinor:Math.max(0,other.totalMinor-own.totalMinor),source:other.source as BosAlgoComparison['source'],
-   checkedAt:new Date(Math.min(Date.parse(own.fetchedAt),Date.parse(other.fetchedAt))).toISOString(),
-   expiresAt:new Date(Math.min(Date.parse(own.expiresAt),Date.parse(other.expiresAt),Date.parse(own.fetchedAt)+maxAge,Date.parse(other.fetchedAt)+maxAge,
-    ...authorizations.filter(a=>a.source===own.source||a.source===other.source).map(a=>Date.parse(a.expiresAt)))).toISOString()}];
+   competitors: alternatives.map(rate => ({source: rate.source as BosAlgoComparison['source'], totalMinor:rate.totalMinor})),
+   checkedAt:new Date(Math.min(...compared.map(rate => Date.parse(rate.fetchedAt)))).toISOString(),
+   expiresAt:new Date(Math.min(...compared.flatMap(rate => [Date.parse(rate.expiresAt), Date.parse(rate.fetchedAt)+maxAge]),
+    ...authorizations.filter(a=>compared.some(rate=>a.source===rate.source)).map(a=>Date.parse(a.expiresAt)))).toISOString()}];
  });
 }

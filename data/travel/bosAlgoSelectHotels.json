@@ -15,22 +15,18 @@
     }
   },
   {
-    "key": "burj-al-arab",
-    "name": "Burj Al Arab",
-    "aliases": [
-      "Burj Al Arab Jumeirah",
-      "Jumeirah Burj Al Arab Dubai"
-    ],
-    "city": "Dubai",
-    "country": "AE",
-    "hotelId": "lp2a16c",
-    "addressPattern": "jumeira|umm suq",
-    "image": "https://nuitee-hotels.b-cdn.net/hotels/ex_efa055b6_z.jpg?width=800&height=600&quality=82",
-    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "key": "rixos-tersane-istanbul",
+    "name": "Rixos Tersane Istanbul",
+    "city": "Istanbul",
+    "country": "TR",
+    "hotelId": "lp656c3c91",
+    "addressPattern": "taskizak|tersane",
+    "image": "https://nuitee-hotels.b-cdn.net/hotels/595012198.jpg?width=600&height=400&quality=85&sharpen=true",
+    "verifiedAt": "2026-12-07T11:41:15.983Z",
     "identityEvidence": {
-      "name": "Jumeirah Burj Al Arab Dubai",
-      "country": "ae",
-      "address": "Jumeirah Beach Road, Dubai"
+      "name": "Rixos Tersane Istanbul",
+      "country": "tr",
+      "address": "Camiikebir Mahallesi Taskizak Tersanesi Caddesi No 23 2 Beyoglu"
     }
   },
   {
@@ -136,18 +132,18 @@
     }
   },
   {
-    "key": "soneva-jani",
-    "name": "Soneva Jani",
-    "city": "Noonu Atoll",
-    "country": "MV",
-    "hotelId": "lp9218d",
-    "addressPattern": "medhufaru|noonu",
-    "image": "/images/travel/maldives-premium/soneva-jani/overwater-lagoon.webp",
-    "verifiedAt": "2026-12-07T09:37:18.981Z",
+    "key": "kulm-st-moritz",
+    "name": "Kulm Hotel St. Moritz",
+    "city": "St. Moritz",
+    "country": "CH",
+    "hotelId": "lp1c1f8",
+    "addressPattern": "veglia",
+    "image": "/images/travel/bosalgo-select/kulm-hotel.jpg",
+    "verifiedAt": "2026-12-07T11:41:15.983Z",
     "identityEvidence": {
-      "name": "Soneva Jani",
-      "country": "mv",
-      "address": "Medhufaru Island"
+      "name": "Kulm Hotel St. Moritz",
+      "country": "ch",
+      "address": "Via Veglia 18"
     }
   },
   {

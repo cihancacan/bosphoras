@@ -3,10 +3,6 @@
     "author": "Marina Bay Sands / The Peak",
     "source": "https://www.thepeakmagazine.com.sg/lifestyle/marina-bay-sands-up-luxury-factor-with-more-suites-and-revamped-tech-enabled-rooms"
   },
-  "burj-al-arab": {
-    "author": "Nuitée · Jumeirah Burj Al Arab",
-    "source": "https://booking.bosphoras.com/hotels/lp2a16c"
-  },
   "bellagio": {
     "author": "Bellagio / Marriott",
     "source": "https://www.marriott.com/en-us/hotels/lasbl-bellagio-a-luxury-collection-resort-and-casino-las-vegas/photos/"
@@ -40,10 +36,6 @@
     "author": "Accor / The Savoy",
     "source": "https://all.accor.com/hotel/A597/index.en.shtml"
   },
-  "soneva-jani": {
-    "author": "Condé Nast Traveler / Soneva Jani",
-    "source": "https://www.cntraveler.com/gallery/the-best-all-inclusive-hotels-in-the-maldives"
-  },
   "beverly-hills-hotel": {
     "author": "The Beverly Hills Hotel / The Arcadia",
     "source": "https://www.thearcadiaonline.com/magazine-exclusive-the-beverly-hills-hotel/"
@@ -60,6 +52,17 @@
     "source": "https://commons.wikimedia.org/wiki/File:MAXX_ROYAL_BELEK_5(2015)_-_panoramio_(2).jpg",
     "licence": "CC BY 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "resized": true
+  },
+  "rixos-tersane-istanbul": {
+    "author": "Nuitée · Rixos Tersane Istanbul",
+    "source": "https://booking.bosphoras.com/hotels/lp656c3c91"
+  },
+  "kulm-st-moritz": {
+    "author": "Leonhard Lenz",
+    "source": "https://commons.wikimedia.org/wiki/File:Kulm_Hotel_Sankt_Moritz_2022-09-25_01.jpg",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "resized": true
   }
 }

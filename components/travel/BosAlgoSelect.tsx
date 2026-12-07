@@ -11,6 +11,7 @@ import { bosAlgoCardCopy, bosAlgoPublicRateCopy } from './bosAlgoPublicRateCopy'
 import { bosAlgoSelectCopy, bosAlgoSelectCities } from './bosAlgoSelectCopy';
 import { bosAlgoCurrencyCopy } from './bosAlgoCurrencyCopy';
 import { bosAlgoCurrencies } from '@/lib/travel/bosAlgoCurrency';
+import { BosAlgoCurrencyPicker } from './BosAlgoCurrencyPicker';
 import styles from './BosAlgoSelect.module.css';
 
 const sourceNames = { booking: 'Booking.com', expedia: 'Expedia', hotels: 'Hotels.com' };
@@ -47,8 +48,6 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     if (!ready) return;
     const controller = new AbortController();
     setLoading(true);
-    setComparisons([]);
-    setPublicRates([]);
     let timer: ReturnType<typeof setTimeout> | undefined;
     let compared: BosAlgoComparison[] = [];
     let observed: BosAlgoPublicRate[] = [];
@@ -88,7 +87,6 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     };
   }, [ready, preference, locale]);
 
-  const currencyNames = new Intl.DisplayNames([locale], {type:'currency'});
   const creditsHref = locale === 'fr' ? '/travel/credits' : `/${['ru','ar'].includes(locale) ? locale : 'en'}/travel/credits`;
   const date = new Intl.DateTimeFormat(locale, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Istanbul',
@@ -105,14 +103,16 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
       <p className={styles.eyebrow}>BosAlgo™ Select</p>
       <h2 id="bosalgo-select-title" className={styles.title}>{t.title}</h2>
       <p className={styles.intro}>{t.intro}</p>
-      <div className={styles.currencyBar}>
-        <label htmlFor="bosalgo-currency">{currencyCopy.currency}</label>
-        <select id="bosalgo-currency" value={preference} onChange={event => chooseCurrency(event.target.value)} aria-describedby="bosalgo-currency-status">
-          <option value="auto">{currencyCopy.automatic}{ready ? ' · ' + currency : ''}</option>
-          {[...new Set([...currencies, ...(preference !== 'auto' ? [preference] : [])])].sort().map(code => <option key={code} value={code}>{code} — {currencyNames.of(code)}</option>)}
-        </select>
-        <span id="bosalgo-currency-status" role="status" aria-live="polite">{loading ? '…' : currencyUnavailable ? currencyCopy.unavailable : currency}</span>
-      </div>
+      <BosAlgoCurrencyPicker
+        locale={locale}
+        currency={currency}
+        preference={preference}
+        currencies={currencies}
+        loading={loading}
+        unavailable={currencyUnavailable}
+        onChoose={chooseCurrency}
+      />
+      {ready && !loading && comparisons.length === 0 && publicRates.length === 0 && <p className={styles.fallback}>{t.fallback}</p>}
       <div className={styles.grid} aria-busy={loading}>
         {hotels.map((hotel, index) => {
           const comparison = comparisons.find(rate => rate.hotelId === hotel.hotelId);
@@ -123,6 +123,10 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           const nights = stayDates ? (stayDates[1].getTime() - stayDates[0].getTime()) / 86400000 : 0;
           const nightlyPrice = stayTotal !== undefined && rate && nights > 0
             ? money(Math.round(stayTotal / nights), rate.currency) : null;
+          if (!rate || !nightlyPrice || stayTotal === undefined) return null;
+          const nightlyMinor = Math.round(stayTotal / nights);
+          const reference = comparison ? undefined : observation?.referenceNightlyMinor;
+          const referencePrice = reference && reference > nightlyMinor ? money(reference, rate.currency) : null;
           const freeCancellation = !comparison && Boolean(observation?.freeCancellationBefore);
           const breakfast = !comparison && observation?.board === 'breakfast';
           const board = comparison ? `${t.board}: ${comparison.board}` : observation ? copy[observation.board] : '';
@@ -139,27 +143,20 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                   <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
                   <h3 className={styles.name}>{hotel.name}</h3>
                 </div>
-                {rate && nightlyPrice ? (
-                  <div className={styles.observedRate} data-bosalgo-public-rate={comparison ? undefined : ''}>
-                    {!comparison && observation?.referenceNightlyMinor && nights > 0 && observation.referenceNightlyMinor > Math.round(stayTotal! / nights) && (
-                      <p className={styles.reference}><s aria-label={currencyCopy.before}><bdi>{money(observation.referenceNightlyMinor, observation.currency)}</bdi></s></p>
-                    )}
-                    <p className={styles.nightly}>
-                      <strong className={styles.price} aria-label={currencyCopy.after}>
-                        <bdi>{nightlyPrice}</bdi>
-                      </strong>
-                      <span>{labels.nightly}</span>
-                    </p>
-                    {(freeCancellation || breakfast) && (
-                      <ul className={styles.benefits}>
-                        {freeCancellation && <li><CalendarCheck2 aria-hidden="true" />{labels.freeCancellation}</li>}
-                        {breakfast && <li><Coffee aria-hidden="true" />{copy.breakfast}</li>}
-                      </ul>
-                    )}
-                  </div>
-                ) : (
-                  <p className={styles.fallback}>{t.fallback}</p>
-                )}
+                <div className={styles.observedRate} data-bosalgo-public-rate={comparison ? undefined : ''}>
+                  {referencePrice && <p className={styles.reference}><span className="sr-only">{currencyCopy.before} </span><s><bdi>{referencePrice}</bdi></s></p>}
+                  <p className={styles.nightly}>
+                    <strong className={styles.price}>
+                      <span className="sr-only">{currencyCopy.after} </span><bdi>{nightlyPrice}</bdi>
+                    </strong>
+                  </p>
+                  {(freeCancellation || breakfast) && (
+                    <ul className={styles.benefits}>
+                      {freeCancellation && <li><CalendarCheck2 aria-hidden="true" />{labels.freeCancellation}</li>}
+                      {breakfast && <li><Coffee aria-hidden="true" />{copy.breakfast}</li>}
+                    </ul>
+                  )}
+                </div>
                 <details className={styles.information}>
                   <summary aria-label={`${t.conditions} · ${hotel.name}`} title={t.conditions}>
                     <Info aria-hidden="true" />
@@ -174,7 +171,9 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                         <p><strong>{t.total} · Bosphoras</strong> <bdi>{money(stayTotal, rate.currency)}</bdi></p>
                         {comparison ? (
                           <>
-                            <p>{t.versus} {sourceNames[comparison.source]} <bdi>{money(comparison.competitorMinor, comparison.currency)}</bdi></p>
+                            {comparison.competitors.map(offer => (
+                              <p key={offer.source}>{sourceNames[offer.source]} · <bdi>{money(offer.totalMinor, comparison.currency)}</bdi></p>
+                            ))}
                             {comparison.savingMinor > 0 && <p className={styles.saving}>{t.saving} <bdi>{money(comparison.savingMinor, comparison.currency)}</bdi></p>}
                             <p>{t.taxes}</p>
                             <p>{comparison.refundable ? t.refundable : t.nonrefundable}</p>
@@ -190,16 +189,14 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                             <p>{observation?.freeCancellationBefore
                               ? `${copy.freeBefore} ${date.format(new Date(observation.freeCancellationBefore))}`
                               : t.nonrefundable}</p>
-                            <p>{copy.confirm}</p>
+                            {!exchange && <p>{copy.confirm}</p>}
                           </>
                         )}
-                        {!comparison && observation?.referenceNightlyMinor && <p>{currencyCopy.before} · <bdi>{money(observation.referenceNightlyMinor, observation.currency)}</bdi> · {labels.nightly}</p>}
-                        {!comparison && <p>{currencyCopy.rounded}</p>}
+                        {referencePrice && <p>{currencyCopy.before} · <bdi>{referencePrice}</bdi></p>}
                         {exchange && <p>{currencyCopy.conversion} <time dateTime={exchange.updatedAt}>{date.format(new Date(exchange.updatedAt))}</time>. {copy.confirm}</p>}
                         <p>{copy.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>
                       </>
                     )}
-                    {!rate && <p>{t.fallback}</p>}
                   </div>
                 </details>
                 <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, rate, currency)} aria-label={`${t.action} · ${hotel.name}`}>

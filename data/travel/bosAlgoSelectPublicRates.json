@@ -115,6 +115,28 @@
       "checkedAt": "2026-12-07T10:06:39Z",
       "referenceNightlyEuros": 1573,
       "referenceEvidence": "Before-discount nightly amount displayed beside the selected same-room, same-dates, same-occupancy, same-board and same-cancellation Bosphoras offer; identical displayed mandatory fees added per night where charged separately."
+    },
+    {
+      "hotelId": "lp656c3c91",
+      "room": "Premium Twin Room",
+      "board": "roomOnly",
+      "freeCancellationBefore": "2026-12-19",
+      "shownStayEuros": 564,
+      "additionalFeesEuros": 0,
+      "checkedAt": "2026-12-07T11:41:15.983Z",
+      "referenceNightlyEuros": 312,
+      "referenceEvidence": "EUR 312 crossed out and EUR 282 nightly in the same public refundable Premium Twin Room offer for 21–23 December 2026, two adults, EUR 564 total including taxes."
+    },
+    {
+      "hotelId": "lp1c1f8",
+      "room": "Superior Traditional Double Room, North Village Side",
+      "board": "breakfast",
+      "freeCancellationBefore": "2026-12-13",
+      "shownStayEuros": 4222,
+      "additionalFeesEuros": 23,
+      "checkedAt": "2026-12-07T11:41:15.983Z",
+      "referenceNightlyEuros": 2346.5,
+      "referenceEvidence": "EUR 2335 crossed out next to EUR 2111 for the same public refundable breakfast offer for 21–23 December 2026, two adults. EUR 23 displayed separately for the stay and carried over equally in the nightly amounts."
     }
   ]
 }

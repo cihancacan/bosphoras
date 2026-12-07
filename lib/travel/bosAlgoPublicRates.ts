@@ -18,7 +18,7 @@ const batchSchema = z.object({
     freeCancellationBefore: day.nullable(),
     shownStayEuros: z.number().int().positive().max(1000000),
     additionalFeesEuros: z.number().int().nonnegative().max(1000000),
-    referenceNightlyEuros: z.number().int().positive().optional(),
+    referenceNightlyEuros: z.number().positive().finite().optional(),
     referenceEvidence: z.string().min(20).optional(),
     checkedAt: z.string().datetime(),
   })),

@@ -37,8 +37,19 @@ test('preview API converts own prices and refs, does not expose raw FX, and fall
   global.fetch=async()=>({ok:true,json:async()=>({result:'success',base_code:'EUR',time_last_update_unix:(now-3600000)/1000,rates:fx})});
   const {NextRequest}=require('next/server');const {GET}=require('../app/api/travel/bosalgo-select/route');
   let response=await GET(new NextRequest('https://example.test/api/travel/bosalgo-select?currency=USD'));
-  let data=await response.json();assert.equal(data.currency,'USD');assert.equal(data.comparisons.length,0);assert.equal(data.publicRates.length,10);assert.equal(data.publicRates[0].stayTotalMinor,213510);assert.equal(data.publicRates[0].referenceNightlyMinor,118030);assert(!('rates' in data.exchange));assert.equal(response.headers.get('cache-control'),'private, no-store');
+  let data=await response.json();assert.equal(data.currency,'USD');assert.equal(data.comparisons.length,0);assert.equal(data.publicRates.length,12);assert.equal(data.publicRates[0].stayTotalMinor,213510);assert.equal(data.publicRates[0].referenceNightlyMinor,118030);assert(!('rates' in data.exchange));assert.equal(response.headers.get('cache-control'),'private, no-store');
   response=await GET(new NextRequest('https://example.test/api/travel/bosalgo-select',{headers:{'x-vercel-ip-country':'TR'}}));assert.equal((await response.json()).currency,'TRY');
   global.fetch=async()=>{throw Error('offline');};data=await (await GET(new NextRequest('https://example.test/api/travel/bosalgo-select?currency=USD'))).json();assert.equal(data.currency,'EUR');assert.deepEqual(data.currencies,['EUR']);assert.equal(data.publicRates[0].stayTotalMinor,194100);
  }finally{global.fetch=fetchBefore;Date.now=nowBefore;if(envBefore===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=envBefore;}
+});
+
+test('weekly stay advances on Monday at midnight in Istanbul, including year rollover', () => {
+  const {bosAlgoRateWindow}=require('../lib/travel/bosAlgoRateFeed');
+  const sunday=bosAlgoRateWindow(Date.parse('2026-12-27T20:59:59Z'));
+  const monday=bosAlgoRateWindow(Date.parse('2026-12-27T21:00:00Z'));
+  const tuesday=bosAlgoRateWindow(Date.parse('2026-12-28T21:00:00Z'));
+  assert.deepEqual([sunday.checkin,sunday.checkout],['2027-01-04','2027-01-06']);
+  assert.deepEqual([monday.checkin,monday.checkout],['2027-01-11','2027-01-13']);
+  assert.deepEqual([tuesday.checkin,tuesday.checkout],['2027-01-11','2027-01-13']);
+  assert.notEqual(monday.day,tuesday.day);
 });
