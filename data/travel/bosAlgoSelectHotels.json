@@ -1,14 +1,133 @@
 [
- {"key":"marina-bay-sands","name":"Marina Bay Sands","city":"Singapore","country":"SG","hotelId":"lp52e1e","addressPattern":"bayfront","image":"/images/travel/singapore-premium/mbs/mbs-1.webp"},
- {"key":"burj-al-arab","name":"Burj Al Arab","aliases":["Burj Al Arab Jumeirah","Jumeirah Burj Al Arab Dubai"],"city":"Dubai","country":"AE","hotelId":null,"addressPattern":"jumeira|umm suq","image":null},
- {"key":"bellagio","name":"Bellagio","city":"Las Vegas","country":"US","hotelId":"lp1d30e","addressPattern":"3600|las vegas boulevard","image":"/images/travel/las-vegas-premium/bellagio/bellagio-1.webp"},
- {"key":"atlantis-the-royal","name":"Atlantis The Royal","city":"Dubai","country":"AE","hotelId":"lp6556acf7","addressPattern":"palm|crescent","image":"/images/travel/dubai-premium/atlantis-the-royal/atlantis-architecture.webp"},
- {"key":"ritz-paris","name":"Ritz Paris","aliases":["Hotel Ritz Paris","Hôtel Ritz Paris"],"city":"Paris","country":"FR","hotelId":null,"addressPattern":"vendome|vendôme","image":null},
- {"key":"the-plaza","name":"The Plaza New York","aliases":["The Plaza","The Plaza Hotel","The Plaza - A Fairmont Managed Hotel"],"city":"New York","country":"US","hotelId":null,"addressPattern":"fifth|5th|central park","image":null},
- {"key":"peninsula-istanbul","name":"The Peninsula Istanbul","city":"Istanbul","country":"TR","hotelId":"lp6558f17c","addressPattern":"kemanke|karak","image":"/images/Peninsula.pool.andwiew.jpg"},
- {"key":"savoy-london","name":"The Savoy","city":"London","country":"GB","hotelId":"lp2a32f","addressPattern":"strand","image":"/images/travel/london-premium/savoy/savoy-1.webp"},
- {"key":"soneva-jani","name":"Soneva Jani","city":"Noonu Atoll","country":"MV","hotelId":"lp9218d","addressPattern":"medhufaru|noonu","image":"/images/travel/maldives-premium/soneva-jani/soneva-jani-1.webp"},
- {"key":"beverly-hills-hotel","name":"The Beverly Hills Hotel","aliases":["The Beverly Hills Hotel - Dorchester Collection"],"city":"Beverly Hills","country":"US","hotelId":"lp1e498","addressPattern":"sunset","image":null},
- {"key":"fontainebleau-miami","name":"Fontainebleau Miami Beach","aliases":["Fontainebleau Miami Beach, Tresor"],"city":"Miami Beach","country":"US","hotelId":null,"addressPattern":"4441|collins","image":null},
- {"key":"maxx-royal-belek","name":"Maxx Royal Belek Golf Resort","aliases":["Maxx Royal Belek Golf Resort - Kids Concept","Maxx Royal Belek Golf Resort - All Inclusive"],"city":"Belek","country":"TR","hotelId":null,"addressPattern":"belek|iskele|kele","image":null}
+  {
+    "key": "marina-bay-sands",
+    "name": "Marina Bay Sands",
+    "city": "Singapore",
+    "country": "SG",
+    "hotelId": "lp52e1e",
+    "addressPattern": "bayfront",
+    "image": "/images/travel/singapore-premium/mbs/mbs-1.webp"
+  },
+  {
+    "key": "burj-al-arab",
+    "name": "Burj Al Arab",
+    "aliases": [
+      "Burj Al Arab Jumeirah",
+      "Jumeirah Burj Al Arab Dubai"
+    ],
+    "city": "Dubai",
+    "country": "AE",
+    "hotelId": null,
+    "addressPattern": "jumeira|umm suq",
+    "image": null
+  },
+  {
+    "key": "bellagio",
+    "name": "Bellagio",
+    "city": "Las Vegas",
+    "country": "US",
+    "hotelId": "lp1d30e",
+    "addressPattern": "3600|las vegas boulevard",
+    "image": "/images/travel/las-vegas-premium/bellagio/bellagio-1.webp"
+  },
+  {
+    "key": "atlantis-the-royal",
+    "name": "Atlantis The Royal",
+    "city": "Dubai",
+    "country": "AE",
+    "hotelId": "lp6556acf7",
+    "addressPattern": "palm|crescent",
+    "image": "/images/travel/dubai-premium/atlantis-the-royal/atlantis-architecture.webp"
+  },
+  {
+    "key": "ritz-paris",
+    "name": "Ritz Paris",
+    "aliases": [
+      "Hotel Ritz Paris",
+      "Hôtel Ritz Paris"
+    ],
+    "city": "Paris",
+    "country": "FR",
+    "hotelId": null,
+    "addressPattern": "vendome|vendôme",
+    "image": null
+  },
+  {
+    "key": "the-plaza",
+    "name": "The Plaza New York",
+    "aliases": [
+      "The Plaza",
+      "The Plaza Hotel",
+      "The Plaza - A Fairmont Managed Hotel"
+    ],
+    "city": "New York",
+    "country": "US",
+    "hotelId": null,
+    "addressPattern": "fifth|5th|central park",
+    "image": null
+  },
+  {
+    "key": "peninsula-istanbul",
+    "name": "The Peninsula Istanbul",
+    "city": "Istanbul",
+    "country": "TR",
+    "hotelId": "lp6558f17c",
+    "addressPattern": "kemanke|karak",
+    "image": "/images/Peninsula.pool.andwiew.jpg"
+  },
+  {
+    "key": "savoy-london",
+    "name": "The Savoy",
+    "city": "London",
+    "country": "GB",
+    "hotelId": "lp2a32f",
+    "addressPattern": "strand",
+    "image": "/images/travel/london-premium/savoy/savoy-1.webp"
+  },
+  {
+    "key": "soneva-jani",
+    "name": "Soneva Jani",
+    "city": "Noonu Atoll",
+    "country": "MV",
+    "hotelId": "lp9218d",
+    "addressPattern": "medhufaru|noonu",
+    "image": "/images/travel/maldives-premium/soneva-jani/overwater-lagoon.webp"
+  },
+  {
+    "key": "beverly-hills-hotel",
+    "name": "The Beverly Hills Hotel",
+    "aliases": [
+      "The Beverly Hills Hotel - Dorchester Collection"
+    ],
+    "city": "Beverly Hills",
+    "country": "US",
+    "hotelId": "lp1e498",
+    "addressPattern": "sunset",
+    "image": "/images/travel/los-angeles-premium/beverly-hills/view-1.webp"
+  },
+  {
+    "key": "fontainebleau-miami",
+    "name": "Fontainebleau Miami Beach",
+    "aliases": [
+      "Fontainebleau Miami Beach, Tresor"
+    ],
+    "city": "Miami Beach",
+    "country": "US",
+    "hotelId": null,
+    "addressPattern": "4441|collins",
+    "image": null
+  },
+  {
+    "key": "maxx-royal-belek",
+    "name": "Maxx Royal Belek Golf Resort",
+    "aliases": [
+      "Maxx Royal Belek Golf Resort - Kids Concept",
+      "Maxx Royal Belek Golf Resort - All Inclusive"
+    ],
+    "city": "Belek",
+    "country": "TR",
+    "hotelId": null,
+    "addressPattern": "belek|iskele|kele",
+    "image": null
+  }
 ]

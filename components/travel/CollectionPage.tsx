@@ -19,6 +19,6 @@ export function CollectionPage({ locale }: { locale: TravelLocale }) {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, '\\u003c')}}/>
-    <PrivateTravelCollection locale={locale} hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}/>
+    <PrivateTravelCollection locale={locale} enableBosAlgoSelect={process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development'} hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}/>
   </>;
 }

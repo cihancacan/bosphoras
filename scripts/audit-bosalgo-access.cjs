@@ -3,6 +3,7 @@
 const fs=require('node:fs');
 const hotels=require('../data/travel/bosAlgoSelectHotels.json');
 const key=process.env.NUITEE_API_KEY;
+// Re-run only after the existing key is configured; no paid service activation.
 const report={checkedAt:new Date().toISOString(),credentialConfigured:Boolean(key),hotels:[],enrichment:{status:'not_verified',sourcesObserved:[],displayAuthorized:false,comparisonReady:false},priceIndex:'not_called_billable',booking:'not_called'};
 const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 async function request(path,params,body){
@@ -19,6 +20,7 @@ function matches(h,d){
  return name&&country===h.country&&new RegExp(h.addressPattern,'i').test(norm(d.address));
 }
 (async()=>{
+ if(!key) report.hotels=hotels.map(h=>({key:h.key,name:h.name,hotelId:h.hotelId,status:'not_reverified_missing_server_credential'}));
  if(key) for(const h of hotels){
   let id=h.hotelId;let lookupHttp;
   if(!id){
