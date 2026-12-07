@@ -40,6 +40,7 @@ export function saveConsent(choice: Pick<Consent, 'analytics' | 'advertising' | 
   if (reduction) {
     // A fresh document stops loaded third-party runtimes, including automatic events.
     (window as unknown as Record<string, unknown>)['ga-disable-G-LV3SEJ5QM2'] = true;
+    void fetch('/api/travel/attribution', { method: 'DELETE', credentials: 'same-origin', keepalive: true }).catch(() => {});
     clearMeasurementStorage();
     window.location.reload();
     return;

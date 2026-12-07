@@ -1,4 +1,5 @@
 'use client';
+import { attributedBookingHref } from '@/lib/measurement/handoff';
 import { trackConversion } from '@/lib/conversionAnalytics';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -90,7 +91,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       }
       navigating=true;
       trackConversion('booking_engine_open', { service_id: 'hotels', language: locale });
-      window.location.assign(body.url);
+      window.location.assign(await attributedBookingHref(body.url));
     } catch { navigating=false;setError(copy.searchFailed); }
     finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); if(!navigating)window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
   }, [fr, locale, origin, copy]);

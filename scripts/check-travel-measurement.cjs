@@ -29,6 +29,8 @@ test('HTTP consent, origin, disabled configuration and protected event boundary'
  process.env.OPENAI_MEASUREMENT_ENABLED='true';process.env.OPENAI_PIXEL_ID='test-pixel';process.env.OPENAI_CONVERSIONS_API_KEY='test-key';
  for(const body of [{...input(),name:'purchase'},{...input(),name:'order_created'},{...input(),name:'begin_checkout'},{...input(),email:'guest@example.com'},{...input(),timestamp_ms:0},{...input(),event_id:'invalid'},{...input(),oppref:'a\nb'}]) assert.equal((await handleMeasurement(request(body))).status,400);
  const original=global.fetch;let forwarded;
+ const originalInfo=console.info, originalWarn=console.warn, logs=[];
+ console.info=(...args)=>logs.push(args);console.warn=(...args)=>logs.push(args);
  try{
  global.fetch=async(url,options)=>{forwarded={url,options};return new Response('{}',{status:200});};
  const event={...input(),oppref:'opaque-test-click'};
@@ -40,7 +42,12 @@ test('HTTP consent, origin, disabled configuration and protected event boundary'
  assert.ok(!forwarded.options.body.includes('test-key'));
  global.fetch=async()=>new Response('{}',{status:429});
  assert.equal((await handleMeasurement(request(input()))).status,502);
- }finally{global.fetch=original;delete process.env.OPENAI_MEASUREMENT_ENABLED;delete process.env.OPENAI_PIXEL_ID;delete process.env.OPENAI_CONVERSIONS_API_KEY;}
+ assert.deepEqual(logs,[['[travel-measurement] accepted_by_provider','hotel_search_submit'],['[travel-measurement] provider_rejected','hotel_search_submit',429]]);
+ assert.ok(!JSON.stringify(logs).includes('opaque-test-click'));
+ global.fetch=async()=>{throw Error('private provider detail');};
+ assert.equal((await handleMeasurement(request(input()))).status,502);
+ assert.deepEqual(logs.at(-1),['[travel-measurement] delivery_failed','hotel_search_submit']);
+ }finally{console.info=originalInfo;console.warn=originalWarn;global.fetch=original;delete process.env.OPENAI_MEASUREMENT_ENABLED;delete process.env.OPENAI_PIXEL_ID;delete process.env.OPENAI_CONVERSIONS_API_KEY;}
 });
 test('client is silent before consent and separates analytics from advertising',()=>{
  const sent=[];const stored=new Map();const scripts=[];
@@ -48,7 +55,7 @@ test('client is silent before consent and separates analytics from advertising',
  global.location={origin:'https://www.bosphoras.com',pathname:'/travel',search:'?utm_source=chatgpt&oppref=opaque-test-click',hostname:'www.bosphoras.com',protocol:'https:'};
  global.document={cookie:'',getElementById:()=>scripts[0],createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}};
  global.navigator={};global.crypto={randomUUID};global.sessionStorage={getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)};
- const original=global.fetch;global.fetch=async(url,options)=>{sent.push(JSON.parse(options.body));return new Response('{}');};
+ const original=global.fetch;global.fetch=async(url,options)=>{if(options.method==='DELETE')return new Response('{}');sent.push(JSON.parse(options.body));return new Response('{}');};
  const client=require('../lib/measurement/client');client.setAPIEnabled(true);
  client.configureGoogle();client.trackEvent('hotel_search_submit');assert.equal(scripts.length,0);assert.equal(sent.length,0);assert.equal(stored.size,0);
  document.cookie=cookie(true);client.configureGoogle();client.trackEvent('hotel_search_submit');

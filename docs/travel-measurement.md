@@ -1,94 +1,88 @@
-# Bosphoras Travel measurement — 7 December 2026
+# Bosphoras Travel measurement — 8 December 2026
 
-## Implemented boundary
+## Operational boundary
 
-This release measures Bosphoras page/landing visits and explicit intent up to departure for the supplier booking engine. It does not implement, generate or infer `sign_up`, `begin_checkout`, `purchase`, `registration_completed`, `checkout_started` or `order_created`. No booking/payment API is called. Static supplier `clientReference` values, links, prefill, currencies and languages are unchanged. No UTM, OpenAI click ID, GA linker or new identifier is forwarded to Nuitée.
+The main site measures consented visits, hotel/flight searches, Select clicks and departures. OpenAI CAPI is active. Actual source reception was verified with six non-purchase QA intent events on 7 December. These are test actions, not customer bookings, attributed conversions or revenue.
 
-| Bosphoras / GA4 event | Trigger | OpenAI event, when enabled |
+The existing campaign **Bosphoras – Worldwide Hotels** remains active with Clicks objective, click bidding/billing, EUR 15/day and its saved countries/ads. No optimization change is authorized. Source reception does not prove campaign attribution or ROAS. No purchase is inferred from a click, search, URL or page.
+
+| Main-site/GA4 event | Trigger | OpenAI CAPI |
 | --- | --- | --- |
-| bosphoras_page_view | Initial accepted page and SPA pathname change | Not forwarded separately |
-| landing_view | Travel page view after consent | page_viewed |
-| hotel_search_submit | Validated hotel form, once per request attempt | custom / hotel_search_submit |
-| flight_search_submit | Validated flight form, once per departure attempt | custom / flight_search_submit |
-| bosalgo_select_click | Existing Select availability link | custom / bosalgo_select_click |
-| booking_engine_open | Supplier link click or successful validated search handoff | custom / booking_engine_open |
+| bosphoras_page_view | Accepted initial page or SPA pathname change | Not sent separately |
+| landing_view | Travel page after consent | page_viewed |
+| hotel_search_submit | Validated hotel search attempt | custom / hotel_search_submit |
+| flight_search_submit | Validated flight departure attempt | custom / flight_search_submit |
+| bosalgo_select_click | Select availability action | custom / bosalgo_select_click |
+| booking_engine_open | Supplier link/departure | custom / booking_engine_open |
 
-`booking_engine_open` records the departure action, not proof that Nuitée loaded or that a purchase happened. Search errors produce no engine-open event. Each action gets a random UUID. The same event ID is forwarded to the server. OpenAI uses only CAPI in this release: no browser Pixel and no automatic advanced matching. Reuse the same ID for any future retries or dual browser/server integration; OpenAI deduplicates on pixel, event name and ID. There is no browser purchase path or webhook route that could double-report an order.
+UUID event IDs are created per action and preserved across the same browser-to-server send. CAPI is the only OpenAI transport: no OpenAI browser SDK, automatic matching, email hashes, IP/UA forwarding or fingerprinting. There is no second browser purchase producer.
 
 ## Consent and minimization
 
-All optional measurement is denied initially worldwide. Google and Crisp scripts are absent before consent. Analytics, advertising measurement and support chat are independent choices; accept and reject have equal prominence. Consent is recorded in a host cookie for 180 days and can be changed through the persistent privacy button, with ten-language text. The choice is not shared with the supplier domain. Global Privacy Control disables advertising; Do Not Track disables analytics and advertising. Revocation purges attribution and known measurement cookies and reloads the document to stop loaded runtimes. No rejected historical actions are replayed.
+All optional categories default denied. Analytics, advertising and support are separate. On Travel, retain the discreet footer preferences link: no automatic consent overlay and no floating control. The manually opened preference panel remains available in ten languages. No optional tags or historical replay before consent. GPC disables ads; DNT disables analytics and ads. Main-site consent is a host cookie, valid 180 days; it is not assumed to cover Nuitée.
 
-Analytics forwards only allowlisted enum-like action attributes and safe campaign tokens. No names, email hashes, phone numbers, traveler counts/ages, travel dates, itinerary, free search terms, booking references, full query strings, fragments or full referrers are sent by the application event layer. Google and other loaded providers still necessarily receive network metadata such as IP addresses under their own policies. Google advertising user data and personalization remain denied. Google Signals and enhanced conversions are disabled in the application config. GA cookies are limited to 180 days without renewal by this config. This does not change GA property-side retention settings.
+Withdrawal clears attribution and known analytics/ad cookies, requests deletion of private attribution sessions and reloads to stop loaded runtimes. Deletion uses a same-origin authenticated endpoint and an HttpOnly access cookie. Future supplier purchase activation must verify withdrawal from both domains and successful deletion/retry behavior, including network failures. The supplier return remains disabled in the meantime.
 
-After relevant consent only, `utm_source`, `utm_medium`, `utm_campaign`, `utm_id` and `utm_content` are validated, stored in session storage, and mapped to Google's `campaign_*` fields. `utm_term` is intentionally dropped. OpenAI's original opaque `oppref` is retained only with advertising consent in the same tab's session storage (bounded expiry 30 days). Nothing is persisted for attribution before consent. Oppref is sent only to the same-origin server/CAPI when enabled. It is never copied into booking links. No fingerprint, geolocation enrichment, IP/UA forwarding, email hashing or customer matching is used by our CAPI adapter.
+Application events exclude names, email/phone, itinerary, traveler ages/counts, travel dates, free text, full URLs/referrers and payment details. Google necessarily receives connection metadata when its consented scripts load. Application config denies advertising user data/personalization, Signals and enhanced conversions; GA cookies expire after 180 days without renewal by this config.
 
-## Account and access audit
+Only validated utm_source/medium/campaign/id/content are kept in tab session storage after analytics consent and mapped to campaign_* Google fields; utm_term is discarded. Original opaque oppref is kept only after ad consent, bounded to 30 days, and sent only to our server/OpenAI. No arbitrary UTM, oppref or GA linker is appended to suppliers.
 
-- Ads Manager account resolved by exact name Bosphoras in the current session. The conversion-source list and event-setting list both returned empty. No Ads Manager state or campaign field was changed.
-- Repository baseline: `main` at `921b1eb3e8dd2ee8c2edfcbf0661c4aaab4eb067`.
-- Production Vercel project Bosphoras and custom domains were confirmed. Environment-variable inventory returned HTTP 403; mapped CLI fallback found no existing credentials. No secret was retrieved or printed.
-- Public Bosphoras root layout used GA4 `G-LV3SEJ5QM2` and Google Ads `AW-16763381648`, with no consent gate. Crisp was also unconditional. These scripts now require the relevant choice.
-- Public `booking.bosphoras.com` HTML contained a different GA4 ID, `G-H8BDP34VLY`. This is evidence of an ID in public code, not proof of property ownership, permissions, consent behavior or received events. No GTM ID or OpenAI Pixel marker was found in the inspected HTML; client-injected configuration could differ.
-- No connected Nuitée administration interface or browser session was available. No configuration changes were made to the white label.
+## Actual accounts and settings
 
-## Activate OpenAI measurement — access still required
+- Exact Ads account: Bosphoras. Source **Bosphoras Travel — site et réservations**, pixel **7y1Zw23yQr56hzgTTAjje3**, created with user-approved conversion terms. One server key is saved as a Vercel Production Secret. Source inventory confirmed again 8 December. Conversion settings were still empty at that audit; attaching reporting settings is a separate verified action.
+- Production variables: OPENAI_PIXEL_ID, OPENAI_CONVERSIONS_API_KEY, OPENAI_MEASUREMENT_ENABLED=true. Validate-only request returned HTTP 200. A subsequent production redeploy enabled real consented intent traffic. GET /api/travel/measurement exposes enabled only.
+- GA4: G-LV3SEJ5QM2, property 536820744, web stream 14843324666. Google Ads: AW-16763381648. Both are loaded directly by main-site code after their category consent. Do not also install the GTM Google tag on www.
+- Actual Google collect HTTP 204 was observed for page, landing, Select and departure actions. This proves transport, not processed reports or attributed sales.
+- GA4 Enhanced Measurement: automatic site search, form interaction, outbound clicks and history page changes were disabled in the account UI on 7 December. Scroll/video/download settings were preserved. Email redaction was already enabled. Custom bosphoras_page_view is separate from native page_view; do not sum these as independent visitors.
+- Nuitée Connect Production project booking.bosphoras.com is accessible. Storefront settings confirm the existing **GTM-PXDC36QV**. Custom JavaScript remains unset; existing supplier CSS is preserved.
+- Tag Assistant successfully connected to that GTM container on 8 December. Observed supplier events include landing_page_view and $pageview. The landing payload includes full page URL/query and rawProperties; never forward that object wholesale.
+- In that existing browser session Tag Assistant showed default Google consent as granted. Clicking the supplier footer preferences link did not expose a working refusal dialog in this test. This does not establish the state for a fresh visitor or a valid shared consent. Supplier refusal/acceptance/revocation must be verified before publishing our booking tag.
+- The manually prepared **GA4 - Bosphoras Booking** Google tag was saved in the existing GTM workspace with additional analytics_storage consent required. It remains a draft; not a proven cross-domain setup. It must also receive hostname restriction, URL minimization and verified supplier consent triggers before publication. Native Google consent alone is not sufficient evidence of the user's choice.
+- Public booking HTML previously contained supplier GA4 G-H8BDP34VLY. Ownership/purpose is unconfirmed. It has not been removed or replaced. Ask Nuitée to identify it and any duplicate purchase producers.
 
-The Ads Manager connector exposes conversion inventory/diagnostics but no source creation, CAPI key provisioning or installation action. Its measurement playbook explicitly excludes configuring those through the connector. Therefore this release does not create a source through an unsupported route and does not invent a pixel ID.
+## Private attribution and supplier handoff
 
-In **Bosphoras only**, an account administrator must create one web source in Ads Manager → Conversions and provision its CAPI key. Store these in the existing Bosphoras Vercel project as server-only variables:
+After relevant consent, normal same-tab links to booking.bosphoras.com and hotel/flight search handoffs can request a new random bp_UUID clientReference per flow. It replaces the existing static clientReference only on that documented supplier field. All other prefill parameters, locale, currency, dates and redirects are preserved. No oppref is forwarded. Modifier/new-tab/download link behavior is preserved and is not yet linked by this asynchronous adapter. Third-party domains and bosphoras.nuitee.link are not decorated.
 
-- `OPENAI_PIXEL_ID`: actual returned Pixel ID, not the data-source internal ID.
-- `OPENAI_CONVERSIONS_API_KEY`: secret CAPI key for the same account; never a `NEXT_PUBLIC_*` variable.
-- `OPENAI_MEASUREMENT_ENABLED=true`: only after validate-only testing and confirming the account/source.
+The optional handoff request has a 1.5-second timeout and falls back to the original working URL if unavailable. No consent means no storage request or new reference. Supplier propagation into the actual confirmed booking must still be verified; do not assume a listing parameter guarantees a completed-order match.
 
-A redeploy is necessary. `/api/travel/measurement` GET reports only `{enabled:boolean}`; no identifier or secret is returned. POST accepts the five allowlisted events, a UUID, a recent timestamp and optional original `oppref`. It rejects unconsented, cross-origin, oversized, stale, arbitrary-field and purchase/checkout/registration requests. The server enforces a two-second provider timeout and sends `opt_out:true`. It never forwards client IP, UA or raw provider responses to the browser or logs.
+Existing Supabase project Bosphoras Property Desk contains a private travel_measurement schema with RLS on sessions, webhook_receipts and outbox. A dedicated backend login has CRUD privileges only on these three tables; audit found zero other readable/writable application tables. anon/authenticated cannot read them. No newsletter credentials or data permissions were reused. TLS certificate verification is mandatory; the existing same-project CA certificate may be reused, never the newsletter login. DB URL and the future webhook authentication token are Vercel Production Secrets after explicit user approval, never client variables.
 
-Before activation use CAPI `validate_only:true` with a non-purchase intent event, then observe consented intent events in the Bosphoras source's Event Stream. Validation-only events are not stored. The current release has no confirmed OpenAI reception because there is no provisioned source/key. An `accepted_by_provider` response means HTTP acceptance, not attribution or campaign conversion credit.
+Only SHA-256 references/access tokens/order/event IDs, consent flags, optional consented oppref and confirmed monetary values are stored. No raw webhook, guest, holder or payment record is stored. Sessions expire after 30 days; cleanup runs when new sessions are created. Receipt retention is 60 days. With no traffic physical deletion waits until the next cleanup; scheduled expiry cleanup remains a future operational improvement. Revocation deletes sessions and cascades their outbox rows.
 
-No conversion event setting is attached to the campaign. An administrator can later create and attach reporting settings for explicitly agreed events while preserving the existing campaign objective, budget (15 €/day), bidding, targeting and ads. Do not treat an upper-funnel event as a sale, and do not change optimization to it. Purchase reporting remains blocked until the supplier return is verified.
+## Signed webhook: prepared, purchases OFF
 
-## GA4 administration checks still required
+Production URL: https://www.bosphoras.com/api/travel/nuitee-webhook
 
-Verify Editor access to `G-LV3SEJ5QM2`. The application emits `bosphoras_page_view` rather than `page_view`, so a property-side automatic page view cannot duplicate the same custom event. Use `bosphoras_page_view` for this funnel. In Web stream → Enhanced Measurement, audit automatic page changes based on browser history before interpreting the separate native `page_view` totals. Google's documentation states that `send_page_view:false` alone does not disable that property setting. Also audit/disable automatic form interactions and site-search collection if enabled, verify Google Signals/user-provided-data settings and property-side retention. Without that access, application-emitted event tests do not establish property-side duplicate-free receipt or privacy settings. Do not combine custom Bosphoras page/landing views and native automatic page views as purchases or independent customers.
+The handler fails closed unless NUITEE_WEBHOOK_SIGNING_SECRET, NUITEE_WEBHOOK_AUTH_TOKEN, a verified storage connection and NUITEE_PURCHASE_VERIFIED=true are present. The purchase flag is deliberately unset. No live unsigned acceptance or fabricated purchase test is permitted.
 
-For cross-domain measurement, first verify ownership and consent controls on the white label and choose one GA4 property/stream strategy. Do not simply copy the supplier GA ID or append `_gl` to links. The supplier's different current GA4 ID is not joined by this change.
+Nuitée documents SHA-512(raw bytes + endpoint secret + X-Request-Timestamp), despite the UI's HMAC label. The handler verifies the token, 128KB body bound, exact raw bytes, five-minute timestamp window and constant-time signature before parsing. Dashboard samples are sandbox:true and unsigned; they cannot establish signed production delivery. Signing must be activated by Nuitée support for the exact production endpoint and its per-endpoint secret supplied securely.
 
-## Nuitée booking return — deliberately blocked
+The hotel parser accepts only non-sandbox booking.book, CONFIRMED status, a bp_UUID clientReference, recent createdAt and safe ISO currency amounts. It validates post-voucher selling value against price minus voucher; minor units follow currency precision. It hashes provider/order IDs and uses one stable order conversion ID across delivery retries. Unique order_hash prevents booking duplicates. A leased durable outbox retries the same OpenAI event ID through supplier retry deliveries. No raw provider response is logged.
 
-Nuitée documents Google Tag Manager configuration in White Label settings, plus `clientReference` and hotel/flight booking webhooks. These capabilities are not proof they are enabled or permitted for this specific project.
+Both original main-site consent and separately verified booking consent are required. Booking consent integration is NOT installed: booking_analytics and booking_advertising remain false by default. Therefore even a signed booking cannot currently become an advertising sale. The storage helper for this future integration is not a public grant endpoint. No browser-provided amount or status is trusted.
 
-Required next access/evidence:
+Flight confirmed/ticketed payloads, checkout, signup, cancellation, refund, GA4/Google Ads purchase return, commission and margin are not verified or enabled. A hotel prebook is not begin_checkout. A flight pending state is not a sale. No GA4 Measurement Protocol secret or Google Ads conversion action has been fabricated. Future GA4 delivery needs one deduplicated producer and transaction ID; the read helper alone is not a delivery integration.
 
-1. Nuitée Connect **Bosphoras production white-label project** administration, settings for Google Tag Manager and Developer tools → Webhooks, plus permission to instrument the storefront and read booking lifecycle results.
-2. Confirm the existing GA4 property's ownership and actual dataLayer events with Nuitée. Synchronize independent consent choices and withdrawal; no cross-domain event or customer link before consent.
-3. Register separate production/sandbox HTTPS endpoints only once a minimal durable consent/attribution and idempotency store is available. Keep a random `clientReference` mapped to consent and attribution server-side; retain no customer identity. Its mapping must support revocation and expiry. Existing static references are unsuitable for per-visitor purchase attribution.
-4. Ask Nuitée support to enable signing for the exact endpoint and environment and provide the endpoint secret securely. The documented signature is **SHA-512(raw body + shared secret + X-Request-Timestamp)**, despite the dashboard's HMAC label; do not implement a guessed HMAC-SHA256 algorithm. Verify raw bytes, bounded timestamp and constant-time comparison before parsing. Dashboard test samples are unsigned and sandbox-only, so cannot prove production signature verification. Never enable an unsigned fallback in production.
-5. Confirm the actual hotel/flight payload schema and server-side booking status/real gross amount/currency. A prebook is not proof the customer began payment; only verified checkout lifecycle may emit begin_checkout. Only a confirmed, non-sandbox order may emit purchase/order_created. Payment failures, pending bookings, redirect parameters and arbitrary browser posts must never generate a sale.
-6. Use an atomic unique key for provider event ID and a stable order-level conversion ID across retries, a durable delivery outbox, real ISO-4217 currency minor units for OpenAI and major units for GA4. Confirm no duplicate producer in supplier GTM. Handle revocation, retries, booking updates/cancellations and test/production separation before enabling purchases.
+Before purchase activation: receive secure signing setup and actual supported schemas from Nuitée, verify consent/withdrawal in both directions, verify clientReference continuity, use a genuine signed sandbox delivery without real charge, establish correct confirmed value and commission semantics, test duplicate/retry/replay behavior, and check supplier native tags for duplicate producers. Only then enable the flag and attach verified purchase reporting without changing campaign optimization.
 
-No live purchase, paid test, new service, webhook or storage provisioning was performed.
+## Verification and limits
 
-## Official references checked
+- TypeScript and protocol/consent/transport tests cover invalid signature/raw-byte mutation/stale timestamps, pending/sandbox/flight rejection, currency precision/voucher amount, stable order ID, cross-origin/no-consent/PII-field rejection and handoff fallback/prefill/no click-ID forwarding.
+- SQL transaction fixtures (rolled back) verified unique order suppression and deletion cascade. Privilege/RLS inventory verified separately. No real booking or purchase was created.
+- Supabase security advisors reported no new travel_measurement issue; pre-existing public SECURITY DEFINER and Auth password notices are outside this tracking change.
+- Integration commands: node -r ./scripts/register-ts.cjs --test scripts/check-travel-measurement.cjs scripts/check-booking-measurement.cjs; npm run typecheck; repository build checks; preview/browser verification before production.
+- An empty recent 15-minute Ads sample does not mean no historical receipt. Provider HTTP acceptance is not attribution. Without genuine confirmed orders and commission/cost data, CPA, ROAS and net profitability are unavailable, not zero.
 
-- OpenAI Measurement Pixel: https://developers.openai.com/ads/measurement-pixel
-- OpenAI CAPI: https://developers.openai.com/ads/conversions-api
-- OpenAI supported events: https://developers.openai.com/ads/supported-events
-- OpenAI source/settings/campaign setup: https://developers.openai.com/ads/conversion-tracking
-- OpenAI reporting: https://help.openai.com/en/articles/20001214-measure-results
-- Google consent: https://developers.google.com/tag-platform/security/guides/consent
-- Google page views and Enhanced Measurement: https://developers.google.com/analytics/devguides/collection/ga4/views
-- Google campaign configuration: https://developers.google.com/analytics/devguides/collection/ga4/reference/config
-- Nuitée White Label configuration: https://docs.nuitee.com/docs/configuring-your-liteapi-powered-white-label-booking-site
-- Nuitée supported deep links: https://docs.nuitee.com/docs/deeplinking-to-whitelabel
-- Nuitée webhooks and signing: https://docs.nuitee.com/docs/using-liteapi-webhooks
+## Official references
 
-## Verification commands
-
-`node -r ./scripts/register-ts.cjs --test scripts/check-travel-measurement.cjs`
-
-Also run typecheck, repository prebuild, production build, member/newsletter/Select tests and browser tests for no choice, rejection, category choices, withdrawal, redacted URLs, UTM preservation and navigation. Browser tests with intercepted provider requests prove application behavior only; they do not prove actual provider ingestion. Inspect real provider receipt separately after the necessary account access is restored.
-
-## Travel consent UI
-
-Travel pages no longer automatically display the consent panel or a floating preferences control. A localized preferences link remains in the Travel footer; visitors may opt in or revoke consent there. The default remains denied for analytics, advertising and support chat. Nuitée manages its separate consent; its choices are not assumed to apply to Bosphoras. As a result, traffic without an existing or explicitly granted Bosphoras consent does not generate optional measurement events. Non-Travel consent presentation is unchanged.
+- https://developers.openai.com/ads/measurement-pixel
+- https://developers.openai.com/ads/conversions-api
+- https://developers.openai.com/ads/supported-events
+- https://developers.openai.com/ads/conversion-tracking
+- https://developers.google.com/tag-platform/security/guides/consent
+- https://developers.google.com/analytics/devguides/collection/ga4/views
+- https://docs.nuitee.com/docs/configuring-your-liteapi-powered-white-label-booking-site
+- https://docs.nuitee.com/docs/deeplinking-to-whitelabel
+- https://docs.nuitee.com/docs/using-liteapi-webhooks
+- https://docs.nuitee.com/reference/post_rates-book
