@@ -1,0 +1,26 @@
+name: BosAlgo access audit (one-shot preview)
+on:
+  push:
+    branches: [preview/bosalgo-select-compare]
+    paths:
+      - scripts/audit-bosalgo-access.cjs
+      - .github/workflows/bosalgo-access-preview.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read-only supplier access and identity audit
+        env:
+          NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
+        run: node scripts/audit-bosalgo-access.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bosalgo-sanitized-access-report
+          path: docs/bosalgo-access-audit.json
+          retention-days: 7
