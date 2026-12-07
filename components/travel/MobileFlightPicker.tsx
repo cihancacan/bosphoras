@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import s from './TravelCollectionPresentation.module.css';
 
 export function useMobileFlightPicker() {
@@ -27,12 +28,13 @@ export function MobileFlightPicker({ open, onClose, title, children }: {
     document.body.style.overflow = 'hidden';
     return () => { if (dialog.open) dialog.close(); document.body.style.overflow = previous; };
   }, [open]);
-  if (!open) return null;
-  return <dialog ref={ref} className={s.mobileFlightDialog} aria-label={title}
+  if (!open || typeof document === 'undefined') return null;
+  const rtl = document.querySelector('[data-travel-chrome][dir="rtl"]') !== null;
+  return createPortal(<dialog ref={ref} dir={rtl?'rtl':'ltr'} className={s.mobileFlightDialog} aria-label={title}
     onCancel={event => {event.preventDefault(); onClose();}}>
     <div className={s.mobileFlightDialogHeading}><strong>{title}</strong>
       <button type="button" className={s.mobilePickerClose} aria-label={title} onClick={onClose}><X size={22} aria-hidden="true"/></button>
     </div>
     <div className={s.mobileFlightDialogBody}>{children}</div>
-  </dialog>;
+  </dialog>, document.body);
 }
