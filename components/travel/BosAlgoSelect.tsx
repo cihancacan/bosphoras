@@ -210,7 +210,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                     )}
                   </div>
                 </details>
-                <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, rate, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("travel_booking_action",{service_id:"hotels",action:"bosalgo_select",hotel_id:hotel.hotelId,language:locale})}>
+                <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, rate, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("bosalgo_select_click",{service_id:"hotels",hotel_id:hotel.hotelId,language:locale})}>
                   <span>{t.action}</span><span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
                 </a>
               </div>

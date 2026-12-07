@@ -1,4 +1,5 @@
 'use client';
+import { trackConversion } from '@/lib/conversionAnalytics';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Script from 'next/script';
@@ -60,6 +61,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     if (!data.place?.place_id || !data.place.description || !data.checkin || !data.checkout) {
       setError(copy.chooseDates); return;
     }
+    trackConversion('hotel_search_submit', { service_id: 'hotels', language: locale });
     submitting.current = true; setBusy(true);
     const startedAt=performance.now();
     let navigating=false;
@@ -87,6 +89,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
         if(remaining)await new Promise<void>(resolve=>window.setTimeout(resolve,remaining));
       }
       navigating=true;
+      trackConversion('booking_engine_open', { service_id: 'hotels', language: locale });
       window.location.assign(body.url);
     } catch { navigating=false;setError(copy.searchFailed); }
     finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); if(!navigating)window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
