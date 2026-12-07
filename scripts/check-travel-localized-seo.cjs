@@ -181,7 +181,7 @@ for(const locale of travelLocaleCodes){
  const c=whyTravelCopy[locale];assert.equal(c.length,22,locale);
  for(const i of [3,5,7,9])assert.ok(bar.includes(c[i].replace(/&/g,'&amp;').replace(/'/g,'&#x27;')),locale);
  assert.ok(bar.includes('why-bosphoras'),locale);
- assert.ok(bar.includes('Nuitée'),locale);
+ assert.ok(bar.includes('Stripe'),locale);
  assert.ok(renderToStaticMarkup(React.createElement(TravelTrustPromise,{locale})).includes('travel-trust-promise'));
  const faq=renderToStaticMarkup(React.createElement(TravelTrustHelp,{locale}));assert.equal((faq.match(/<details/g)||[]).length,3,locale);
 }
