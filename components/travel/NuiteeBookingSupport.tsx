@@ -18,6 +18,49 @@ const supportCopy: Record<TravelLocale, { title: string; help: string; terms: st
   zh: { title: '预订支持', help: '帮助中心', terms: '使用条款' },
 };
 
+const contactCopy: Record<TravelLocale, readonly [string, string]> = {
+  "fr": [
+    "Contacter l’assistance par e-mail",
+    "Pour un service plus rapide, merci de préparer votre numéro de réservation."
+  ],
+  "en": [
+    "Email booking support",
+    "For faster assistance, please have your booking reference ready."
+  ],
+  "de": [
+    "Buchungshilfe per E-Mail kontaktieren",
+    "Halten Sie für eine schnellere Unterstützung bitte Ihre Buchungsnummer bereit."
+  ],
+  "tr": [
+    "Rezervasyon desteğine e-posta gönderin",
+    "Daha hızlı hizmet için lütfen rezervasyon numaranızı hazır bulundurun."
+  ],
+  "es": [
+    "Contactar con asistencia por correo electrónico",
+    "Para recibir asistencia más rápidamente, tenga a mano su número de reserva."
+  ],
+  "it": [
+    "Contatta l’assistenza via e-mail",
+    "Per un’assistenza più rapida, tieni a portata di mano il numero di prenotazione."
+  ],
+  "pt": [
+    "Contactar a assistência por e-mail",
+    "Para um atendimento mais rápido, tenha o número da sua reserva à mão."
+  ],
+  "ru": [
+    "Написать в службу поддержки",
+    "Для более быстрого обслуживания подготовьте номер бронирования."
+  ],
+  "ar": [
+    "التواصل مع الدعم عبر البريد الإلكتروني",
+    "للحصول على خدمة أسرع، يُرجى تجهيز رقم الحجز."
+  ],
+  "zh": [
+    "通过电子邮件联系预订支持",
+    "为获得更快捷的服务，请提前准备您的预订编号。"
+  ]
+};
+
 export const reservationSupportLabel = (locale: TravelLocale) => supportCopy[locale].title;
 
 export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
@@ -58,13 +101,13 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
       </p>
       <p className="mt-3 text-sm leading-6 text-[#4c6572]">{institutionalCopy[locale][10]}</p>
       <div className="mt-4 grid gap-3 border-t border-[#e4ecef] pt-3 md:grid-cols-2">
-        <a href={mailto} className={linkClass + ' gap-2'}><Mail size={17} aria-hidden="true"/><span dir="ltr">{email}</span></a>
+        <a href={mailto} className={linkClass + ' gap-2'}><Mail size={17} className="shrink-0" aria-hidden="true"/><span>{contactCopy[locale][0]}</span></a>
         <div>
           <div className="flex flex-wrap gap-x-5">
             {phoneNumbers.map(({number,href})=><a key={href} href={href} className={linkClass + ' gap-2'}><Phone size={16} aria-hidden="true"/><span dir="ltr">{number}</span></a>)}
           </div>
-          <p className="text-sm text-[#4c6572]" lang={french ? 'fr' : 'en'}>
-            {french ? 'Au téléphone, précisez « réservation via BOSPHORAS » et donnez votre référence de réservation.' : 'When calling, say you booked through BOSPHORAS and provide your booking reference.'}
+          <p className="text-sm text-[#4c6572]">
+            {contactCopy[locale][1]}
           </p>
         </div>
       </div>

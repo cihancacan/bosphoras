@@ -479,7 +479,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
                 <span className="block">{travelCollectionTitleLines[locale][0]}</span>{' '}
                 <span className="block text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
               </h1>
-              <p className="mt-3 max-w-[790px] text-[13px] leading-5 text-white sm:text-sm md:text-base md:leading-6">{introParts?<><span className="block md:inline">{introParts[1]}</span>{' '}<span className="block md:inline">{introParts[2]}</span></>:collectionIntroductions[locale]}</p>
+              <p className="mt-3 max-w-[790px] text-sm leading-5 text-white sm:text-[15px] md:text-[17px] md:leading-6">{introParts?<><span className="block md:inline">{introParts[1]}</span>{' '}<span className="block md:inline">{introParts[2]}</span></>:collectionIntroductions[locale]}</p>
             </div>
 
             <div className={'rounded-2xl border border-[#e2e9ee] bg-white shadow-[0_18px_55px_rgba(20,49,70,0.08)] '+
