@@ -95,3 +95,9 @@ Production main 71dbc5ffb68e67d43f7cc640f519864c8c5344a8 deployed READY as dpl_7
 Google Ads account selection was checked under the two relevant signed-in profiles; no Bosphoras-named account was listed. AW-16763381648 alone does not establish which customer account/action owns it. No Google Ads conversion action was created or asserted received. The user subsequently clarified Google Ads is not in use; its setup is excluded for now and no new account/action is created. No subscription was purchased when a secondary reporting connector reported subscription_required.
 
 The supplier webhook is deployed but not registered or activated in Nuitée: its signing secret and the consent/callback integration are unresolved, and the user declined support contact. The booking GTM draft is not published. No registration/checkout/purchase/cancellation/refund or commission/margin return is operational.
+
+## Final reception verification — 8 December
+
+Application release a93b4b0ee3f22a85668955d23572cb8f29af507a was READY in production as dpl_GVgz8ZNt2Sm5ZbbMBZDCt94Tk3fV. A fresh advertising-only QA landing view (no oppref and no goal action) returned provider acceptance HTTP 202, loaded zero Google requests, produced one fixed-vocabulary acceptance log, and the recent OpenAI source sample contained page_viewed via server_to_server. The diagnostic sample does not expose the event ID; no attributed conversion or revenue is claimed.
+
+Tag Assistant on the main site showed one bosphoras_page_view and one landing_view sent to G-LV3SEJ5QM2. GA4 DebugView confirmed one of each plus one session_start; no duplicate was observed in that controlled visit. This verifies main-site receipt, not supplier ecommerce or complete cross-domain attribution. No live purchase was generated.
