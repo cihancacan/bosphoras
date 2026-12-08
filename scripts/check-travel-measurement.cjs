@@ -58,11 +58,13 @@ test('client is silent before consent and separates analytics from advertising',
  const original=global.fetch;global.fetch=async(url,options)=>{if(options.method==='DELETE')return new Response('{}');sent.push(JSON.parse(options.body));return new Response('{}');};
  const client=require('../lib/measurement/client');client.setAPIEnabled(true);
  client.configureGoogle();client.trackEvent('hotel_search_submit');assert.equal(scripts.length,0);assert.equal(sent.length,0);assert.equal(stored.size,0);
+ document.cookie=cookie(false,true);client.configureGoogle();assert.equal(scripts.length,0);client.trackEvent('booking_engine_open');assert.equal(sent.length,1);sent.length=0;stored.clear();
  document.cookie=cookie(true);client.configureGoogle();client.trackEvent('hotel_search_submit');
  assert.equal(scripts.length,1);assert.equal(sent.length,0);assert.equal(JSON.parse(stored.values().next().value).oppref,undefined);
  assert.ok(window.dataLayer.some(args=>args[0]==='event'&&args[1]==='hotel_search_submit'));
  document.cookie=cookie(false,true);client.configureGoogle();const previous=window.dataLayer.length;client.trackEvent('flight_search_submit');assert.equal(window.dataLayer.length,previous);assert.equal(sent.length,1);
  assert.equal(sent[0].name,'flight_search_submit');assert.equal(sent[0].oppref,'opaque-test-click');
+ const expiry=JSON.parse(stored.get('bosphoras_attribution_v1')).expires;const clock=Date.now;const baseTime=clock();try{Date.now=()=>baseTime+1000;client.trackEvent('contact_click');assert.equal(JSON.parse(stored.get('bosphoras_attribution_v1')).expires,expiry);}finally{Date.now=clock;}
  navigator.globalPrivacyControl=true;client.trackEvent('flight_search_submit');assert.equal(sent.length,1);navigator.globalPrivacyControl=false;
  document.cookie=cookie(true,true);saveConsent({analytics:false,advertising:false,support:false});assert.equal(sent.at(-1),'reload');assert.equal(stored.size,0);
  global.fetch=original;
