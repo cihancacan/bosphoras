@@ -1,11 +1,9 @@
 import { readConsent } from './consent';
 import { isTravelEvent, safeCampaigns, safePage, safeParameters, googleCampaigns } from './events';
 export const GA_ID = 'G-LV3SEJ5QM2';
-export const GOOGLE_ADS_ID = 'AW-16763381648';
 type MeasurementWindow = Window & { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
 let apiEnabled = false;
 let analyticsReady = false;
-let adsReady = false;
 let lastPage = '';
 let attribution: Record<string, string> = {};
 let oppref: string | undefined;
@@ -22,12 +20,14 @@ function captureAttribution() {
     const click = c.advertising ? new URLSearchParams(location.search).get('oppref') : null;
     oppref = c.advertising ? click || (valid ? stored.oppref : undefined) : undefined;
     if (typeof oppref !== 'string' || oppref.length > 2048 || /[\s\u0000-\u001f]/.test(oppref)) oppref = undefined;
-    sessionStorage.setItem(storageKey, JSON.stringify({ campaign: attribution, oppref, expires: Date.now() + 30 * 86400000 }));
+    const expires = valid && (!click || click === stored.oppref) ? stored.expires : Date.now() + 30 * 86400000;
+    sessionStorage.setItem(storageKey, JSON.stringify({ campaign: attribution, oppref, expires }));
   } catch { attribution = {}; oppref = undefined; }
 }
 export function configureGoogle() {
   const c = readConsent();
-  if (!c.analytics && !c.advertising) return;
+  // Google Ads is not in use; OpenAI uses our separate consented CAPI transport.
+  if (!c.analytics) return;
   captureAttribution();
   const w = window as MeasurementWindow;
   if (!w.gtag) {
@@ -38,14 +38,13 @@ export function configureGoogle() {
     w.gtag('set', 'url_passthrough', false);
     w.gtag('js', new Date());
   }
-  w.gtag('consent', 'update', { analytics_storage: c.analytics ? 'granted' : 'denied', ad_storage: c.advertising ? 'granted' : 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  w.gtag('consent', 'update', { analytics_storage: c.analytics ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
   const config = { ...googleCampaigns(attribution), cookie_expires: 180 * 86400, cookie_update: false, send_page_view: false, page_location: location.origin + safePage(location.pathname), page_referrer: '', page_title: 'Bosphoras', allow_google_signals: false, allow_ad_personalization_signals: false, allow_enhanced_conversions: false };
   if (c.analytics && !analyticsReady) { w.gtag('config', GA_ID, config); analyticsReady = true; }
-  if (c.advertising && !adsReady) { w.gtag('config', GOOGLE_ADS_ID, config); adsReady = true; }
   if (!document.getElementById('bosphoras-google-tag')) {
     const script = document.createElement('script');
     script.id = 'bosphoras-google-tag'; script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + (c.analytics ? GA_ID : GOOGLE_ADS_ID);
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(script);
   }
 }
