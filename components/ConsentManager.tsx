@@ -81,12 +81,10 @@ export function ConsentManager() {
         <h2 id="cookie-notice-title" className="text-sm font-semibold">{noticeTitle}</h2>
         <p className="text-xs leading-5 text-slate-600">{noticeBody}</p>
       </div>
-      <div dir="ltr" className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <button type="button" className={`${noticeButton} min-h-11 px-2 text-[#193344] underline underline-offset-4`} onClick={() => setPanel('preferences')}>{noticeDetails}</button>
-          <button type="button" className={`${noticeButton} inline-flex min-h-[52px] min-w-[120px] items-center justify-center border border-[#526477] px-5 text-center text-[#193344] hover:bg-slate-100`} onClick={() => choose({ analytics: false, advertising: false, support: false })}>{t.reject}</button>
-        </div>
-        <button type="button" className={`${noticeButton} inline-flex min-h-[52px] min-w-[120px] items-center justify-center bg-[#136b45] px-5 text-center text-white hover:bg-[#105a3a]`} onClick={() => choose({ analytics: true, advertising: true, support: true })}>{noticeAccept}</button>
+      <div dir="ltr" className="mx-auto grid w-full min-w-0 max-w-[360px] shrink-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)] items-stretch gap-1.5 sm:w-[350px] sm:gap-2">
+        <button type="button" className={`${noticeButton} flex min-h-11 min-w-0 items-center justify-center whitespace-normal px-1 text-center text-xs leading-tight [overflow-wrap:anywhere] text-[#193344] underline underline-offset-4 sm:text-sm`} onClick={() => setPanel('preferences')}>{noticeDetails}</button>
+        <button type="button" className={`${noticeButton} flex min-h-[52px] min-w-0 items-center justify-center whitespace-normal border border-[#526477] px-2 py-2 text-center text-xs leading-tight [overflow-wrap:anywhere] text-[#193344] hover:bg-slate-100 sm:px-3 sm:text-sm`} onClick={() => choose({ analytics: false, advertising: false, support: false })}>{t.reject}</button>
+        <button type="button" className={`${noticeButton} flex min-h-[52px] min-w-0 items-center justify-center whitespace-normal bg-[#136b45] px-2 py-2 text-center text-xs leading-tight [overflow-wrap:anywhere] text-white hover:bg-[#105a3a] sm:px-3 sm:text-sm`} onClick={() => choose({ analytics: true, advertising: true, support: true })}>{noticeAccept}</button>
       </div>
     </aside>}
     {panel === 'preferences' && <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="privacy-choice-title" dir={locale === 'ar' ? 'rtl' : undefined} className={styles.panel}>
