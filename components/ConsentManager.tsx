@@ -5,17 +5,17 @@ import { CONSENT_CHANGED, deniedConsent, readConsent, saveConsent } from '@/lib/
 import { configureGoogle, setAPIEnabled, trackPage } from '@/lib/measurement/client';
 import styles from './ConsentManager.module.css';
 import { consentCopy } from '@/lib/measurement/copy';
-const travelNotice: Record<string, [string, string, string]> = {
-  fr: ['Bon voyage avec Bosphoras.', 'Avec votre accord, les cookies nous aident à comprendre les visites, mesurer nos annonces et activer le chat.', 'Détails'],
-  en: ['Enjoy the journey with Bosphoras.', 'With your permission, cookies help us understand visits, measure our ads and enable chat.', 'Details'],
-  de: ['Gute Reise mit Bosphoras.', 'Mit Ihrer Zustimmung helfen Cookies uns, Besuche und Anzeigen zu messen und den Chat zu aktivieren.', 'Details'],
-  tr: ['Bosphoras ile iyi yolculuklar.', 'İzninizle çerezler ziyaretleri ve reklamları ölçmemize ve sohbeti açmamıza yardımcı olur.', 'Ayrıntılar'],
-  es: ['Buen viaje con Bosphoras.', 'Con tu permiso, las cookies nos ayudan a medir las visitas y los anuncios y a activar el chat.', 'Detalles'],
-  it: ['Buon viaggio con Bosphoras.', 'Con il tuo consenso, i cookie ci aiutano a misurare visite e annunci e ad attivare la chat.', 'Dettagli'],
-  pt: ['Boa viagem com a Bosphoras.', 'Com a sua permissão, os cookies ajudam-nos a medir visitas e anúncios e a ativar o chat.', 'Detalhes'],
-  ru: ['Приятного путешествия с Bosphoras.', 'С вашего согласия cookie помогают измерять посещения и рекламу и включать чат.', 'Подробнее'],
-  ar: ['رحلة سعيدة مع Bosphoras.', 'بموافقتك، تساعدنا ملفات الارتباط على قياس الزيارات والإعلانات وتفعيل الدردشة.', 'التفاصيل'],
-  zh: ['祝您与 Bosphoras 旅途愉快。', '经您同意，Cookie 可帮助我们统计访问、衡量广告和启用聊天。', '详情'],
+const cookieNotice: Record<string, [string, string, string, string]> = {
+  fr: ['Bonjour, bienvenue chez Bosphoras !', 'Nous utilisons des cookies pour améliorer votre expérience et vous proposer le chat d’assistance.', 'Détails', 'Accepter'],
+  en: ['Hello, welcome to Bosphoras!', 'We use cookies to improve your experience and offer live support chat.', 'Details', 'Accept'],
+  de: ['Hallo, willkommen bei Bosphoras!', 'Wir nutzen Cookies, um Ihr Erlebnis zu verbessern und einen Support-Chat anzubieten.', 'Details', 'Akzeptieren'],
+  tr: ['Merhaba, Bosphoras’a hoş geldiniz!', 'Deneyiminizi iyileştirmek ve canlı destek sunmak için çerezler kullanıyoruz.', 'Ayrıntılar', 'Kabul et'],
+  es: ['¡Hola, te damos la bienvenida a Bosphoras!', 'Usamos cookies para mejorar tu experiencia y ofrecerte asistencia por chat.', 'Detalles', 'Aceptar'],
+  it: ['Ciao, benvenuto su Bosphoras!', 'Usiamo i cookie per migliorare la tua esperienza e offrirti assistenza in chat.', 'Dettagli', 'Accetta'],
+  pt: ['Olá, damos-lhe as boas-vindas à Bosphoras!', 'Usamos cookies para melhorar a sua experiência e oferecer apoio por chat.', 'Detalhes', 'Aceitar'],
+  ru: ['Здравствуйте! Добро пожаловать в Bosphoras!', 'Мы используем cookie для улучшения сервиса и поддержки в чате.', 'Подробнее', 'Принять'],
+  ar: ['مرحبًا بك في Bosphoras!', 'نستخدم ملفات الارتباط لتحسين تجربتك وتقديم الدعم عبر الدردشة.', 'التفاصيل', 'قبول'],
+  zh: ['您好，欢迎来到 Bosphoras！', '我们使用 Cookie 改善您的体验，并提供在线客服。', '详情', '接受'],
 };
 
 export function ConsentManager() {
@@ -34,7 +34,7 @@ export function ConsentManager() {
     const update = () => {
       const saved = readConsent();
       setChoice(saved);
-      if (!saved.updatedAt) setPanel(isTravel ? 'notice' : 'preferences');
+      if (!saved.updatedAt) setPanel('notice');
       setRevision(n => n + 1);
     };
     const openPreferences = () => {
@@ -46,7 +46,7 @@ export function ConsentManager() {
     window.addEventListener(CONSENT_CHANGED, update);
     window.addEventListener('bosphoras:open-consent', openPreferences);
     return () => { window.removeEventListener(CONSENT_CHANGED, update); window.removeEventListener('bosphoras:open-consent', openPreferences); };
-  }, [isTravel]);
+  }, []);
   useEffect(() => {
     let active = true;
     const c = readConsent();
@@ -72,19 +72,21 @@ export function ConsentManager() {
     (manualOpener.current || opener.current)?.focus();
     manualOpener.current = null;
   };
-  const [noticeTitle, noticeBody, noticeDetails] = travelNotice[locale] || travelNotice.en;
-  const noticeButton = 'min-h-11 rounded-lg border border-[#526477] px-3 text-sm font-semibold text-[#193344] hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bf0d51]';
+  const [noticeTitle, noticeBody, noticeDetails, noticeAccept] = cookieNotice[locale] || cookieNotice.en;
+  const noticeButton = 'rounded-lg text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193344]';
   return <>
-    {!isTravel && <button ref={opener} type="button" disabled={!ready} onClick={() => { setChoice(readConsent()); setPanel('preferences'); }} className={styles.preferences}>{t.settings}</button>}
-    {panel === 'notice' && <aside aria-labelledby="travel-cookie-notice-title" dir={locale === 'ar' ? 'rtl' : undefined} className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[#193344] shadow-lg sm:px-4 sm:py-3">
+    {!isTravel && <button ref={opener} type="button" disabled={!ready} hidden={panel === 'notice'} onClick={() => { setChoice(readConsent()); setPanel('preferences'); }} className={styles.preferences}>{t.settings}</button>}
+    {panel === 'notice' && <aside aria-labelledby="cookie-notice-title" dir={locale === 'ar' ? 'rtl' : undefined} className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[#193344] shadow-lg sm:px-4 sm:py-3">
       <div className="min-w-0 flex-[1_1_16rem]">
-        <h2 id="travel-cookie-notice-title" className="text-sm font-semibold">{noticeTitle}</h2>
+        <h2 id="cookie-notice-title" className="text-sm font-semibold">{noticeTitle}</h2>
         <p className="text-xs leading-5 text-slate-600">{noticeBody}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={noticeButton} onClick={() => choose({ analytics: true, advertising: true, support: true })}>{t.accept}</button>
-        <button type="button" className={noticeButton} onClick={() => choose({ analytics: false, advertising: false, support: false })}>{t.reject}</button>
-        <button type="button" className="min-h-11 rounded-lg px-1 text-xs font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bf0d51]" onClick={() => setPanel('preferences')}>{noticeDetails}</button>
+      <div dir="ltr" className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+        <div className="flex flex-wrap items-center gap-1">
+          <button type="button" className={`${noticeButton} min-h-11 px-2 text-[#193344] underline underline-offset-4`} onClick={() => setPanel('preferences')}>{noticeDetails}</button>
+          <button type="button" className={`${noticeButton} min-h-11 border border-[#526477] px-3 text-[#193344] hover:bg-slate-100`} onClick={() => choose({ analytics: false, advertising: false, support: false })}>{t.reject}</button>
+        </div>
+        <button type="button" className={`${noticeButton} min-h-11 min-w-28 bg-[#136b45] px-5 text-white hover:bg-[#105a3a]`} onClick={() => choose({ analytics: true, advertising: true, support: true })}>{noticeAccept}</button>
       </div>
     </aside>}
     {panel === 'preferences' && <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="privacy-choice-title" dir={locale === 'ar' ? 'rtl' : undefined} className={styles.panel}>
