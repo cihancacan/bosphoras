@@ -81,12 +81,12 @@ export function ConsentManager() {
         <h2 id="cookie-notice-title" className="text-sm font-semibold">{noticeTitle}</h2>
         <p className="text-xs leading-5 text-slate-600">{noticeBody}</p>
       </div>
-      <div dir="ltr" className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-        <div className="flex flex-wrap items-center gap-1">
+      <div dir="ltr" className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button type="button" className={`${noticeButton} min-h-11 px-2 text-[#193344] underline underline-offset-4`} onClick={() => setPanel('preferences')}>{noticeDetails}</button>
-          <button type="button" className={`${noticeButton} min-h-11 border border-[#526477] px-3 text-[#193344] hover:bg-slate-100`} onClick={() => choose({ analytics: false, advertising: false, support: false })}>{t.reject}</button>
+          <button type="button" className={`${noticeButton} inline-flex min-h-[52px] min-w-[120px] items-center justify-center border border-[#526477] px-5 text-center text-[#193344] hover:bg-slate-100`} onClick={() => choose({ analytics: false, advertising: false, support: false })}>{t.reject}</button>
         </div>
-        <button type="button" className={`${noticeButton} min-h-11 min-w-28 bg-[#136b45] px-5 text-white hover:bg-[#105a3a]`} onClick={() => choose({ analytics: true, advertising: true, support: true })}>{noticeAccept}</button>
+        <button type="button" className={`${noticeButton} inline-flex min-h-[52px] min-w-[120px] items-center justify-center bg-[#136b45] px-5 text-center text-white hover:bg-[#105a3a]`} onClick={() => choose({ analytics: true, advertising: true, support: true })}>{noticeAccept}</button>
       </div>
     </aside>}
     {panel === 'preferences' && <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="privacy-choice-title" dir={locale === 'ar' ? 'rtl' : undefined} className={styles.panel}>
