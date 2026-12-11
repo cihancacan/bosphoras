@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Raleway } from 'next/font/google';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMobileTravelSearch } from './useMobileTravelSearch';
 import { ArrowRight, ArrowLeftRight, Cpu, BedDouble, Building2, CalendarDays, CarFront, CarTaxiFront, ChevronDown, Clock3, Compass, Home, MapPin, Plane, PlaneTakeoff, Search, ShieldCheck, Ship, Ticket, UsersRound, X } from 'lucide-react';
 import { trackConversion } from '@/lib/conversionAnalytics';
@@ -258,7 +258,12 @@ const searchCopy:Record<Locale,SearchCopy> = {
 const fieldClass = 'block h-[58px] w-full min-w-0 rounded-xl border border-[#dde5eb] bg-white px-4 text-sm font-medium text-[#172c3c] placeholder:font-normal placeholder:text-[#8d9ca8] transition-colors focus:border-[#006da8] focus:outline-none focus:ring-2 focus:ring-[#b7dfed]';
 const labelClass = 'mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#536575]';
 
-export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSelect = false }: { locale: TravelLocale; hotelBooking?: { enabled: boolean; origin: string }; enableBosAlgoSelect?: boolean }) {
+export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSelect = false, planningGuides }: {
+  locale: TravelLocale;
+  hotelBooking?: { enabled: boolean; origin: string };
+  enableBosAlgoSelect?: boolean;
+  planningGuides?: ReactNode;
+}) {
   const travelPage = useRef<HTMLDivElement>(null);
   const closeMobileSearch = useMobileTravelSearch(travelPage);
   const closeSearchLabels: Record<TravelLocale,string> = {fr:'Fermer la recherche',en:'Close search',ru:'Закрыть поиск',ar:'إغلاق البحث',de:'Suche schließen',tr:'Aramayı kapat',es:'Cerrar búsqueda',it:'Chiudi ricerca',pt:'Fechar pesquisa',zh:'关闭搜索'};
@@ -921,6 +926,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
         </section>
 
         <TravelDiscoverySections locale={locale} context={discoveryContext} onSelect={choose}/>
+        {planningGuides}
         <BosAlgoHomeSection locale={locale}/>
         {!collectionBookingEnabled&&<p className="container-editorial py-7 text-xs leading-6 text-[#70838e]">{tr.footnote}</p>}
       </main>
