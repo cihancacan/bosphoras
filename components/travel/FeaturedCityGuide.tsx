@@ -170,6 +170,7 @@ import { ravelloHotelEditorial, ravelloAreaVisuals, confirmedRavelloAssets } fro
 import { positanoHotelEditorial, positanoAreaVisuals, confirmedPositanoAssets } from '@/data/travel/positanoPremiumEditorial';
 import {capriHotelEditorial,capriAreaVisuals,confirmedCapriAssets} from '@/data/travel/capriPremiumEditorial';
 import Link from 'next/link';
+import { TravelPlanningNotes } from './TravelPlanningNotes';
 import { featuredCityGuides, type FeaturedCityGuideData, type FeaturedCityPhoto } from '@/data/travel/featuredCityGuides';
 import { travelHref } from '@/lib/travel/i18n';
 import { bodrumHotelEditorial, bodrumAreaVisuals } from '@/data/travel/bodrumPremiumEditorial';
@@ -1154,20 +1155,7 @@ export function FeaturedCityGuide({ city, locale, variant }: {city:FeaturedCityG
         </div>
       </div>
     </section>}
-    {city.slug === 'miami' && <section className="mx-auto max-w-7xl px-5 py-12 sm:py-16" aria-labelledby="miami-transport">
-      <h2 id="miami-transport" className="font-sans text-3xl font-normal sm:text-4xl">
-        {fr ? 'Se déplacer depuis son hôtel à Miami' : 'Getting around from your hotel in Miami'}
-      </h2>
-      <p className="mt-4 max-w-3xl text-sm leading-7 text-[#435761]">
-        {fr
-          ? 'Pour un séjour à South Beach ou Mid-Beach, repérez l’arrêt du trolley gratuit le plus proche de votre hôtel. À Brickell, le Metromover gratuit dessert le centre de Miami. Pour une journée à la plage depuis Brickell, prévoyez un trajet distinct qui traverse la baie.'
-          : 'For a stay in South Beach or Mid-Beach, check which free trolley stop is closest to your hotel. In Brickell, the free Metromover serves downtown Miami. For a beach day from Brickell, plan a separate trip across the bay.'}
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#006da5]">
-        <li><a className="underline underline-offset-4" href="https://www.miamibeachfl.gov/city-hall/transportation/trolley/">{fr ? 'Plan et horaires du trolley' : 'Trolley routes and schedules'}</a></li>
-        <li><a className="underline underline-offset-4" href="https://www.miamidade.gov/sites/global/transportation/metromover.page">{fr ? 'Stations et alertes du Metromover' : 'Metromover stations and service alerts'}</a></li>
-      </ul>
-    </section>}
+    <TravelPlanningNotes slug={city.slug} locale={locale} variant={variant}/>
 
     {city.slug==='miami' && <section id="panoramas-miami" className="scroll-mt-24 bg-[#f5f5f3] py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-5">
