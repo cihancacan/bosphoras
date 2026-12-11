@@ -1,4 +1,5 @@
 import { PrivateTravelCollection } from '@/components/travel/PrivateTravelCollection';
+import { TravelGuideLinks } from '@/components/travel/TravelGuideLinks';
 import { collectionDescriptions } from '@/lib/travel/collectionMetadata';
 import { bookingCollectionPath, travelCollectionTitles } from '@/lib/travel/collectionPresentation';
 import { travelText, type TravelLocale } from '@/lib/travel/i18n';
@@ -20,6 +21,11 @@ export function CollectionPage({ locale }: { locale: TravelLocale }) {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, '\\u003c')}}/>
-    <PrivateTravelCollection locale={locale} enableBosAlgoSelect={isBosAlgoSelectEnabled()} hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}/>
+    <PrivateTravelCollection
+      locale={locale}
+      enableBosAlgoSelect={isBosAlgoSelectEnabled()}
+      hotelBooking={{ enabled: isNuiteeBookingLive(), origin: nuiteeLaunch.origin }}
+      planningGuides={<TravelGuideLinks locale={locale}/>}
+    />
   </>;
 }
