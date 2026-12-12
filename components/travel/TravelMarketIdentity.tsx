@@ -33,7 +33,7 @@ export function TravelMarketCode() {
   const country = useTravelMarket();
   const label = country ? marketLabels[country] : undefined;
   if (!label) return null;
-  return <span aria-hidden="true" className="pointer-events-none absolute -top-[8px] right-0 z-[4] font-sans text-[9px] font-medium leading-none tracking-[0.06em] text-[#777777]">{label}</span>;
+  return <span aria-hidden="true" className="pointer-events-none absolute left-full top-[11.48%] ml-[2px] z-[4] whitespace-nowrap font-sans text-[18px] font-medium leading-none tracking-[0.06em] text-[#777777]">{label}</span>;
 }
 
 export function TravelMarketPhone() {
