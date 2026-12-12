@@ -33,12 +33,12 @@ export function TravelMarketCode() {
   const country = useTravelMarket();
   const label = country ? marketLabels[country] : undefined;
   if (!label) return null;
-  return <span aria-hidden="true" className="pointer-events-none absolute left-full top-[11.48%] ml-[2px] z-[4] whitespace-nowrap font-sans text-[18px] font-medium leading-none tracking-[0.06em] text-[#777777]">{label}</span>;
+  return <span aria-hidden="true" className="pointer-events-none absolute left-[99%] top-0 z-[4] whitespace-nowrap font-sans text-[16px] font-medium leading-none tracking-[0.06em] text-[#777777]">{label}</span>;
 }
 
 export function TravelMarketPhone() {
   const country = useTravelMarket();
   const contact = country ? travelSupportPhones[country] : undefined;
   if (!contact) return null;
-  return <a href={contact.href} dir="ltr" className="mt-1 inline-flex min-h-7 items-center justify-center rounded px-1 text-center text-xs font-semibold leading-tight text-[#576b77] tabular-nums hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] sm:text-[13px]">{contact.number}</a>;
+  return <a href={contact.href} dir="ltr" className="mt-1 inline-flex min-h-7 items-center justify-center rounded px-1 text-center text-sm font-semibold leading-tight text-[#576b77] tabular-nums hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] sm:text-base">{contact.number}</a>;
 }
