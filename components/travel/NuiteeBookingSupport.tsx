@@ -2,6 +2,7 @@ import { Headphones, Mail, Phone } from 'lucide-react';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import { getNuiteeWhiteLabelSearchHref, NUITEE_MANAGE_BOOKINGS_URL } from '@/lib/travel/nuiteeWhiteLabel';
 import { institutionalCopy } from './travelInstitutionalCopy';
+import { travelSupportPhones } from '@/lib/travel/supportContacts';
 
 export const reservationSupportId = 'assistance-reservation';
 
@@ -72,10 +73,7 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
     pt: 'Preferências de cookies', ru: 'Настройки файлов cookie', ar: 'تفضيلات ملفات تعريف الارتباط', zh: 'Cookie 偏好设置',
   };
   const email = 'vip.support@nuitee.com';
-  const phoneNumbers = [
-    { number: '+1 315 239 0836', href: 'tel:+13152390836' },
-    { number: '+44 20 4630 0278', href: 'tel:+442046300278' },
-  ];
+  const phoneNumbers = [travelSupportPhones.US!, travelSupportPhones.GB!];
   const subject = french ? '[BOSPHORAS] Assistance réservation' : '[BOSPHORAS] Booking support';
   const message = french
     ? 'Bonjour,\n\nJ’ai réservé via BOSPHORAS.\n\nRéférence de réservation :\nAdresse e-mail utilisée :\nMa demande :\n\nMerci.'

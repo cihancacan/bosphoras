@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import styles from './AnimatedTravelLogo.module.css';
+import { TravelMarketCode } from './TravelMarketIdentity';
 
 type Motion='idle'|'arrival'|'rest'|'search';
 export function AnimatedTravelLogo({className=''}:{className?:string}){
@@ -61,5 +62,6 @@ export function AnimatedTravelLogo({className=''}:{className?:string}){
     <span className={styles.rightWing}><Image src="/images/brand/logo-bosphoras-mask-layer.png" width={327} height={147} alt="" unoptimized/></span>
    </span>
    <Image className={styles.wordmark} src="/images/brand/logo-bosphoras-text-layer.png" width={886} height={179} alt="" unoptimized priority onLoad={()=>ready('text')}/>
+   <TravelMarketCode/>
  </span>;
 }
