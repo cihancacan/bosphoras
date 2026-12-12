@@ -28,7 +28,7 @@ export function clearMeasurementStorage() {
   const domains = ['', ...hosts.map((_, i) => '.' + hosts.slice(i).join('.'))];
   for (const part of document.cookie.split(';')) {
     const name = part.trim().split('=')[0];
-    if (!/^(_ga($|_)|_gid$|_gat|_gcl_|__oppref$|__obref$|crisp-client)/.test(name)) continue;
+    if (!/^(_ga($|_)|_gid$|_gat|_gcl_|__oppref$|__obref$)/.test(name)) continue;
     for (const domain of domains) document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${domain ? '; Domain=' + domain : ''}`;
   }
 }
@@ -36,7 +36,7 @@ export function saveConsent(choice: Pick<Consent, 'analytics' | 'advertising' | 
   const previous = readConsent();
   const next: Consent = { ...choice, version: 1, updatedAt: Date.now() };
   document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify(next))}; Path=/; Max-Age=${lifetime / 1000}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-  const reduction = (previous.analytics && !next.analytics) || (previous.advertising && !next.advertising) || (previous.support && !next.support);
+  const reduction = (previous.analytics && !next.analytics) || (previous.advertising && !next.advertising);
   if (reduction) {
     // A fresh document stops loaded third-party runtimes, including automatic events.
     (window as unknown as Record<string, unknown>)['ga-disable-G-LV3SEJ5QM2'] = true;

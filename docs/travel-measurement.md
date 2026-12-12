@@ -19,7 +19,7 @@ UUID event IDs are created per action and preserved across the same browser-to-s
 
 ## Consent and minimization
 
-All optional categories default denied. Analytics, advertising and support are separate. On Travel, retain the discreet footer preferences link: no automatic consent overlay and no floating control. The manually opened preference panel remains available in ten languages. No optional tags or historical replay before consent. GPC disables ads; DNT disables analytics and ads. Main-site consent is a host cookie, valid 180 days; it is not assumed to cover Nuitée.
+Analytics and advertising default denied and remain separate. Crisp support is loaded independently of these choices; workspace Total Privacy Mode must remain enabled so the chat session starts only when opened by the visitor. The legacy support boolean is retained for cookie compatibility only. Travel retains its footer preferences link; other pages use an inline end-of-page preferences control instead of a floating button. The shared consent notice and preferences are available in ten languages. No optional measurement tags or historical replay before consent. GPC disables ads; DNT disables analytics and ads. Main-site consent is a host cookie, valid 180 days; it is not assumed to cover Nuitée.
 
 Withdrawal clears attribution and known analytics/ad cookies, requests deletion of private attribution sessions and reloads to stop loaded runtimes. Deletion uses a same-origin authenticated endpoint and an HttpOnly access cookie. Future supplier purchase activation must verify withdrawal from both domains and successful deletion/retry behavior, including network failures. The supplier return remains disabled in the meantime.
 
