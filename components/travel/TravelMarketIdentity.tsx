@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { travelSupportPhones } from '@/lib/travel/supportContacts';
 
-const marketLabels: Readonly<Record<string, string>> = { GB: 'UK', US: 'US', FR: 'FR', TR: 'TR' };
+const marketLabels: Readonly<Record<string, string>> = { GB: 'UK', US: 'US', FR: 'FR', TR: 'TR', AE: 'AE' };
 let marketRequest: Promise<string | null> | undefined;
 
 function readMarket() {
