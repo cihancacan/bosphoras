@@ -64,6 +64,20 @@ export const collectionIntroductions: Record<TravelLocale, string> = {
   "zh": "为一个目标而设计的技术：为您提供市场上的最低价格。"
 };
 
+// Exact substring of each existing localized introduction; keep the full sentence for metadata.
+export const collectionPriceHighlights: Record<TravelLocale, string> = {
+  "fr": "les prix les plus bas du marché",
+  "en": "the lowest prices on the market",
+  "de": "die niedrigsten Preise auf dem Markt",
+  "tr": "piyasadaki en düşük fiyatları",
+  "es": "los precios más bajos del mercado",
+  "it": "i prezzi più bassi del mercato",
+  "pt": "os preços mais baixos do mercado",
+  "ru": "самые низкие цены на рынке",
+  "ar": "أقل الأسعار في السوق",
+  "zh": "市场上的最低价格"
+};
+
 export const bosAlgoHomeCopy: Record<TravelLocale, readonly [string,string,string,string,string,string,string]> = {
   "fr": [
     "L’intelligence derrière nos prix.",

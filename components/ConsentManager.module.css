@@ -11,3 +11,14 @@
 .actions button:last-child{background:#193344;color:#fff}
 .panel button:focus-visible,.panel a:focus-visible,.preferences:focus-visible{outline:2px solid #bf0d51;outline-offset:3px}
 @media(max-width:480px){.panel.panel{padding:18px}.actions button{flex-basis:calc(50% - 8px)}.actions button:last-child{flex-basis:100%}}
+
+/* Leave a clear mobile lane for the Crisp chat launcher, including iOS safe areas. */
+@media(max-width:767px){
+  .notice.notice,.panel.panel{
+    bottom:calc(96px + env(safe-area-inset-bottom,0px));
+    max-height:calc(100vh - 112px - env(safe-area-inset-bottom,0px));
+    max-height:calc(100dvh - 112px - env(safe-area-inset-bottom,0px));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}

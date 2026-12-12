@@ -21,7 +21,7 @@ import { getSlugForPage } from '@/data/pages/types';
 import { getNuiteeWhiteLabelSearchHref, getNuiteeExperiencesHref, NUITEE_WHITE_LABEL_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
 import { withAssessmentContext } from '@/lib/assessmentContext';
 import { getApprovedPartnerUrl, getPrivateTravelPartnerName, type PrivateTravelPartnerService } from '@/lib/travel/privateTravelSupplierGateways';
-import { additionalBookingServicesPaused, bookingCollectionPath, collectionBookingEnabled, collectionIntroductions, hotelBookingLabels, travelCollectionTitleLines, bosAlgoHomeCopy } from '@/lib/travel/collectionPresentation';
+import { additionalBookingServicesPaused, bookingCollectionPath, collectionBookingEnabled, collectionIntroductions, collectionPriceHighlights, hotelBookingLabels, travelCollectionTitleLines, bosAlgoHomeCopy } from '@/lib/travel/collectionPresentation';
 import presentation from './TravelCollectionPresentation.module.css';
 
 type Service = 'flights' | 'hotels' | 'villas' | 'chalets' | 'cars' | 'transfers' | 'jets' | 'helicopters' | 'yachts' | 'activities';
@@ -464,6 +464,13 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
   const hasDestination=!isCar||!returnSame;
   const searchHasPopovers=showHotelSearch||showNuiteeFlightSearch;
   const introParts=collectionIntroductions[locale].match(/^(.+?[:：])\s*(.+)$/u);
+  // Highlight the existing localized price promise, without changing its wording or punctuation.
+  const introTail=introParts?.[2] ?? collectionIntroductions[locale];
+  const priceHighlight=collectionPriceHighlights[locale];
+  const priceHighlightIndex=introTail.indexOf(priceHighlight);
+  const highlightedIntro=priceHighlightIndex<0 ? introTail : <>
+    {introTail.slice(0,priceHighlightIndex)}<strong className="font-bold text-[#FFD5E5] underline decoration-[#FFD5E5]/70 decoration-1 underline-offset-4">{priceHighlight}</strong>{introTail.slice(priceHighlightIndex+priceHighlight.length)}
+  </>;
   const comparisonParts=travelBrandCopy[locale][0].match(/^(.+?[.。]\s*.+?[.。])\s*(.+)$/u);
 
   return (
@@ -484,7 +491,7 @@ export function PrivateTravelCollection({ locale, hotelBooking, enableBosAlgoSel
                 <span className="block">{travelCollectionTitleLines[locale][0]}</span>{' '}
                 <span className="block text-[#FFD5E5]">{travelCollectionTitleLines[locale][1]}</span>
               </h1>
-              <p className="mt-3 max-w-[790px] text-base leading-6 text-white sm:text-[17px] md:text-[19px] md:leading-7">{introParts?<><span className="block md:inline">{introParts[1]}</span>{' '}<span className="block md:inline">{introParts[2]}</span></>:collectionIntroductions[locale]}</p>
+              <p className="mt-3 max-w-[790px] text-base leading-6 text-white sm:text-[17px] md:text-[19px] md:leading-7">{introParts?<><span className="block md:inline">{introParts[1]}</span>{' '}<span className="block md:inline">{highlightedIntro}</span></>:highlightedIntro}</p>
             </div>
 
             <div className={'rounded-2xl border border-[#e2e9ee] bg-white shadow-[0_18px_55px_rgba(20,49,70,0.08)] '+

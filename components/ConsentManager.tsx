@@ -79,7 +79,7 @@ export function ConsentManager() {
   const noticeButton = 'rounded-lg text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193344]';
   return <>
     {!isTravel && <button ref={opener} type="button" disabled={!ready} hidden={panel === 'notice'} onClick={() => { setChoice(readConsent()); setPanel('preferences'); }} className={styles.preferences}>{t.settings}</button>}
-    {panel === 'notice' && <aside aria-labelledby="cookie-notice-title" dir={locale === 'ar' ? 'rtl' : undefined} className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[#193344] shadow-lg sm:px-4 sm:py-3">
+    {panel === 'notice' && <aside aria-labelledby="cookie-notice-title" dir={locale === 'ar' ? 'rtl' : undefined} className={`${styles.notice} fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[#193344] shadow-lg sm:px-4 sm:py-3`}>
       <div className="min-w-0 flex-[1_1_16rem]">
         <h2 id="cookie-notice-title" className="text-sm font-semibold">{noticeTitle}</h2>
         <p className="text-xs leading-5 text-slate-600">{noticeBody}</p>
