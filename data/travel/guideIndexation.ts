@@ -19,5 +19,6 @@ export function isTravelCollectionIndexable(path:string,locale:string){
 export function isIstanbulHotelIndexable(path:string,locale:string){return (locale==='fr'||locale==='en')&&istanbulHotels.some(h=>path==='hotels/istanbul/'+h.id);}
 export function indexedTravelUrls(origin:string){
  const guides=[...destinationBySlug.keys()].flatMap(slug=>(['destinations','hotels'] as const).flatMap(variant=>editorialTravelLocales.filter(locale=>isTravelGuideIndexable(slug,variant,locale)).map(locale=>origin+travelHref(locale,variant+'/'+slug))));
- return [...guides,...collectionLocales.flatMap(locale=>['','destinations','hotels'].map(path=>origin+travelHref(locale,path))),...['fr','en'].flatMap(locale=>istanbulHotels.map(h=>origin+travelHref(locale as 'fr'|'en','hotels/istanbul/'+h.id)))];
+ const information=editorialTravelLocales.flatMap(locale=>['bosalgo','why-bosphoras'].map(path=>origin+travelHref(locale,path)));
+ return [...information,...guides,...collectionLocales.flatMap(locale=>['','destinations','hotels'].map(path=>origin+travelHref(locale,path))),...['fr','en'].flatMap(locale=>istanbulHotels.map(h=>origin+travelHref(locale as 'fr'|'en','hotels/istanbul/'+h.id)))];
 }
