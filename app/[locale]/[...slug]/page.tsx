@@ -85,6 +85,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
   }
 
+  if (slug === globalPropertyHubPaths[params.locale]) {
+    return buildMetadata({
+      locale: params.locale,
+      path: slug,
+      title: {en:'International Property Investment | Bosphoras',ru:'Международные инвестиции в недвижимость | Bosphoras',ar:'الاستثمار العقاري الدولي | Bosphoras'}[params.locale],
+      description: {en:'Selected international property opportunities with Bosphoras.',ru:'Избранные международные объекты недвижимости с Bosphoras.',ar:'فرص عقارية دولية مختارة مع Bosphoras.'}[params.locale],
+      alternates: Object.fromEntries((['fr','en','ru','ar'] as const).map(locale=>[locale,'https://www.bosphoras.com'+getLocalePath(locale,globalPropertyHubPaths[locale])])),
+    });
+  }
+
   const guide = getHighPotentialGuideBySlug(params.locale, slug);
   if (guide?.sections) {
     return buildMetadata({ locale: params.locale, path: guide.slug, title: guide.title, description: guide.metaDescription, alternates: getGuideAlternateUrls(guide) });

@@ -31,6 +31,8 @@ function walk(directory) {
   }
 }
 walk('app');
+for (const locale of ['fr','en','ru','ar']) known.add('/guides/'+locale);
+known.add('/guides');
 
 const { investmentVentures } = require('../data/investmentVentures');
 for(const locale of ['fr','en','ru','ar']) {

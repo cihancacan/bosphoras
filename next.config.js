@@ -20,11 +20,11 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    return require('./data/seo-redirects.json').map((redirect) => ({
+    return [{source:'/sitemap-nuitee.xml',destination:'/sitemap.xml',permanent:true}, ...require('./data/seo-redirects.json').map((redirect) => ({
       ...redirect,
       source: encodeURI(redirect.source),
       destination: encodeURI(redirect.destination),
-    }));
+    }))];
   },
 };
 
