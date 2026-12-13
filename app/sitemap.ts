@@ -253,7 +253,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (locale !== 'fr') addEntry({ url: getCanonicalUrl(locale, '/contact'), changeFrequency: 'monthly', priority: 0.8 });
     addEntry({ url: getCanonicalUrl(locale, '/peninsula-istanbul'), changeFrequency: 'monthly', priority: 0.7 });
   }
-  for (const path of ['/guides', ...locales.map(locale=>'/guides/'+locale)]) {
+  for (const path of locales.map(locale=>'/guides/'+locale)) {
     addEntry({url:absoluteUrl(path),changeFrequency:'weekly',priority:0.7});
   }
   return entries;

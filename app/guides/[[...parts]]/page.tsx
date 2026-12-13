@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { locales, localeNames, type Locale } from '@/lib/i18n';
 import { buildMetadata } from '@/lib/seo';
 import { directoryCopy, directoryPageSize, directoryTopics, getSiteDirectory, type DirectoryTopic } from '@/lib/siteDirectory';
@@ -18,10 +18,12 @@ export function generateMetadata({params}: Props) {
   const {locale,topic,page} = route(params.parts);
   const copy = directoryCopy[locale];
   const title = topic ? copy[topic]+' — '+copy.title : copy.title;
-  return buildMetadata({locale:'fr',path:'/guides'+(params.parts?.length?'/'+params.parts.join('/'):''),title:page===1?title:title+' · '+page,description:copy.title+' · Bosphoras',alternates:null});
+  const canonicalParts = params.parts?.length ? params.parts.join('/') : 'fr';
+  return buildMetadata({locale:'fr',path:'/guides/'+canonicalParts,title:page===1?title:title+' · '+page,description:copy.title+' · Bosphoras',alternates:null});
 }
 
 export default async function DirectoryPage({params}: Props) {
+  if (!params.parts?.length) permanentRedirect('/guides/fr');
   const {locale,topic,page} = route(params.parts);
   const copy = directoryCopy[locale];
   const entries = (await getSiteDirectory()).filter(entry=>entry.locale===locale);
