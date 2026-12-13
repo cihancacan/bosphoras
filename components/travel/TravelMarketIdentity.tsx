@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import { travelSupportPhones } from '@/lib/travel/supportContacts';
 
 let marketRequest: Promise<string | null> | undefined;
@@ -39,5 +40,15 @@ export function TravelMarketPhone() {
   const country = useTravelMarket();
   const contact = country ? travelSupportPhones[country] : undefined;
   if (!contact) return null;
-  return <a href={contact.href} dir="ltr" className="mt-1 inline-flex min-h-7 items-center justify-center rounded px-1 text-center text-sm font-semibold leading-tight text-[#576b77] tabular-nums hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] sm:text-base">{contact.number}</a>;
+  const isWhatsApp = country === 'TR';
+  return <a href={contact.href} dir="ltr" aria-label={isWhatsApp ? `WhatsApp ${contact.number}` : undefined} className={`mt-1 inline-flex min-h-7 items-center justify-center gap-1 rounded px-1 text-center text-sm font-semibold leading-tight tabular-nums hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] sm:text-base ${isWhatsApp ? 'text-[#16794b]' : 'text-[#576b77]'}`}>{isWhatsApp && <MessageCircle size={15} className="shrink-0" aria-hidden="true"/>}{contact.number}</a>;
+}
+
+// Show the local Bosphoras WhatsApp first in the support card only for visitors in Türkiye.
+// The official international booking support numbers remain available as fallbacks.
+export function TravelTurkeyWhatsApp({ className }: { className: string }) {
+  const country = useTravelMarket();
+  const contact = travelSupportPhones.TR;
+  if (country !== 'TR' || !contact) return null;
+  return <a href={contact.href} className={className + ' gap-2'} aria-label={`WhatsApp ${contact.number}`}><MessageCircle size={16} className="shrink-0 text-[#16794b]" aria-hidden="true"/><span dir="ltr">WhatsApp {contact.number}</span></a>;
 }

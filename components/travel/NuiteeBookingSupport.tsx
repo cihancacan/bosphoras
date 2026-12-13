@@ -3,6 +3,7 @@ import type { TravelLocale } from '@/lib/travel/i18n';
 import { getNuiteeWhiteLabelSearchHref, NUITEE_MANAGE_BOOKINGS_URL } from '@/lib/travel/nuiteeWhiteLabel';
 import { institutionalCopy } from './travelInstitutionalCopy';
 import { travelSupportPhones } from '@/lib/travel/supportContacts';
+import { TravelTurkeyWhatsApp } from './TravelMarketIdentity';
 
 export const reservationSupportId = 'assistance-reservation';
 
@@ -102,6 +103,7 @@ export function NuiteeBookingSupport({ locale }: { locale: TravelLocale }) {
         <a href={mailto} className={linkClass + ' gap-2'}><Mail size={17} className="shrink-0" aria-hidden="true"/><span>{contactCopy[locale][0]}</span></a>
         <div>
           <div className="flex flex-wrap gap-x-5">
+            <TravelTurkeyWhatsApp className={linkClass}/>
             {phoneNumbers.map(({number,href})=><a key={href} href={href} className={linkClass + ' gap-2'}><Phone size={16} aria-hidden="true"/><span dir="ltr">{number}</span></a>)}
           </div>
           <p className="text-sm text-[#4c6572]">
