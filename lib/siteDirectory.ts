@@ -1,4 +1,3 @@
-import { cache } from 'react';
 import sitemap from '@/app/sitemap';
 import { allPages } from '@/data/pages';
 import { highPotentialGuides } from '@/data/highPotentialPages';
@@ -18,7 +17,7 @@ export const directoryCopy = {
 
 export const directoryPageSize = 60;
 
-export const getSiteDirectory = cache(async () => {
+export async function getSiteDirectory() {
   const titles = new Map<string,string>();
   const topics = new Map<string,DirectoryTopic>();
   function register(url: string, title: string, topic: DirectoryTopic) {
@@ -40,4 +39,4 @@ export const getSiteDirectory = cache(async () => {
     const travel = /\/(?:travel|transfer[^/]*|transfert[^/]*)\//.test(pathname) || /\/(?:voyages|trips|puteshestviya|rihlat)$/.test(pathname);
     return { href:new URL(entry.url).pathname, locale, topic:travel?'travel' as const:topics.get(pathname) || 'other', title:titles.get(pathname) || pathname.split('/').filter(Boolean).at(-1)?.replace(/-/g,' ') || directoryCopy[locale].home };
   }).filter(entry=>!/^\/(?:de|tr|es|it|pt|zh)(?:\/|$)/.test(entry.href));
-});
+}
