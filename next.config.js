@@ -14,17 +14,17 @@ const nextConfig = {
       ...Object.entries(bookingEntries).map(([source,value])=>({source,headers:[{key:'Content-Language',value}]})),
       { source: '/travel/:path*', headers: [{ key:'Content-Language', value:'fr' }] },
       ...Object.entries(languages).map(([prefix, language]) => ({
-        source: '/' + prefix + '/travel/:path*',
+        source: '/' + prefix + '/:path*',
         headers: [{ key:'Content-Language', value:language }],
       })),
     ];
   },
   async redirects() {
-    return require('./data/seo-redirects.json').map((redirect) => ({
+    return [{source:'/sitemap-nuitee.xml',destination:'/sitemap.xml',permanent:true}, ...require('./data/seo-redirects.json').map((redirect) => ({
       ...redirect,
       source: encodeURI(redirect.source),
       destination: encodeURI(redirect.destination),
-    }));
+    }))];
   },
 };
 

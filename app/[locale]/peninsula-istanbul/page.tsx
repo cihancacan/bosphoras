@@ -16,7 +16,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
   if (!isLocale(params.locale)) return {};
-  const path = `/${params.locale}/peninsula-istanbul`;
+  const path = "/peninsula-istanbul";
   return buildMetadata({
     locale: params.locale,
     path,

@@ -99,7 +99,7 @@ export function InvestmentInquiryForm({ locale, kind }: { locale: FormLocale; ki
       )}
       <label className="flex items-start gap-3 text-[13px] leading-6 text-[#4a5961]">
         <input type="checkbox" name="Consent" value="Yes" required className="mt-1.5 h-4 w-4 shrink-0 accent-[#193344]"/>
-        <span>{c.consent} <a className="underline underline-offset-2" href={locale === 'fr' ? '/confidentialite' : '/'+locale+'/confidentialite'}>{c.privacy}</a>.</span>
+        <span>{c.consent} <a className="underline underline-offset-2" href={({fr:'/confidentialite',en:'/en/privacy-policy',ru:'/ru/politika-konfidentsialnosti',ar:'/ar/privacy-policy'}[locale])}>{c.privacy}</a>.</span>
       </label>
       <button type="submit" disabled={status === 'sending'} className="inline-flex min-h-12 items-center justify-center bg-[#193344] px-7 py-3 text-sm font-medium text-white transition hover:bg-[#2b4e63] disabled:cursor-wait disabled:opacity-60">{status === 'sending' ? c.sending : project ? c.submitProject : c.submitInvestor} <span aria-hidden="true" className="ml-3">→</span></button>
       {status === 'success' && <p role="status" className="border-l-2 border-[#193344] bg-[#eef1f2] p-4 text-sm text-[#193344]">{c.success}</p>}

@@ -280,7 +280,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
        <button type="button" className={`${linkClass} text-start`} onClick={()=>window.dispatchEvent(new Event('bosphoras:open-consent'))}>{({fr:'Préférences cookies',en:'Cookie preferences',ru:'Настройки cookie',ar:'تفضيلات ملفات تعريف الارتباط',de:'Cookie-Einstellungen',tr:'Çerez tercihleri',es:'Preferencias de cookies',zh:'Cookie 偏好设置',pt:'Preferências de cookies',it:'Preferenze cookie'} as Record<TravelLocale,string>)[locale]}</button>
        <Link className={linkClass} href={terms} lang={legalCode} target="_blank" rel="noopener noreferrer">{t.terms}{legalIsEnglish?' (EN)':''}</Link>
        {bookingSupport&&<a className={linkClass} href={supportHref}>{bookingTermsLabel}</a>}
-       <Link className={linkClass} href={travelHref(locale,'credits')}>
+       <Link className={linkClass} href={travelHref((['fr','en','ru','ar'] as string[]).includes(locale)?locale:'en','credits')} lang={(['fr','en','ru','ar'] as string[]).includes(locale)?locale:'en'}>
         {locale==='fr'?'Crédits photos':locale==='ru'?'Авторы фотографий':locale==='ar'?'حقوق الصور':locale==='de'?'Bildnachweise':locale==='tr'?'Fotoğraf kredileri':locale==='es'?'Créditos de fotos':locale==='zh'?'图片来源':locale==='pt'?'Créditos das fotos':locale==='it'?'Crediti fotografici':'Photo credits'}
        </Link>
       </div>

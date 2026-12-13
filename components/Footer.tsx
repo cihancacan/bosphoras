@@ -39,6 +39,7 @@ export function Footer({ locale }: FooterProps) {
   ];
 
   const informationLinks = [
+    { label: {fr:'Tous les guides et services',en:'All guides and services',ru:'Все руководства и услуги',ar:'جميع الأدلة والخدمات'}[locale], href: '/guides/'+locale },
     { label: locale === 'fr' ? 'Régime Non-Dom Turquie' : locale === 'en' ? 'Turkey Non-Dom Tax Regime' : locale === 'ru' ? 'Non-Dom в Турции' : 'نظام Non-Dom في تركيا', href: nonDomPaths[locale] },
     { label: locale === 'fr' ? 'À propos' : locale === 'en' ? 'About' : locale === 'ru' ? 'О нас' : 'من نحن', href: linkTo('about') },
     { label: locale === 'fr' ? 'Conformité & confiance' : locale === 'en' ? 'Compliance & Trust' : locale === 'ru' ? 'Комплаенс и доверие' : 'الامتثال والثقة', href: linkTo('compliance') },
