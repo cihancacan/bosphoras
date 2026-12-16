@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useState,type ReactNode} from 'react';
+import {hotelCatalogueWords} from './hotelCatalogueWords';
 import {SlidersHorizontal,Search} from 'lucide-react';
 import type {TravelLocale} from '@/lib/travel/i18n';
 export type FilterItem={id:string;name:string;stars:number|null;rating:number|null;price:number|null;refundable:boolean;node:ReactNode};
@@ -30,6 +31,6 @@ export function HotelResultFilters({items,locale,currency,cacheKey}:{items:Filte
  <div className={(open?'block':'hidden')+' mt-4 space-y-4 lg:block'}><label className="block text-sm font-semibold">{w[1]}<span className="relative block"><input value={name} onChange={e=>setName(e.target.value)} className={field+' pe-9'}/><Search className="absolute end-3 top-4 text-[#637782]" size={16}/></span></label>
  <label className="block text-sm font-semibold">{w[2]} ({currency})<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)} className={field}/></label>
  <label className="block text-sm font-semibold">{w[3]}<select value={stars} onChange={e=>setStars(e.target.value)} className={field}><option value="0">{w[14]}</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} ★</option>)}</select></label>
- <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)}/>{w[4]}</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={priced} onChange={e=>setPriced(e.target.checked)}/>{w[5]}</label><button type="button" onClick={reset} className="text-sm font-semibold text-[#BF0D51] underline">{w[10]}</button></div></aside>
+ <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)}/>{w[4]}</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={priced} onChange={e=>setPriced(e.target.checked)}/>{hotelCatalogueWords[locale][7]}</label><button type="button" onClick={reset} className="text-sm font-semibold text-[#BF0D51] underline">{w[10]}</button></div></aside>
  <section className="min-w-0 space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><p role="status" className="text-sm font-semibold">{results.length} {w[11]} {items.length}</p><label className="flex items-center gap-2 text-sm">{w[13]}<select value={sort} onChange={e=>setSort(e.target.value)} className="rounded-lg border bg-white p-2">{[6,7,8,9].map((n,i)=><option key={n} value={i}>{w[n]}</option>)}</select></label></div>{results.length?results.map(i=><div key={i.id}>{i.node}</div>):<p className="rounded-lg border bg-white p-4">{w[12]}</p>}</section></div>;
 }

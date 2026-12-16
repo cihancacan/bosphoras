@@ -25,12 +25,19 @@ async function request(path:string,params:Record<string,string>,body?:Obj) {
  if(!response.ok)throw Error('supplier');
  return await response.json();
 }
-export async function catalogue(s:Stay):Promise<Hotel[]> {
- if(s.hotelId) {const p=await request('/data/hotel',{hotelId:s.hotelId,language:s.locale});const h=normalize(p.data);if(!h||h.id!==s.hotelId)throw Error('identity');return [h];}
- const p=await request('/data/hotels',{placeId:s.placeId,language:s.locale,limit:'40',...(s.kind==='hotel'?{hotelName:s.name.split(',')[0].trim().slice(0,120)}:{})});
+export const HOTEL_PAGE_SIZE=40;
+export type CataloguePage={hotels:Hotel[];hasMore:boolean;received:number};
+export async function cataloguePage(s:Stay,offset=0):Promise<CataloguePage>{
+ if(s.hotelId){const p=await request('/data/hotel',{hotelId:s.hotelId,language:s.locale});const h=normalize(p.data);if(!h||h.id!==s.hotelId)throw Error('identity');return {hotels:[h],hasMore:false,received:1};}
+ if(!Number.isSafeInteger(offset)||offset<0||offset>100000||offset%HOTEL_PAGE_SIZE!==0)throw Error('offset');
+ const p=await request('/data/hotels',{placeId:s.placeId,language:s.locale,limit:String(HOTEL_PAGE_SIZE),offset:String(offset),...(s.kind==='hotel'?{hotelName:s.name.split(',')[0].trim().slice(0,120)}:{})});
  if(!Array.isArray(p.data))throw Error('supplier');
- return p.data.map(normalize).filter((v:Hotel|null):v is Hotel=>!!v).slice(0,40);
+ const raw=p.data.slice(0,HOTEL_PAGE_SIZE);
+ const hotels:Hotel[]=[];const seen=new Set<string>();
+ for(const row of raw){const h=normalize(row);if(h&&!seen.has(h.id)){seen.add(h.id);hotels.push(h);}}
+ return {hotels,hasMore:raw.length===HOTEL_PAGE_SIZE&&offset<100000,received:raw.length};
 }
+export async function catalogue(s:Stay):Promise<Hotel[]>{return (await cataloguePage(s)).hotels;}
 export function exactHotel(hotels:Hotel[],name:string) {
  const norm=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const n=norm(name.split(',')[0]);const matches=hotels.filter(h=>norm(h.name)===n);
