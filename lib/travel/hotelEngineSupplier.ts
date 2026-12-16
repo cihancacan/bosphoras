@@ -1,7 +1,7 @@
 import type { Stay } from './hotelEngineStay';
 import { validHotelId } from './hotelEngineStay';
 type Obj = Record<string,any>;
-export type Hotel = {id:string;name:string;address:string;city:string;country:string;stars:number|null;rating:number|null;photos:string[];rooms:Obj[];description:string};
+export type Hotel = {id:string;name:string;address:string;city:string;country:string;stars:number|null;rating:number|null;photos:string[];rooms:Obj[];description:string;amenities:string[];reviewCount:number|null};
 export type Offer = {id:string;roomNames:string[];board:string[];mappedIds:string[];amount:number;currency:string;fees:{amount:number;currency:string;description:string}[];cancellation:{tag:string;policies:Obj[]}[]};
 const arr=(v:unknown):any[]=>Array.isArray(v)?v:[];
 const str=(v:unknown)=>typeof v==='string'?v.slice(0,12000):'';
@@ -13,7 +13,9 @@ export function photo(v:unknown):string|null {
 function normalize(row:Obj):Hotel|null {
  if(!row||!validHotelId(str(row.id||row.hotelId))||!str(row.name))return null;
  const photos=[photo(row.main_photo),photo(row.mainPhoto),photo(row.thumbnail),...arr(row.hotelImages||row.images).map(v=>photo(typeof v==='string'?v:v?.url||v?.imageUrl||v?.image||v?.failoverPhoto))].filter((v):v is string=>!!v);
- return {id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:typeof row.starRating==='number'?row.starRating:null,rating:typeof row.rating==='number'?row.rating:null,photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
+ const amenities=[...new Set(arr(row.hotelFacilities||row.facilities||row.amenities).map(a=>str(typeof a==='string'?a:a?.name||a?.facilityName)).filter(Boolean))].slice(0,48);
+ const reviewCount=typeof row.reviewCount==='number'&&Number.isInteger(row.reviewCount)&&row.reviewCount>=0?row.reviewCount:typeof row.reviewsCount==='number'&&Number.isInteger(row.reviewsCount)&&row.reviewsCount>=0?row.reviewsCount:null;
+ return {amenities,reviewCount,id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:typeof row.starRating==='number'?row.starRating:null,rating:typeof row.rating==='number'?row.rating:null,photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
 }
 async function request(path:string,params:Record<string,string>,body?:Obj) {
  const key=process.env.NUITEE_API_KEY;
