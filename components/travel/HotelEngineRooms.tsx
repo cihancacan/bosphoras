@@ -13,7 +13,4 @@ export function RoomOverview({room,name,locale}:{room:RoomFacts|null;name:string
  {room&&(room.description||room.amenities.length>3)&&<details className="text-sm"><summary className="cursor-pointer font-semibold text-[#BF0D51]">{w[2]}</summary>{room.description&&<p className="mt-2 whitespace-pre-line break-words text-[#465c68]">{room.description}</p>}{room.amenities.length>0&&<div className="mt-2"><p className="font-semibold">{w[4]}</p><p className="break-words text-[#465c68]">{room.amenities.join(' · ')}</p></div>}</details>}
  </div></div>;
 }
-export function RoomCatalogue({rooms,locale}:{rooms:RoomFacts[];locale:TravelLocale}){
- const w=roomWords[locale];if(!rooms.length)return null;
- return <section className="mt-5 space-y-3"><h2 className="text-xl font-bold">{w[0]}</h2><p className="text-sm text-[#576b77]">{w[1]}</p><div className="grid gap-3 lg:grid-cols-2">{rooms.map((room,i)=><article key={room.id||i} className="min-w-0 rounded-xl border border-[#dce6e9] bg-white p-3"><RoomOverview room={room} name={room.name} locale={locale}/></article>)}</div></section>;
-}
+export {RoomCatalogue} from './HotelRoomCatalogue';
