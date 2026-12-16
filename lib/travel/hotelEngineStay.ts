@@ -13,4 +13,4 @@ export function parseStay(q: URLSearchParams): Stay | null {
   if(!Array.isArray(rooms)||rooms.length<1||rooms.length>6||rooms.some(r=>!r||!Number.isInteger(r.adults)||r.adults<1||r.adults>12||!Array.isArray(r.children)||r.children.length>6||r.children.some(a=>!Number.isInteger(a)||a<0||a>17))||rooms.reduce((n,r)=>n+r.adults,0)>12)return null;
   return {locale,checkin,checkout,rooms:rooms.map(r=>({adults:r.adults,children:r.children})),hotelId,placeId,name,kind,currency};
 }
-export function stayQuery(s:Stay) {return new URLSearchParams({language:s.locale,checkin:s.checkin,checkout:s.checkout,occupancies:JSON.stringify(s.rooms),currency:s.currency,...(s.placeId?{placeId:s.placeId,name:s.name,kind:s.kind}:{}),...(s.hotelId?{hotelId:s.hotelId}:{})});}
+export function stayQuery(s:Stay) {return new URLSearchParams({language:s.locale,checkin:s.checkin,checkout:s.checkout,occupancies:JSON.stringify(s.rooms),currency:s.currency,...(s.placeId?{placeId:s.placeId}:{}),...(s.name?{name:s.name}:{}),...(s.kind?{kind:s.kind}:{}),...(s.hotelId?{hotelId:s.hotelId}:{})});}
