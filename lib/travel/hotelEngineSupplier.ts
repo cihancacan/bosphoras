@@ -80,8 +80,8 @@ export async function hotelSearchPage(s:Stay,offset=0):Promise<CataloguePage&{se
  try{
   const nearby=await listHotels(s,offset,criteria);
   // Uncertain identities stay as explicit suggestions, not as a fabricated exact match.
-  const exact=selected||exactHotel(nearby.hotels,s.name);
-  const hotels=exact?[exact,...nearby.hotels.filter(h=>h.id!==exact.id)]:offset===0?[...new Map([...match.hotels,...nearby.hotels].map(h=>[h.id,h])).values()]:nearby.hotels;
+  const exact=selected||(offset===0?exactHotel(nearby.hotels,s.name):null);
+  const hotels=exact?[exact,...nearby.hotels.filter(h=>h.id!==exact.id)]:offset===0&&!nearby.hotels.length?match.hotels:nearby.hotels;
   return {...nearby,hotels,selectedId:exact?.id||'',areaError:false};
  }catch{return {...match,selectedId:selected?.id||'',areaError:true};}
 }
@@ -96,7 +96,7 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
  const out=new Map<string,Offer[]>();
  if(!ids.length)return out;
  ids=[...new Set(ids)];
- if(ids.length>80||ids.some(id=>!validHotelId(id))||!(/^[A-Z]{2}$/.test(nationality)))throw Error('rate-input');
+ if(ids.length>HOTEL_PAGE_SIZE+1||ids.some(id=>!validHotelId(id))||!(/^[A-Z]{2}$/.test(nationality)))throw Error('rate-input');
  const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms.map(r=>({adults:r.adults,...(r.children.length?{children:r.children}:{})})),roomMapping:detail,maxRatesPerHotel:detail?40:5,timeout:10,includeHotelData:false});
  const stats={hotels:0,raw:0,invalid:0,restricted:0,priceFloor:0,accepted:0,withPublicFloor:0,withoutPublicFloor:0,missingCurrency:0,duplicate:0,referenceDisplayed:0,floorGapUnder5Pct:0,floorGap5To20Pct:0,floorGapOver20Pct:0};
  if(!Array.isArray(p.data)){if(String(p.error?.code)==='2001')return out;throw Error('supplier');}
