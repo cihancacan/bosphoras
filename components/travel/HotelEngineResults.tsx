@@ -4,7 +4,8 @@ import { HotelGallery, HotelPhoto } from './HotelEnginePhotos';
 import { HotelResultFilters } from './HotelResultFilters';
 import { HotelNavigationLink } from './HotelSearchProgress';
 import { hotelCatalogueWords } from './hotelCatalogueWords';
-import { notFound, redirect } from 'next/navigation';
+import { hotelSelectionWords } from './hotelSelectionWords';
+import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
 import { Header } from '@/components/travel/TravelPages';
 import { NuiteeBookingSupport } from '@/components/travel/NuiteeBookingSupport';
@@ -14,7 +15,7 @@ import { bookingCollectionPath } from '@/lib/travel/collectionPresentation';
 import { NUITEE_WHITE_LABEL_ORIGIN } from '@/lib/travel/nuiteeWhiteLabel';
 import { hotelEnginePreviewEnabled } from '@/lib/travel/hotelEnginePreviewGuard';
 import { parseStay,stayQuery,validHotelId } from '@/lib/travel/hotelEngineStay';
-import { cataloguePage,HOTEL_PAGE_SIZE,exactHotel,rates,roomPhoto,type Hotel,type Offer } from '@/lib/travel/hotelEngineSupplier';
+import { cataloguePage,hotelSearchPage,HOTEL_PAGE_SIZE,rates,roomPhoto,type Hotel,type Offer } from '@/lib/travel/hotelEngineSupplier';
 import type { TravelLocale } from '@/lib/travel/i18n';
 type Params=Record<string,string|string[]|undefined>;
 const copy:Record<TravelLocale,string[]> = {
@@ -33,27 +34,29 @@ const primary='inline-flex min-h-11 items-center justify-center rounded-lg bg-[#
 export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Params;hotelId?:string}) {
  if(!hotelEnginePreviewEnabled())notFound();
  const q=new URLSearchParams();for(const [k,v] of Object.entries(searchParams))if(typeof v==='string')q.set(k,v);
- if(hotelId){if(!validHotelId(hotelId))notFound();q.set('hotelId',hotelId);}
+ const originalId=q.get('selectedHotelId')||(!hotelId?q.get('hotelId'):'')||'';
+ if(hotelId){if(!validHotelId(hotelId))notFound();q.set('hotelId',hotelId);}else if(validHotelId(originalId))q.set('hotelId',originalId);
  const s=parseStay(q);if(!s)notFound();
- const l=copy[s.locale], w=detailWords[s.locale], p=hotelCatalogueWords[s.locale], nights=(Date.parse(s.checkout)-Date.parse(s.checkin))/86400000;
+ const l=copy[s.locale], w=detailWords[s.locale], p=hotelCatalogueWords[s.locale], selection=hotelSelectionWords[s.locale], nights=(Date.parse(s.checkout)-Date.parse(s.checkin))/86400000;
  const market=headers().get('x-vercel-ip-country')||'FR';
  const nationality=/^[A-Z]{2}$/.test((q.get('nationality')||'').toUpperCase())?q.get('nationality')!.toUpperCase():/^[A-Z]{2}$/.test(market)?market:'FR';
  const rawPage=q.get('page')||'1';const page=/^[1-9][0-9]{0,3}$/.test(rawPage)?Math.min(2501,Number(rawPage)):1;
- const context=stayQuery(s);context.set('nationality',nationality);if(page>1)context.set('page',String(page));
- const pageHref=(n:number)=>{const params=new URLSearchParams(context);params.delete('hotelId');if(n>1)params.set('page',String(n));else params.delete('page');return '/travel/search?'+params.toString();};
+ let hotels:Hotel[]=[],offers=new Map<string,Offer[]>(),error=false,rateError=false,hasMore=false,selectedId='',areaError=false;
+ try{
+  if(hotelId){const result=await cataloguePage(s);hotels=result.hotels;}
+  else {const result=await hotelSearchPage(s,(page-1)*HOTEL_PAGE_SIZE);hotels=result.hotels;hasMore=result.hasMore;selectedId=result.selectedId;areaError=result.areaError;}
+ }catch{error=true;}
+ const pinnedId=validHotelId(originalId)?originalId:selectedId;
+ const context=stayQuery(s);context.delete('hotelId');context.set('nationality',nationality);if(page>1)context.set('page',String(page));
+ if(pinnedId)context.set('selectedHotelId',pinnedId);
+ const listingContext=new URLSearchParams(context);if(pinnedId)listingContext.set('hotelId',pinnedId);
+ const pageHref=(n:number)=>{const params=new URLSearchParams(listingContext);if(n>1)params.set('page',String(n));else params.delete('page');return '/travel/search?'+params.toString();};
  const detailHref=(id:string)=>'/travel/hotel/'+id+'?'+context.toString();
- const returnContext=new URLSearchParams(context);returnContext.delete('hotelId');
- const retryHref=(hotelId?'/travel/hotel/'+hotelId:'/travel/search')+'?'+context.toString();
+ const retryHref=hotelId?detailHref(hotelId):pageHref(page);
  const dateLabel=(d:string)=>new Intl.DateTimeFormat(s.locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
  const money=(a:number,c:string)=>{try{return new Intl.NumberFormat(s.locale,{style:'currency',currency:c}).format(a);}catch{return a.toFixed(2)+' '+c;}};
- let hotels:Hotel[]=[],offers=new Map<string,Offer[]>(),error=false,rateError=false,hasMore=false;
- try {const result=await cataloguePage(s,hotelId||s.hotelId?0:(page-1)*HOTEL_PAGE_SIZE);hotels=result.hotels;hasMore=result.hasMore;}catch{error=true;}
- if(!error&&!hotelId){
-  if(s.hotelId)redirect(detailHref(s.hotelId));
-  if(s.kind==='hotel'){const h=exactHotel(hotels,s.name);if(h)redirect(detailHref(h.id));}
- }
- if(!error&&hotels.length&&!(s.kind==='hotel'&&!hotelId))try{offers=await rates(s,hotels.map(h=>h.id),nationality,!!hotelId);}catch{rateError=true;}
- const ambiguous=s.kind==='hotel'&&!hotelId;
+ if(!error&&hotels.length)try{offers=await rates(s,hotels.map(h=>h.id),nationality,!!hotelId);}catch{rateError=true;}
+ const ambiguous=!hotelId&&s.kind==='hotel'&&!selectedId;
  const image=(src:string|undefined,alt:string,cls:string)=><HotelPhoto src={src} alt={alt} className={cls}/>;
  const total=(o:Offer)=>o.amount+o.fees.filter(f=>f.currency===o.currency&&Number.isFinite(f.amount)).reduce((a,f)=>a+f.amount,0);
  const knownTotal=(o:Offer)=>o.fees.every(f=>f.currency===o.currency&&Number.isFinite(f.amount))?total(o):null;
@@ -64,17 +67,17 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
  <div className="rounded-xl border border-[#dce6e9] bg-white p-4">
  <div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><p className="break-words text-xl font-bold">{hotelId?hotels[0]?.name||s.name:s.name||l[0]}</p><p className="text-sm text-[#576b77]">{dateLabel(s.checkin)} – {dateLabel(s.checkout)} · {nights} {w[6]} · {s.rooms.length} {w[8]} · {s.rooms.reduce((n,r)=>n+r.adults+r.children.length,0)} {w[7]}</p></div><TravelMarketPhone/></div>
  <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-[#BF0D51]">{l[3]}</summary><div className="mt-3"><HotelReservationSearch compact locale={s.locale} origin={NUITEE_WHITE_LABEL_ORIGIN} initialUrl={null} previewCurrency={s.currency} previewNationality={nationality} initial={s.placeId?{place:{place_id:s.placeId,description:s.name,types:s.kind==='hotel'?['lodging']:[]},checkin:s.checkin,checkout:s.checkout,rooms:s.rooms}:undefined}/></div></details>
- <form className="mt-3 flex flex-wrap items-end gap-2" method="get" action={hotelId?'/travel/hotel/'+hotelId:'/travel/search'}>{Array.from(context.entries()).filter(([k])=>k!=='nationality'&&k!=='currency').map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<label className="text-xs">{l[15]}<input className="ml-2 w-16 rounded border p-1 uppercase" name="nationality" defaultValue={nationality} pattern="[A-Za-z]{2}" maxLength={2}/></label><select aria-label="Currency" name="currency" defaultValue={s.currency} className="rounded border p-1 text-sm">{['EUR','USD','GBP','TRY'].map(c=><option key={c}>{c}</option>)}</select><button className="rounded border px-3 py-1 text-sm">{l[16]}</button></form>
+ <form className="mt-3 flex flex-wrap items-end gap-2" method="get" action={hotelId?'/travel/hotel/'+hotelId:'/travel/search'}>{Array.from((hotelId?context:listingContext).entries()).filter(([k])=>k!=='nationality'&&k!=='currency').map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<label className="text-xs">{l[15]}<input className="ml-2 w-16 rounded border p-1 uppercase" name="nationality" defaultValue={nationality} pattern="[A-Za-z]{2}" maxLength={2}/></label><select aria-label="Currency" name="currency" defaultValue={s.currency} className="rounded border p-1 text-sm">{['EUR','USD','GBP','TRY'].map(c=><option key={c}>{c}</option>)}</select><button className="rounded border px-3 py-1 text-sm">{l[16]}</button></form>
  </div><p className="my-3 text-xs text-[#576b77]">Preview · {l[18]}</p>
- {hotelId&&(s.placeId&&s.kind!=='hotel'?<HotelNavigationLink locale={s.locale} href={'/travel/search?'+returnContext.toString()} className="mb-3 inline-block text-sm font-semibold text-[#BF0D51]">{l[2]}</HotelNavigationLink>:<a href={bookingCollectionPath(s.locale)} className="mb-3 inline-block text-sm font-semibold text-[#BF0D51]">{l[3]}</a>)}
+ {hotelId&&((s.placeId||pinnedId)?<HotelNavigationLink locale={s.locale} href={pageHref(page)} className="mb-3 inline-block text-sm font-semibold text-[#BF0D51]">{l[2]}</HotelNavigationLink>:<a href={bookingCollectionPath(s.locale)} className="mb-3 inline-block text-sm font-semibold text-[#BF0D51]">{l[3]}</a>)}
  {error&&<p className="rounded-lg border bg-white p-5" role="alert">{l[10]} <a href={bookingCollectionPath(s.locale)} className="underline">{l[3]}</a></p>}
  {!error&&!hotels.length&&<p className="rounded-lg border bg-white p-5">{l[19]}</p>}
  {rateError&&<p className="rounded-lg border bg-white p-4" role="alert">{l[10]} <HotelNavigationLink locale={s.locale} className="font-semibold text-[#BF0D51] underline" href={retryHref}>{w[5]}</HotelNavigationLink></p>}
- {!hotelId&&!error&&<div className="my-4"><h1 className="text-2xl font-bold">{ambiguous?l[11]:p[0]}</h1><p className="mt-1 text-sm text-[#576b77]">{p[1]}</p></div>}
- {!hotelId&&hotels.length>0&&<HotelResultFilters locale={s.locale} currency={s.currency} cacheKey={context.toString()} items={hotels.map(h=>{const os=offers.get(h.id)||[];const o=os[0];return {id:h.id,name:h.name,stars:h.stars,rating:h.rating,price:o?knownTotal(o):null,refundable:os.some(freeCancel),node:<article key={h.id} className="grid min-w-0 gap-3 overflow-hidden rounded-xl border border-[#dce6e9] bg-white p-3 sm:grid-cols-[160px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_220px]">
+ {!hotelId&&!error&&<div className="my-4"><h1 className="text-2xl font-bold">{ambiguous?selection[3]:p[0]}</h1><p className="mt-1 text-sm text-[#576b77]">{p[1]}</p>{areaError&&<p role="status" className="mt-2 text-sm">{selection[2]} <HotelNavigationLink locale={s.locale} href={retryHref} className="underline text-[#BF0D51]">{w[5]}</HotelNavigationLink></p>}</div>}
+ {!hotelId&&hotels.length>0&&<HotelResultFilters locale={s.locale} currency={s.currency} cacheKey={listingContext.toString()} pinnedId={selectedId} items={hotels.map(h=>{const os=offers.get(h.id)||[];const o=os[0];return {id:h.id,name:h.name,stars:h.stars,rating:h.rating,price:o?knownTotal(o):null,refundable:os.some(freeCancel),node:<article key={h.id} className="grid min-w-0 gap-3 overflow-hidden rounded-xl border border-[#dce6e9] bg-white p-3 sm:grid-cols-[160px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_220px]">
  {image(h.photos[0],h.name,'aspect-[4/3] w-full rounded-lg object-cover')}
  <div className="min-w-0 break-words"><h2 className="text-xl font-bold">{h.name}</h2>{h.stars!==null&&<p className="text-[#a17d48]">{'★'.repeat(Math.max(0,Math.min(5,Math.floor(h.stars))))}</p>}<p className="mt-2 text-sm text-[#576b77]">{h.address} · {h.city}</p>{h.rating!==null&&<span className="mt-3 inline-block rounded bg-[#183341] px-2 py-1 text-sm font-bold text-white">{h.rating}</span>}{h.reviewCount!==null&&<span className="ms-2 text-xs text-[#576b77]">{h.reviewCount} {w[4]}</span>}<div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[#576b77]">{h.amenities.slice(0,3).map(a=><span key={a}>{a}</span>)}</div></div>
- <div className="flex min-w-0 flex-col justify-end gap-3 border-t border-[#dce6e9] pt-3 sm:col-span-2 xl:col-span-1 xl:border-t-0 xl:border-s xl:ps-4 xl:pt-0">{o?price(o):!ambiguous?<p className="text-sm font-semibold text-[#465c68]">{p[2]}</p>:null}<HotelNavigationLink locale={s.locale} kind="hotel" className={primary} href={detailHref(h.id)}>{o?l[1]:p[3]}</HotelNavigationLink></div></article>};})}/>}
+ <div className="flex min-w-0 flex-col justify-end gap-3 border-t border-[#dce6e9] pt-3 sm:col-span-2 xl:col-span-1 xl:border-t-0 xl:border-s xl:ps-4 xl:pt-0">{o?price(o):<p className="text-sm font-semibold text-[#465c68]">{p[2]}</p>}<HotelNavigationLink locale={s.locale} kind="hotel" className={primary} href={detailHref(h.id)}>{o?l[1]:p[3]}</HotelNavigationLink></div></article>};})}/>}
  {!hotelId&&!error&&(hasMore||page>1)&&<nav aria-label={p[4]} className="my-6 flex flex-wrap items-center justify-center gap-3">{page>1&&<HotelNavigationLink locale={s.locale} href={pageHref(page-1)} className="rounded-lg border border-[#dce6e9] bg-white px-4 py-3 text-sm font-semibold">{p[5]}</HotelNavigationLink>}<span className="text-sm font-semibold" aria-current="page">{p[4]} {page}</span>{hasMore&&<HotelNavigationLink locale={s.locale} href={pageHref(page+1)} className={primary}>{p[6]}</HotelNavigationLink>}</nav>}
  {hotelId&&hotels.map(h=>{const os=offers.get(h.id)||[];const groups=new Map<string,Offer[]>();for(const o of os){const k=o.mappedIds.length===o.roomNames.length&&o.mappedIds.every(Boolean)?JSON.stringify(o.mappedIds):o.id;const g=groups.get(k)||[];g.push(o);groups.set(k,g);}const fallback=hotelDetailFallback(s,h.id,nationality);return <article key={h.id}><div className="my-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h1 className="break-words text-3xl font-bold">{h.name}</h1>{h.stars!==null&&<span className="text-[#a17d48]">{'★'.repeat(Math.max(0,Math.min(5,Math.floor(h.stars))))}</span>}{h.rating!==null&&<span className="ms-2 rounded bg-[#183341] px-2 py-1 text-sm font-bold text-white">{h.rating}</span>}{h.reviewCount!==null&&<span className="ms-2 text-xs text-[#576b77]">{h.reviewCount} {w[4]}</span>}<p className="mt-2 break-words text-sm text-[#576b77]">{h.address}</p></div>{os.length>0&&<a href="#rooms" className={primary}>{l[1]}</a>}</div><HotelGallery photos={h.photos} name={h.name}/>
  <h2 id="rooms" className="mb-3 scroll-mt-24 text-2xl font-bold">{l[12]}</h2>
