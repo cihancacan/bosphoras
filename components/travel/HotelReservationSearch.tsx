@@ -46,7 +46,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   const widget = useRef<HTMLDivElement>(null);
   const submitting = useRef(false);
   const navigationTimer=useRef<number>();
-  const resetBusy=useCallback(()=>{window.clearTimeout(navigationTimer.current);submitting.current=false;setBusy(false);window.dispatchEvent(new Event('bosphoras:travel-search-end'));},[]);
+  const resetBusy=useCallback(()=>{window.clearTimeout(navigationTimer.current);navigationTimer.current=undefined;submitting.current=false;setBusy(false);window.dispatchEvent(new Event('bosphoras:travel-search-end'));},[]);
   const [sdkReady, setSdkReady] = useState(false);
   const [sdkUnavailable, setSdkUnavailable] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);

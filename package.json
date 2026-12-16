@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "predev": "node scripts/prepare-travel-logo-layers.mjs",
-    "prebuild": "node scripts/prepare-travel-logo-layers.mjs && node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check && npm run travel:newsletter:check && npm run travel:hotel-links:audit",
+    "prebuild": "node scripts/prepare-travel-logo-layers.mjs && node scripts/fix-transfer-booking-wording.mjs && node scripts/add-transfer-vehicle-premium-proof.mjs && node scripts/fix-transfer-seo-routes.mjs && node scripts/generate-bosphoras-programmatic-seo-pages.mjs && npm run guides:check && npm run seo:check && npm run travel:seo:check && npm run travel:member:check && npm run travel:newsletter:check && npm run travel:hotel-links:audit && npm run travel:hotel-engine:check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -19,7 +19,8 @@
     "travel:seo:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-localized-seo.cjs",
     "travel:hotel-links:audit": "node -r ./scripts/register-ts.cjs scripts/audit-travel-hotel-links.cjs",
     "travel:newsletter:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-newsletter-boundary.cjs",
-    "travel:member:check": "node -r ./scripts/register-ts.cjs --test scripts/check-travel-member-routing.cjs"
+    "travel:member:check": "node -r ./scripts/register-ts.cjs --test scripts/check-travel-member-routing.cjs",
+    "travel:hotel-engine:check": "node -r ./scripts/register-ts.cjs --test scripts/check-hotel-engine.cjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.6",
