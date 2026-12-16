@@ -7,6 +7,8 @@ import { SearchMaskIndicator } from './SearchMaskIndicator';
 import { HotelAdditionalInfo, detailWords } from './HotelEngineInfo';
 import { hotelDetailFallback } from '@/lib/travel/hotelEngineHandoff';
 import { HotelGallery, HotelPhoto } from './HotelEnginePhotos';
+import { hotelDistanceKm } from '@/lib/travel/hotelEngineDistance';
+import { hotelDistanceWords } from './hotelDistanceWords';
 import { HotelResultFilters } from './HotelResultFilters';
 import { HotelNavigationLink } from './HotelSearchProgress';
 import { hotelCatalogueWords } from './hotelCatalogueWords';
@@ -56,6 +58,11 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
   else {const result=await hotelSearchPage(s,(page-1)*HOTEL_PAGE_SIZE);hotels=result.hotels;hasMore=result.hasMore;selectedId=result.selectedId;areaError=result.areaError;}
  }catch{error=true;}
  const pinnedId=validHotelId(originalId)?originalId:selectedId;
+ const anchor=hotels.find(h=>h.id===selectedId);
+ const distances=new Map(hotels.map(h=>[h.id,h.id===selectedId?null:hotelDistanceKm(anchor,h)]));
+ const hasDistances=Array.from(distances.values()).some(d=>d!==null);
+ const distanceFormat=new Intl.NumberFormat(s.locale,{maximumFractionDigits:1,style:'unit',unit:'kilometer'});
+ const distanceWords=hotelDistanceWords[s.locale];
  const context=stayQuery(s);context.delete('hotelId');context.set('nationality',nationality);if(page>1)context.set('page',String(page));
  if(pinnedId)context.set('selectedHotelId',pinnedId);
  const listingContext=new URLSearchParams(context);if(pinnedId)listingContext.set('hotelId',pinnedId);
@@ -78,14 +85,14 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
  const refundable=(o:Offer)=>o.cancellation.length>0&&o.cancellation.every(c=>c.tag==='RFN');
  function price(o:Offer){const sum=knownTotal(o);return <div><p className="text-2xl font-bold tabular-nums">{money(sum??o.amount,o.currency)}</p><p className="text-xs text-[#576b77]">{sum!==null?l[13]:l[4]} · {money((sum??o.amount)/nights,o.currency)} {l[5]}</p>{sum===null&&<p className="mt-1 text-xs font-semibold text-[#576b77]">{terms[4]}</p>}{o.fees.map((f,i)=><p key={i} className="text-xs text-[#576b77]">{l[6]}: {Number.isFinite(f.amount)?money(f.amount,f.currency):'—'} {f.description}</p>)}{o.fees.length>0&&sum!==null&&<p className="mt-1 text-xs text-[#576b77]">{l[4]}: {money(o.amount,o.currency)}</p>}</div>;}
  function checkout(o:Offer){const u=new URL('/booking',NUITEE_WHITE_LABEL_ORIGIN);u.searchParams.set('offerId',o.id);u.searchParams.set('language',s!.locale);u.searchParams.set('currency',s!.currency);u.searchParams.set('clientReference','bosphoras_search');u.searchParams.set('nationality',nationality);return u.href;}
- const listItems=(offers:Map<string,Offer[]>,pending:boolean)=>hotels.map(h=>{const os=offers.get(h.id)||[];const o=[...os].sort((a,b)=>(knownTotal(a)??Infinity)-(knownTotal(b)??Infinity))[0];return {id:h.id,name:h.name,stars:h.stars,rating:h.rating,price:o?knownTotal(o):null,refundable:os.some(refundable),amenities:h.amenities,node:<article key={h.id} className="grid min-w-0 gap-3 overflow-hidden rounded-xl border border-[#dce6e9] bg-white p-3 sm:grid-cols-[160px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_220px]">
+ const listItems=(offers:Map<string,Offer[]>,pending:boolean)=>hotels.map(h=>{const os=offers.get(h.id)||[];const o=[...os].sort((a,b)=>(knownTotal(a)??Infinity)-(knownTotal(b)??Infinity))[0];return {id:h.id,name:h.name,stars:h.stars,rating:h.rating,price:o?knownTotal(o):null,refundable:os.some(refundable),amenities:h.amenities,distance:distances.get(h.id)??null,node:<article key={h.id} className="grid min-w-0 gap-3 overflow-hidden rounded-xl border border-[#dce6e9] bg-white p-3 sm:grid-cols-[160px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_220px]">
  {image(h.photos[0],h.name,'aspect-[4/3] w-full rounded-lg object-cover')}
- <div className="min-w-0 break-words"><h2 className="text-xl font-bold">{h.name}</h2>{h.stars!==null&&<p className="text-[#a17d48]">{'★'.repeat(Math.max(0,Math.min(5,Math.floor(h.stars))))}</p>}<p className="mt-2 text-sm text-[#576b77]">{h.address} · {h.city}</p>{h.rating!==null&&<span className="mt-3 inline-block rounded bg-[#183341] px-2 py-1 text-sm font-bold text-white">{h.rating}</span>}{h.reviewCount!==null&&<span className="ms-2 text-xs text-[#576b77]">{h.reviewCount} {w[4]}</span>}<div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[#576b77]">{h.amenities.slice(0,3).map(a=><span key={a}>{a}</span>)}</div></div>
+ <div className="min-w-0 break-words"><h2 className="text-xl font-bold">{h.name}</h2>{h.stars!==null&&<p className="text-[#a17d48]">{'★'.repeat(Math.max(0,Math.min(5,Math.floor(h.stars))))}</p>}<p className="mt-2 text-sm text-[#576b77]">{[h.address,h.city].filter(Boolean).join(' · ')}</p>{distances.get(h.id)!=null&&<p className="mt-1 text-xs font-medium text-[#465c68]">{distanceFormat.format(distances.get(h.id)!)} · {distanceWords[2]}</p>}{h.rating!==null&&<span className="mt-3 inline-block rounded bg-[#183341] px-2 py-1 text-sm font-bold text-white">{h.rating}</span>}{h.reviewCount!==null&&<span className="ms-2 text-xs text-[#576b77]">{h.reviewCount} {w[4]}</span>}<div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[#576b77]">{h.amenities.slice(0,3).map(a=><span key={a}>{a}</span>)}</div></div>
  <div className="flex min-w-0 flex-col justify-end gap-3 border-t border-[#dce6e9] pt-3 sm:col-span-2 xl:col-span-1 xl:border-t-0 xl:border-s xl:ps-4 xl:pt-0">{pending?loadingRate:o?price(o):<p className="text-sm font-semibold text-[#465c68]">{p[2]}</p>}<HotelNavigationLink locale={s.locale} kind="hotel" className={primary} href={detailHref(h.id)}>{o?l[1]:p[3]}</HotelNavigationLink></div></article>};});
  function renderList(value:RateResult,pending=false){
   const items=listItems(value.offers,pending);
   if(pending){const pinned=items.find(i=>i.id===selectedId);return <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)]"><aside aria-hidden="true" className="hidden self-start rounded-xl border bg-white p-4 lg:block"><div className="h-5 w-28 rounded bg-[#e3eaed]"/><div className="mt-5 space-y-4">{Array.from({length:5},(_,i)=><div key={i} className="h-10 rounded bg-[#eef2f3]"/>)}</div></aside><section className="min-w-0 space-y-3" aria-busy="true">{loadingRate}{pinned&&<section className="rounded-xl border-2 border-[#BF0D51] bg-[#fff4f7] p-2"><p className="px-2 pb-2 text-sm font-semibold text-[#9E0B43]">{selection[0]}</p>{pinned.node}</section>}{pinned&&items.length>1&&<h2 className="text-lg font-bold">{selection[1]}</h2>}{items.filter(i=>i.id!==selectedId).map(i=><div key={i.id}>{i.node}</div>)}</section></div>;}
-  return <>{rateFailure(value.rateError)}<HotelResultFilters locale={s.locale} currency={s.currency} nights={nights} cacheKey={filterContext.toString()} pinnedId={selectedId} items={items}/></>;
+  return <>{rateFailure(value.rateError)}<HotelResultFilters locale={s.locale} currency={s.currency} nights={nights} cacheKey={filterContext.toString()} pinnedId={selectedId} hasDistances={hasDistances} items={items}/></>;
  }
   return <div lang={s.locale} dir={s.locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-[#f5f7f8] text-[#183341]"><Header locale={s.locale} slug=""/><main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
  <div className="rounded-xl border border-[#dce6e9] bg-white p-4">

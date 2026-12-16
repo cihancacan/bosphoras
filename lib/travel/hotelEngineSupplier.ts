@@ -67,8 +67,10 @@ export async function hotelSearchPage(s:Stay,offset=0):Promise<CataloguePage&{se
  if(!s.hotelId&&s.kind!=='hotel')return {...await cataloguePage(s,offset),selectedId:'',areaError:false};
  const match=await cataloguePage(s,0);
  const selected=s.hotelId?match.hotels[0]:exactHotel(match.hotels,s.name);
- const latitude=selected?.latitude??match.place?.latitude??null;
- const longitude=selected?.longitude??match.place?.longitude??null;
+ const selectedCoordinates=selected&&selected.latitude!==null&&selected.longitude!==null&&!(selected.latitude===0&&selected.longitude===0);
+ const placeCoordinates=match.place&&match.place.latitude!==null&&match.place.longitude!==null&&!(match.place.latitude===0&&match.place.longitude===0);
+ const latitude=selectedCoordinates?selected!.latitude:placeCoordinates?match.place!.latitude:null;
+ const longitude=selectedCoordinates?selected!.longitude:placeCoordinates?match.place!.longitude:null;
  let criteria:Record<string,string>|null=null;
  if(latitude!==null&&longitude!==null)criteria={latitude:String(latitude),longitude:String(longitude),radius:'5000'};
  else if(selected?.city&&/^[A-Za-z]{2}$/.test(selected.country))criteria={cityName:selected.city,countryCode:selected.country.toUpperCase()};
