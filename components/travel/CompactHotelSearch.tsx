@@ -100,7 +100,7 @@ export function CompactHotelSearch({locale,busy,onSearch,initial}:{locale:Travel
    </div>
    <FlightSearchDateField locale={locale} start={checkin} end={checkout} min={today} minimumNights={1} departureLabel={arrival} returnLabel={departure} labelClass={s.nativeLabel} fieldClass={s.nativeField} onChange={(a,b)=>{setCheckin(a);setCheckout(b??'');setError('');}}/>
    {guestButton}<GuestPicker open={guestOpen} title={guests} closeLabel={close} rtl={locale==='ar'} onClose={()=>setGuestOpen(false)}>{controls}</GuestPicker>
-   <button type="submit" className={s.nativeSubmit} disabled={busy}>{busy?<SearchMaskIndicator/>:<Search size={20}/>} {copy.hotelSearch}</button>
+   <button type="submit" className={s.nativeSubmit} disabled={busy}>{busy?<SearchMaskIndicator/>:<Search size={20}/>} {busy?searching:copy.hotelSearch}</button>
    {error&&!guestOpen&&<p role="alert" className={s.nativeError}>{error}</p>}
  </form>;
 }

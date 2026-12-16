@@ -8,6 +8,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Check, Headphones, LockKeyhole, Search, SlidersHorizontal } from 'lucide-react';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
+import { HotelSearchProgress } from './HotelSearchProgress';
+import { hotelLoadingCopy } from './hotelLoadingCopy';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
 import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
 import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
@@ -43,11 +45,14 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   const widgetId = `booking-search-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const widget = useRef<HTMLDivElement>(null);
   const submitting = useRef(false);
+  const navigationTimer=useRef<number>();
+  const resetBusy=useCallback(()=>{window.clearTimeout(navigationTimer.current);submitting.current=false;setBusy(false);window.dispatchEvent(new Event('bosphoras:travel-search-end'));},[]);
   const [sdkReady, setSdkReady] = useState(false);
   const [sdkUnavailable, setSdkUnavailable] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  useEffect(()=>{window.addEventListener('pageshow',resetBusy);return()=>{window.removeEventListener('pageshow',resetBusy);window.clearTimeout(navigationTimer.current);};},[resetBusy]);
   const [bookingUrl, setBookingUrl] = useState(initialUrl);
   const [summary, setSummary] = useState('');
   const [pending, setPending] = useState<{ data: SearchPayload; plan: RoomAllocation } | null>(null);
@@ -80,7 +85,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       });
       const body = await response.json();
       if (!response.ok || typeof body.url !== 'string') throw new Error('invalid search');
-       if (body.url.startsWith('/travel/search?')) { navigating = true; window.location.assign(body.url); return; }
+       if (body.url.startsWith('/travel/search?')) { navigating = true; navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); window.location.assign(body.url); return; }
        if (new URL(body.url).origin !== origin) throw new Error('invalid search');
       // Navigate directly to the supplier-owned booking site; embedding a full
       // second app in an iframe prolonged the perceived loading experience.
@@ -95,8 +100,8 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       trackConversion('booking_engine_open', { service_id: 'hotels', language: locale });
       window.location.assign(await attributedBookingHref(body.url));
     } catch { navigating=false;setError(copy.searchFailed); }
-    finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); if(!navigating)window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
-  }, [fr, locale, origin, copy, previewCurrency, previewNationality]);
+    finally { window.clearTimeout(timeout); if(!navigating)resetBusy(); else if(navigationTimer.current===undefined)navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); }
+  }, [fr, locale, origin, copy, previewCurrency, previewNationality, resetBusy]);
 
   const search = useCallback((data: SearchPayload) => {
     if (submitting.current) return;
@@ -144,6 +149,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   }, [sdkReady, fr, locale, origin, search, widgetId, bookingUrl, compact, copy, providerLocale]);
 
   return <>
+    {busy&&<HotelSearchProgress locale={locale}/>}
     {!compact && <Script src="https://components.liteapi.travel/v1.0/sdk.umd.js" strategy="afterInteractive" onReady={() => { setSdkUnavailable(false); setSdkReady(true); }} onError={() => setSdkUnavailable(true)} />}
     {!bookingUrl && <section className={compact ? undefined : s.searchHero} aria-labelledby={compact ? undefined : 'reservation-title'}>
       {!compact && <div className={s.heroPhotos} aria-hidden="true"><span className={s.heroSlide} /><span className={s.heroSlide} /><span className={s.heroSlide} /><span className={s.heroVeil} /></div>}
@@ -166,7 +172,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             {pending.plan.children.map((age, index) => <label key={index} className={s.childAllocation}>{fr ? `Enfant ${index + 1} · ${age} ans` : `Child ${index + 1} · age ${age}`}<select required value={childRooms[index]} onChange={event => setChildRooms(current => current.map((value, i) => i === index ? event.target.value : value))}><option value="">{fr ? 'Choisir la chambre…' : 'Choose room…'}</option>{roomAdults.map((_, i) => <option key={i} value={i}>{fr ? 'Chambre' : 'Room'} {i + 1}</option>)}</select></label>)}
             <div className={s.allocationActions}><button type="submit" disabled={!allocated || busy}>{fr ? 'Afficher les hôtels' : 'Show hotels'} <ArrowRight size={16}/></button><button type="button" onClick={() => setPending(null)}>{fr ? 'Modifier la recherche' : 'Edit search'}</button></div>
           </form>}
-          {busy && <p className={s.formStatus} role="status"><SearchMaskIndicator/>{fr ? 'Recherche de votre séjour…' : 'Searching for your stay…'}</p>}
+          {busy && <p className={s.formStatus} role="status"><SearchMaskIndicator/>{hotelLoadingCopy[locale][1]}</p>}
           {error && <p className={s.error} role="alert">{error} <a href={engineUrl} target="_blank" rel="sponsored noopener noreferrer">{fr ? 'Ouvrir la réservation' : 'Open the booking engine'} ↗</a></p>}
           <noscript><a href={engineUrl} rel="sponsored">{fr ? 'Rechercher et réserver' : 'Search and book'} →</a></noscript>
         </div>
