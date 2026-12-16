@@ -17,7 +17,7 @@ import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
 import { CompactHotelSearch } from './CompactHotelSearch';
 
 type SearchPayload = {
-  place?: { place_id?: string; description?: string };
+  place?: { place_id?: string; description?: string; types?: string[]; structured_formatting?: { main_text?: string } };
   checkin?: string; checkout?: string;
   occupancies?: string;
   rooms?: number;
@@ -72,14 +72,16 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch('/api/travel/booking/search', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bosphoras-Hotel-Kind': data.place.types?.includes('lodging') ? 'hotel' : 'place' }, signal: controller.signal,
         body: JSON.stringify({ ...(hotel
           ? { hotelId: hotel.hotelId }
           : { placeId: data.place.place_id, displayName: data.place.description }),
           checkin: data.checkin, checkout: data.checkout, rooms, locale }),
       });
       const body = await response.json();
-      if (!response.ok || typeof body.url !== 'string' || new URL(body.url).origin !== origin) throw new Error('invalid search');
+      if (!response.ok || typeof body.url !== 'string') throw new Error('invalid search');
+       if (body.url.startsWith('/travel/search?')) { navigating = true; window.location.assign(body.url); return; }
+       if (new URL(body.url).origin !== origin) throw new Error('invalid search');
       // Navigate directly to the supplier-owned booking site; embedding a full
       // second app in an iframe prolonged the perceived loading experience.
       setBookingUrl(body.url); setPending(null);
