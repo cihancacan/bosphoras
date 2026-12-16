@@ -19,13 +19,34 @@ function normalize(row:Obj):Hotel|null {
  const latitude=coord(row.latitude??row.location?.latitude,90),longitude=coord(row.longitude??row.location?.longitude,180);
  return {latitude,longitude,amenities,reviewCount,id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:typeof row.stars==='number'?row.stars:typeof row.starRating==='number'?row.starRating:null,rating:typeof row.rating==='number'?row.rating:null,photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
 }
-async function request(path:string,params:Record<string,string>,body?:Obj) {
+// In-flight deduplication only: never cache completed prices, offer IDs or availability.
+const inFlight=new Map<string,Promise<Obj>>();
+const MAX_IN_FLIGHT=12;
+async function request(path:string,params:Record<string,string>,body?:Obj):Promise<Obj> {
  const key=process.env.NUITEE_API_KEY;
  if(!key)throw Error('missing-key');
- const url=new URL('https://api.liteapi.travel/v3.0'+path);Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
- const response=await fetch(url,{method:body?'POST':'GET',headers:{'X-API-Key':key,accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error('supplier');
- return await response.json();
+ if(!['/data/hotel','/data/hotels','/hotels/rates'].includes(path))throw Error('path');
+ const url=new URL('https://api.liteapi.travel/v3.0'+path);
+ Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));url.searchParams.sort();
+ // Key is held only until the request settles, never logged or stored externally.
+ const serialized=body?JSON.stringify(body):'';
+ const fingerprint=url.toString()+'|'+serialized;
+ const existing=inFlight.get(fingerprint);if(existing)return existing;
+ if(inFlight.size>=MAX_IN_FLIGHT)throw Error('supplier-busy');
+ const started=Date.now();
+ const pending=(async()=>{
+  let status=0;
+  try{
+   const response=await fetch(url,{method:body?'POST':'GET',headers:{'X-API-Key':key,accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:serialized}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+   status=response.status;if(!response.ok)throw Error('supplier');
+   const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data))throw Error('supplier');
+   return data as Obj;
+  }finally{
+   console.info('[hotel-engine-preview] supplier timing',JSON.stringify({endpoint:path,status,durationMs:Date.now()-started}));
+  }
+ })();
+ inFlight.set(fingerprint,pending);
+ try{return await pending;}finally{if(inFlight.get(fingerprint)===pending)inFlight.delete(fingerprint);}
 }
 export const HOTEL_PAGE_SIZE=40;
 export type CataloguePage={hotels:Hotel[];hasMore:boolean;received:number;place?:{latitude:number|null;longitude:number|null}};
@@ -71,6 +92,8 @@ export function exactHotel(hotels:Hotel[],name:string) {
 export async function rates(s:Stay,ids:string[],nationality:string,detail:boolean):Promise<Map<string,Offer[]>> {
  const out=new Map<string,Offer[]>();
  if(!ids.length)return out;
+ ids=[...new Set(ids)];
+ if(ids.length>80||ids.some(id=>!validHotelId(id))||!(/^[A-Z]{2}$/.test(nationality)))throw Error('rate-input');
  const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms.map(r=>({adults:r.adults,...(r.children.length?{children:r.children}:{})})),roomMapping:detail,maxRatesPerHotel:detail?40:5,timeout:10,includeHotelData:false});
  const stats={hotels:0,raw:0,invalid:0,restricted:0,priceFloor:0,accepted:0};
  if(!Array.isArray(p.data)){if(String(p.error?.code)==='2001')return out;throw Error('supplier');}

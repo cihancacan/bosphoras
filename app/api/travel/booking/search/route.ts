@@ -10,9 +10,13 @@ import { parseStay } from '@/lib/travel/hotelEngineStay';
 export async function POST(request: Request) {
   if (!hotelEnginePreviewEnabled()) return handleNuiteeSearch(request);
   try {
+    const declaredLength=Number(request.headers.get('content-length')||0);
+    if(declaredLength>4096)return Response.json({code:'INVALID_SEARCH'},{status:413});
+    if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return Response.json({code:'INVALID_SEARCH'},{status:415});
     const raw = await request.text();
     if (raw.length > 4096) return Response.json({code:'INVALID_SEARCH'},{status:400});
     const v = JSON.parse(raw);
+    if(!v||typeof v!=='object'||Array.isArray(v))return Response.json({code:'INVALID_SEARCH'},{status:400});
     const q = new URLSearchParams({ language: String(v.locale || ''), checkin: String(v.checkin || ''), checkout: String(v.checkout || ''), occupancies: JSON.stringify(v.rooms), currency:request.headers.get('x-bosphoras-currency')||'EUR' });
     const nationality=request.headers.get('x-bosphoras-nationality')||'';if(/^[A-Z]{2}$/.test(nationality))q.set('nationality',nationality);
     if (typeof v.hotelId === 'string') {q.set('hotelId', v.hotelId);const rawContext=request.headers.get('x-bosphoras-place-context')||'';if(rawContext.length<1800){try{const c=JSON.parse(decodeURIComponent(rawContext));if(typeof c.placeId==='string'&&/^[a-zA-Z0-9_-]{1,255}$/.test(c.placeId)&&typeof c.name==='string'&&c.name.length<=200){if(!/^lp[a-zA-Z0-9]{1,40}$/.test(c.placeId))q.set('placeId',c.placeId);q.set('name',c.name);q.set('kind','hotel');}}catch{}}}
