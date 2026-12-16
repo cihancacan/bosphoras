@@ -44,7 +44,7 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
  const q=new URLSearchParams();for(const [k,v] of Object.entries(searchParams))if(typeof v==='string')q.set(k,v);
  const originalId=q.get('selectedHotelId')||(!hotelId?q.get('hotelId'):'')||'';
  if(hotelId){if(!validHotelId(hotelId))notFound();q.set('hotelId',hotelId);}else if(validHotelId(originalId))q.set('hotelId',originalId);
- const s=parseStay(q);if(!s)notFound();
+ const parsedStay=parseStay(q);if(!parsedStay)notFound();const s=parsedStay;
  const l=copy[s.locale], w=detailWords[s.locale], terms=hotelTermsWords[s.locale], p=hotelCatalogueWords[s.locale], selection=hotelSelectionWords[s.locale], nights=(Date.parse(s.checkout)-Date.parse(s.checkin))/86400000;
  const market=headers().get('x-vercel-ip-country')||'FR';
  const nationality=/^[A-Z]{2}$/.test((q.get('nationality')||'').toUpperCase())?q.get('nationality')!.toUpperCase():/^[A-Z]{2}$/.test(market)?market:'FR';

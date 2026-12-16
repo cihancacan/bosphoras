@@ -1,6 +1,7 @@
 import { readConsent } from './consent';
 /** Only the supplier-documented opaque clientReference crosses the booking boundary. */
 export async function attributedBookingHref(href: string): Promise<string> {
+  if(process.env.NEXT_PUBLIC_VERCEL_ENV==='preview'||(typeof window!=='undefined'&&(/\.vercel\.app$/i.test(window.location.hostname)||['localhost','127.0.0.1'].includes(window.location.hostname))))return href;
   const consent = readConsent();
   if (!consent.analytics && !consent.advertising) return href;
   let url: URL;
