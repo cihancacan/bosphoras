@@ -16,3 +16,6 @@ No public display below SSP. No artificial mark-up, account settings change, boo
 5. Only after explicit authorization to test the supplier prebook/checkout, verify checkout price and attribution without completing a real booking. Keep HOTEL_ENGINE_CHECKOUT_VERIFIED off until that evidence and approval exist.
 
 Aggregate preview runtime log counters identify missing currency, public floor presence and relative price-floor gaps; no raw offer identifiers or customer details are logged.
+
+## Public reference display (Preview)
+The user requested prices be displayed. If retail is below SSP, show the SSP supplied by Nuitée as an indicative public stay price, not a bookable rate. Never add it to the lower retail rate or expose the underlying lower amount, cancellation monetary amounts or payment terms. Do not add separately disclosed fees to SSP, since its source may already include them. Confirm taxes and price on the exact hotel white-label fallback. Reference offers cannot use offerId checkout. Package and membership-restricted offers remain excluded. No margin or account changes.
