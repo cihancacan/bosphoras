@@ -1,3 +1,4 @@
+import { hotelScore } from './hotelEngineScores';
 import { displayHotelPrice } from './hotelEnginePrice';
 import type { Stay } from './hotelEngineStay';
 import { validHotelId } from './hotelEngineStay';
@@ -18,7 +19,7 @@ function normalize(row:Obj):Hotel|null {
  const amenities=[...new Set(arr(row.hotelFacilities||row.facilities||row.amenities).map(a=>str(typeof a==='string'?a:a?.name||a?.facilityName)).filter(Boolean))].slice(0,48);
  const reviewCount=typeof row.reviewCount==='number'&&Number.isInteger(row.reviewCount)&&row.reviewCount>=0?row.reviewCount:typeof row.reviewsCount==='number'&&Number.isInteger(row.reviewsCount)&&row.reviewsCount>=0?row.reviewsCount:null;
  const latitude=coord(row.latitude??row.location?.latitude,90),longitude=coord(row.longitude??row.location?.longitude,180);
- return {latitude,longitude,amenities,reviewCount,id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:typeof row.stars==='number'?row.stars:typeof row.starRating==='number'?row.starRating:null,rating:typeof row.rating==='number'?row.rating:null,photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
+ return {latitude,longitude,amenities,reviewCount,id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:hotelScore(row.stars,5)??hotelScore(row.starRating,5),rating:hotelScore(row.rating,10),photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
 }
 // In-flight deduplication only: never cache completed prices, offer IDs or availability.
 const inFlight=new Map<string,Promise<Obj>>();
