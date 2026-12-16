@@ -34,8 +34,8 @@ const cities = [
 ];
 
 /** Official supplier search and hosted booking. No keys, guest data or payment API. */
-export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial }: {
-  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial;
+export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial, previewCurrency='EUR', previewNationality='' }: {
+  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial; previewCurrency?:string; previewNationality?:string;
 }) {
   const fr = locale === 'fr';
   const copy = bookingSearchCopy[locale];
@@ -72,7 +72,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch('/api/travel/booking/search', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bosphoras-Hotel-Kind': data.place.types?.includes('lodging') ? 'hotel' : 'place' }, signal: controller.signal,
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bosphoras-Hotel-Kind': data.place.types?.includes('lodging') ? 'hotel' : 'place', 'X-Bosphoras-Place-Context': encodeURIComponent(JSON.stringify({placeId:data.place.place_id,name:data.place.description})), 'X-Bosphoras-Currency':previewCurrency,'X-Bosphoras-Nationality':previewNationality }, signal: controller.signal,
         body: JSON.stringify({ ...(hotel
           ? { hotelId: hotel.hotelId }
           : { placeId: data.place.place_id, displayName: data.place.description }),
@@ -96,7 +96,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       window.location.assign(await attributedBookingHref(body.url));
     } catch { navigating=false;setError(copy.searchFailed); }
     finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); if(!navigating)window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
-  }, [fr, locale, origin, copy]);
+  }, [fr, locale, origin, copy, previewCurrency, previewNationality]);
 
   const search = useCallback((data: SearchPayload) => {
     if (submitting.current) return;

@@ -1,5 +1,5 @@
 'use client';
-import {useMemo,useState,type ReactNode} from 'react';
+import {useEffect,useMemo,useState,type ReactNode} from 'react';
 import {SlidersHorizontal,Search} from 'lucide-react';
 import type {TravelLocale} from '@/lib/travel/i18n';
 export type FilterItem={id:string;name:string;stars:number|null;rating:number|null;price:number|null;refundable:boolean;node:ReactNode};
@@ -17,6 +17,9 @@ zh:['筛选','酒店名称','最高总预算','最低星级','免费取消','有
 };
 export function HotelResultFilters({items,locale,currency,cacheKey}:{items:FilterItem[];locale:TravelLocale;currency:string;cacheKey:string}){
  const w=words[locale];const [name,setName]=useState(''),[budget,setBudget]=useState(''),[stars,setStars]=useState('0'),[refund,setRefund]=useState(false),[priced,setPriced]=useState(false),[sort,setSort]=useState('0'),[open,setOpen]=useState(false);
+ const [restored,setRestored]=useState(false);
+ useEffect(()=>{try{const v=JSON.parse(sessionStorage.getItem('bosphoras-preview-filters:'+cacheKey)||'null');if(v){setName(String(v.name||''));setBudget(String(v.budget||''));setStars(String(v.stars||'0'));setRefund(v.refund===true);setPriced(v.priced===true);setSort(String(v.sort||'0'));}}catch{}setRestored(true);},[cacheKey]);
+ useEffect(()=>{if(restored)try{sessionStorage.setItem('bosphoras-preview-filters:'+cacheKey,JSON.stringify({name,budget,stars,refund,priced,sort}));}catch{}},[cacheKey,restored,name,budget,stars,refund,priced,sort]);
  const normalize=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const results=useMemo(()=>{let r=items.filter(i=>normalize(i.name).includes(normalize(name.trim()))&&(!budget||i.price!==null&&i.price<=Number(budget))&&(stars==='0'||i.stars!==null&&i.stars>=Number(stars))&&(!refund||i.refundable)&&(!priced||i.price!==null));
  if(sort==='1'||sort==='2')r=r.sort((a,b)=>a.price===null?b.price===null?0:1:b.price===null?-1:(a.price-b.price)*(sort==='1'?1:-1));if(sort==='3')r=r.sort((a,b)=>(b.rating??-1)-(a.rating??-1));return r;},[items,name,budget,stars,refund,priced,sort]);
