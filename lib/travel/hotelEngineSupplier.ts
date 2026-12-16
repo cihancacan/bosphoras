@@ -5,6 +5,7 @@ export type Hotel = {id:string;name:string;address:string;city:string;country:st
 export type Offer = {id:string;roomNames:string[];board:string[];mappedIds:string[];amount:number;currency:string;fees:{amount:number;currency:string;description:string}[];cancellation:{tag:string;policies:Obj[]}[]};
 const arr=(v:unknown):any[]=>Array.isArray(v)?v:[];
 const str=(v:unknown)=>typeof v==='string'?v.slice(0,12000):'';
+const currencyValue=(v:unknown,currency:string)=>{const rows=Array.isArray(v)?v:[v];return rows.find(r=>r&&typeof r.amount==='number'&&Number.isFinite(r.amount)&&String(r.currency).toUpperCase()===currency);};
 export function photo(v:unknown):string|null {
   if(typeof v!=='string')return null;
   try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:null;}catch{return null;}
@@ -36,22 +37,33 @@ export function exactHotel(hotels:Hotel[],name:string) {
 export async function rates(s:Stay,ids:string[],nationality:string,detail:boolean):Promise<Map<string,Offer[]>> {
  const out=new Map<string,Offer[]>();
  if(!ids.length)return out;
- const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms,roomMapping:true,maxRatesPerHotel:detail?30:3,timeout:8,includeHotelData:false});
+ const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms.map(r=>({adults:r.adults,...(r.children.length?{children:r.children}:{})})),roomMapping:detail,maxRatesPerHotel:detail?40:5,timeout:10,includeHotelData:false});
+ const stats={hotels:0,raw:0,invalid:0,restricted:0,priceFloor:0,accepted:0};
  if(!Array.isArray(p.data)){if(String(p.error?.code)==='2001')return out;throw Error('supplier');}
  for(const h of p.data) {
-  if(!ids.includes(h.hotelId))continue;
+  if(!h||!ids.includes(h.hotelId))continue;
+  stats.hotels++;
   const offers:Offer[]=[];
   for(const o of arr(h.roomTypes)) {
-   const rr=arr(o.rates), total=Array.isArray(o.offerRetailRate)?o.offerRetailRate[0]:o.offerRetailRate;
-   const id=str(o.offerId);if(!id||rr.length!==s.rooms.length||rr.some(r=>!str(r.name))||o.rateType==='package'||o.loyaltyMembershipIdRequired||!total||total.currency!==s.currency||typeof total.amount!=='number'||!Number.isFinite(total.amount)||total.amount<0)continue;
-   const ssp=Array.isArray(o.suggestedSellingPrice)?o.suggestedSellingPrice[0]:o.suggestedSellingPrice;
-   // Do not publish prices below the supplier's disclosed public floor.
-   if(ssp&&ssp.currency===total.currency&&typeof ssp.amount==='number'&&ssp.amount>total.amount)continue;
+   if(!o||typeof o!=='object')continue;
+   stats.raw++;
+   const rr=arr(o.rates), total=currencyValue(o.offerRetailRate,s.currency);
+   const id=str(o.offerId);const names=rr.map(r=>str(r?.name)||str(o.name));
+   if(!id||rr.length!==s.rooms.length||names.some(n=>!n)||!total||total.amount<=0){stats.invalid++;continue;}
+   if(o.rateType==='package'||o.loyaltyMembershipIdRequired||rr.some(r=>r?.rateType==='package'||r?.loyaltyMembershipIdRequired)){stats.restricted++;continue;}
+   const ssp=currencyValue(o.suggestedSellingPrice,s.currency);
+   const rateFloors=rr.map(r=>currencyValue(r.retailRate?.suggestedSellingPrice,s.currency));
+   const floor=Math.max(ssp?.amount||0,rateFloors.every(Boolean)?rateFloors.reduce((n,r)=>n+(r?.amount||0),0):0);
+   // Respect public selling floor; never override account markup or invent an adjusted offer.
+   if(floor>total.amount+0.01){stats.priceFloor++;continue;}
    const fees=rr.flatMap(r=>arr(r.retailRate?.taxesAndFees).filter(f=>f?.included===false).map(f=>({amount:typeof f.amount==='number'?f.amount:NaN,currency:str(f.currency),description:str(f.description)})));
-   offers.push({id,roomNames:rr.map(r=>str(r.name)),board:rr.map(r=>str(r.boardName||r.boardType)),mappedIds:rr.map(r=>r.mappedRoomId==null?'':String(r.mappedRoomId)),amount:total.amount,currency:total.currency,fees,cancellation:rr.map(r=>({tag:str(r.cancellationPolicies?.refundableTag),policies:arr(r.cancellationPolicies?.cancelPolicyInfos)}))});
+   if(offers.some(existing=>existing.id===id))continue;
+   offers.push({id,roomNames:names,board:rr.map(r=>str(r.boardName||r.boardType)),mappedIds:rr.map(r=>r.mappedRoomId==null?'':String(r.mappedRoomId)),amount:total.amount,currency:s.currency,fees,cancellation:rr.map(r=>({tag:str(r.cancellationPolicies?.refundableTag),policies:arr(r.cancellationPolicies?.cancelPolicyInfos)}))});
+   stats.accepted++;
   }
   out.set(h.hotelId,offers.sort((a,b)=>a.amount-b.amount));
  }
+ console.info('[hotel-engine-preview] rates summary',JSON.stringify(stats));
  return out;
 }
 export function roomPhoto(h:Hotel,id:string):string|null {
