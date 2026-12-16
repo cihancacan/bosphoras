@@ -1,3 +1,4 @@
+import { HotelResultFilters } from './HotelResultFilters';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { Header } from '@/components/travel/TravelPages';
@@ -31,7 +32,7 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
  const s=parseStay(q);if(!s)notFound();
  const l=copy[s.locale], nights=(Date.parse(s.checkout)-Date.parse(s.checkin))/86400000;
  const market=headers().get('x-vercel-ip-country')||'FR';
- const nationality=/^[A-Z]{2}$/.test(q.get('nationality')||'')?q.get('nationality')!:/^[A-Z]{2}$/.test(market)?market:'FR';
+ const nationality=/^[A-Z]{2}$/.test((q.get('nationality')||'').toUpperCase())?q.get('nationality')!.toUpperCase():/^[A-Z]{2}$/.test(market)?market:'FR';
  const context=stayQuery(s);context.set('nationality',nationality);
  const detailHref=(id:string)=>'/travel/hotel/'+id+'?'+context.toString();
  const returnContext=new URLSearchParams(context);returnContext.delete('hotelId');
@@ -46,12 +47,14 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
  const ambiguous=s.kind==='hotel'&&!hotelId;
  const image=(src:string|undefined,alt:string,cls:string)=>src?<img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" className={cls}/>:<div className={cls+' bg-[#eef2f3]'} aria-hidden="true"/>;
  const total=(o:Offer)=>o.amount+o.fees.filter(f=>f.currency===o.currency&&Number.isFinite(f.amount)).reduce((a,f)=>a+f.amount,0);
+ const knownTotal=(o:Offer)=>o.fees.every(f=>f.currency===o.currency&&Number.isFinite(f.amount))?total(o):null;
+ const freeCancel=(o:Offer)=>o.cancellation.length>0&&o.cancellation.every(c=>c.tag==='RFN');
  function price(o:Offer){return <div><p className="text-2xl font-bold tabular-nums">{money(o.amount,o.currency)}</p><p className="text-xs text-[#576b77]">{l[4]} · {money(o.amount/nights,o.currency)} {l[5]}</p>{o.fees.map((f,i)=><p key={i} className="text-xs text-[#576b77]">{l[6]}: {Number.isFinite(f.amount)?money(f.amount,f.currency):'—'} {f.description}</p>)}{o.fees.length>0&&o.fees.every(f=>f.currency===o.currency&&Number.isFinite(f.amount))&&<p className="mt-1 text-sm font-semibold">{l[13]}: {money(total(o),o.currency)}</p>}</div>;}
  function checkout(o:Offer){const u=new URL('/booking','https://booking.bosphoras.com');u.searchParams.set('offerId',o.id);u.searchParams.set('language',s!.locale);u.searchParams.set('currency',s!.currency);u.searchParams.set('clientReference','bosphoras_search');return u.href;}
  return <div lang={s.locale} dir={s.locale==='ar'?'rtl':'ltr'} className="min-h-screen bg-[#f5f7f8] text-[#183341]"><Header locale={s.locale} slug=""/><main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
  <div className="rounded-xl border border-[#dce6e9] bg-white p-4">
  <div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><p className="break-words text-xl font-bold">{hotelId?hotels[0]?.name||s.name:s.name||l[0]}</p><p className="text-sm text-[#576b77]">{s.checkin} – {s.checkout} · {s.rooms.length} × {s.rooms.reduce((n,r)=>n+r.adults+r.children.length,0)}</p></div><TravelMarketPhone/></div>
- <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-[#BF0D51]">{l[3]}</summary><div className="mt-3"><HotelReservationSearch compact locale={s.locale} origin={NUITEE_WHITE_LABEL_ORIGIN} initialUrl={null}/></div></details>
+ <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-[#BF0D51]">{l[3]}</summary><div className="mt-3"><HotelReservationSearch compact locale={s.locale} origin={NUITEE_WHITE_LABEL_ORIGIN} initialUrl={null} initial={s.placeId?{place:{place_id:s.placeId,description:s.name,types:s.kind==='hotel'?['lodging']:[]},checkin:s.checkin,checkout:s.checkout,rooms:s.rooms}:undefined}/></div></details>
  <form className="mt-3 flex flex-wrap items-end gap-2" method="get" action={hotelId?'/travel/hotel/'+hotelId:'/travel/search'}>{Array.from(context.entries()).filter(([k])=>k!=='nationality'&&k!=='currency').map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<label className="text-xs">{l[15]}<input className="ml-2 w-16 rounded border p-1 uppercase" name="nationality" defaultValue={nationality} pattern="[A-Za-z]{2}" maxLength={2}/></label><select aria-label="Currency" name="currency" defaultValue={s.currency} className="rounded border p-1 text-sm">{['EUR','USD','GBP','TRY'].map(c=><option key={c}>{c}</option>)}</select><button className="rounded border px-3 py-1 text-sm">{l[16]}</button></form>
  </div><p className="my-3 text-xs text-[#576b77]">Preview · {l[18]}</p>
  {hotelId&&<a href={s.placeId?'/travel/search?'+returnContext.toString():bookingCollectionPath(s.locale)} className="mb-3 inline-block text-sm font-semibold text-[#BF0D51]">{l[2]}</a>}
@@ -59,10 +62,10 @@ export async function HotelEngineResults({searchParams,hotelId}:{searchParams:Pa
  {!error&&!hotels.length&&<p className="rounded-lg border bg-white p-5">{l[19]}</p>}
  {rateError&&<p className="rounded-lg border bg-white p-4" role="alert">{l[10]}</p>}
  {ambiguous&&<h1 className="my-4 text-2xl font-bold">{l[11]}</h1>}
- {!hotelId&&<section className="space-y-3">{hotels.map(h=>{const o=offers.get(h.id)?.[0];return <article key={h.id} className="grid min-w-0 gap-4 overflow-hidden rounded-xl border border-[#dce6e9] bg-white p-3 sm:grid-cols-[180px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_220px]">
+ {!hotelId&&hotels.length>0&&<HotelResultFilters locale={s.locale} currency={s.currency} cacheKey={context.toString()} items={hotels.map(h=>{const os=offers.get(h.id)||[];const o=os[0];return {id:h.id,name:h.name,stars:h.stars,rating:h.rating,price:o?knownTotal(o):null,refundable:os.some(freeCancel),node:<article key={h.id} className="grid min-w-0 gap-4 overflow-hidden rounded-xl border border-[#dce6e9] bg-white p-3 sm:grid-cols-[180px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_220px]">
  {image(h.photos[0],h.name,'aspect-[4/3] w-full rounded-lg object-cover')}
  <div className="min-w-0 break-words"><h2 className="text-xl font-bold">{h.name}</h2>{h.stars!==null&&<p className="text-[#a17d48]">{'★'.repeat(Math.max(0,Math.min(5,Math.floor(h.stars))))}</p>}<p className="mt-2 text-sm text-[#576b77]">{h.address} · {h.city}</p>{h.rating!==null&&<span className="mt-3 inline-block rounded bg-[#183341] px-2 py-1 text-sm font-bold text-white">{h.rating}</span>}</div>
- <div className="flex min-w-0 flex-col justify-end gap-3 lg:border-s lg:ps-4">{o?price(o):!ambiguous&&!rateError?<p className="text-xs">{l[9]}</p>:null}<a className={primary} href={detailHref(h.id)}>{l[1]}</a></div></article>;})}</section>}
+ <div className="flex min-w-0 flex-col justify-end gap-3 lg:border-s lg:ps-4">{o?price(o):!ambiguous&&!rateError?<p className="text-xs">{l[9]}</p>:null}<a className={primary} href={detailHref(h.id)}>{l[1]}</a></div></article>};})}/>}
  {hotelId&&hotels.map(h=>{const os=offers.get(h.id)||[];return <article key={h.id}><div className="grid gap-3 sm:grid-cols-[2fr_1fr]"><div>{image(h.photos[0],h.name,'aspect-[16/9] max-h-[340px] w-full rounded-xl object-cover')}</div><div className="hidden grid-cols-2 gap-2 sm:grid">{h.photos.slice(1,5).map((p,i)=><div key={p}>{image(p,h.name,'aspect-[4/3] h-full w-full rounded-lg object-cover')}</div>)}</div></div>
  <div className="my-4 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold">{h.name}</h1><p className="text-sm text-[#576b77]">{h.address}</p></div>{os.length>0&&<a href="#rooms" className={primary}>{l[1]}</a>}</div>
  <h2 id="rooms" className="mb-3 scroll-mt-24 text-2xl font-bold">{l[12]}</h2>

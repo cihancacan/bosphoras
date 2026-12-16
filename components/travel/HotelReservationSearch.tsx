@@ -14,7 +14,7 @@ import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
 import { readWidgetOccupancy, completeRoomAllocation, type RoomAllocation, type SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import s from './HotelReservation.module.css';
 import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
-import { CompactHotelSearch } from './CompactHotelSearch';
+import { CompactHotelSearch, type HotelSearchInitial } from './CompactHotelSearch';
 
 type SearchPayload = {
   place?: { place_id?: string; description?: string; types?: string[]; structured_formatting?: { main_text?: string } };
@@ -34,8 +34,8 @@ const cities = [
 ];
 
 /** Official supplier search and hosted booking. No keys, guest data or payment API. */
-export function HotelReservationSearch({ locale, origin, initialUrl, compact = false }: {
-  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean;
+export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial }: {
+  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial;
 }) {
   const fr = locale === 'fr';
   const copy = bookingSearchCopy[locale];
@@ -158,7 +158,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             <a href={engineUrl} rel="sponsored">{fr ? 'Ouvrir la recherche d’hôtels' : 'Open hotel search'} ↗</a>
           </p>}
           {!compact && !widgetReady && !sdkUnavailable && !error && <div className={s.widgetLoading} role="status"><Search size={20} />{fr ? 'Chargement de la recherche…' : 'Loading hotel search…'}</div>}
-          {compact ? <CompactHotelSearch locale={locale} busy={busy} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
+          {compact ? <CompactHotelSearch locale={locale} initial={initial} busy={busy} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
           {pending && <form className={s.allocation} onSubmit={event => { event.preventDefault(); if (allocated) void submitSearch(pending.data, allocated); }} aria-labelledby={`${widgetId}-allocation-title`}>
             <h2 id={`${widgetId}-allocation-title`}>{fr ? 'Qui séjourne dans chaque chambre ?' : 'Who is staying in each room?'}</h2>
             <p>{fr ? `${pending.plan.adults} adultes à répartir dans ${pending.plan.roomCount} chambres. Précisez la répartition pour rechercher les bons tarifs.` : `Assign ${pending.plan.adults} adults to ${pending.plan.roomCount} rooms to search the right rates.`}</p>

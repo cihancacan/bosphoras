@@ -11,7 +11,7 @@ export function photo(v:unknown):string|null {
 }
 function normalize(row:Obj):Hotel|null {
  if(!row||!validHotelId(str(row.id||row.hotelId))||!str(row.name))return null;
- const photos=[photo(row.main_photo),photo(row.thumbnail),...arr(row.hotelImages||row.images).map(v=>photo(typeof v==='string'?v:v?.url||v?.imageUrl||v?.image))].filter((v):v is string=>!!v);
+ const photos=[photo(row.main_photo),photo(row.mainPhoto),photo(row.thumbnail),...arr(row.hotelImages||row.images).map(v=>photo(typeof v==='string'?v:v?.url||v?.imageUrl||v?.image||v?.failoverPhoto))].filter((v):v is string=>!!v);
  return {id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:typeof row.starRating==='number'?row.starRating:null,rating:typeof row.rating==='number'?row.rating:null,photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
 }
 async function request(path:string,params:Record<string,string>,body?:Obj) {
@@ -24,9 +24,9 @@ async function request(path:string,params:Record<string,string>,body?:Obj) {
 }
 export async function catalogue(s:Stay):Promise<Hotel[]> {
  if(s.hotelId) {const p=await request('/data/hotel',{hotelId:s.hotelId,language:s.locale});const h=normalize(p.data);if(!h||h.id!==s.hotelId)throw Error('identity');return [h];}
- const p=await request('/data/hotels',{placeId:s.placeId,language:s.locale,limit:'20'});
+ const p=await request('/data/hotels',{placeId:s.placeId,language:s.locale,limit:'40',...(s.kind==='hotel'?{hotelName:s.name.split(',')[0].trim().slice(0,120)}:{})});
  if(!Array.isArray(p.data))throw Error('supplier');
- return p.data.map(normalize).filter((v:Hotel|null):v is Hotel=>!!v).slice(0,20);
+ return p.data.map(normalize).filter((v:Hotel|null):v is Hotel=>!!v).slice(0,40);
 }
 export function exactHotel(hotels:Hotel[],name:string) {
  const norm=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -56,7 +56,7 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
 }
 export function roomPhoto(h:Hotel,id:string):string|null {
  if(!id)return null;
- const room=h.rooms.find(r=>String(r.id??r.roomId??'')===id);
+ const room=h.rooms.find(r=>String(r.id??r.roomId??r.mappedRoomId??'')===id);
  if(!room)return null;
- return arr(room.photos||room.images||room.roomImages).map(p=>photo(typeof p==='string'?p:p?.url||p?.imageUrl)).find(Boolean)||null;
+ return arr(room.photos||room.images||room.roomImages).map(p=>photo(typeof p==='string'?p:p?.url||p?.imageUrl||p?.failoverPhoto)).find(Boolean)||null;
 }

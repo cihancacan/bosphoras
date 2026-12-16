@@ -12,7 +12,7 @@ import { GuestPicker } from './GuestPicker';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
 import s from './HotelReservation.module.css';
 
-type Prediction = {place_id: string; description: string; types?: string[]; structured_formatting?: {main_text?: string; secondary_text?: string}};
+export type Prediction = {place_id: string; description: string; types?: string[]; structured_formatting?: {main_text?: string; secondary_text?: string}};
 type Room = {adults:number;children:(number|null)[]};
 const words:Record<TravelLocale, string[]> = {
  fr:['Destination','Arrivée','Départ','Voyageurs','Adultes','Enfants','Chambre','Ajouter une chambre','Supprimer','Âge','Valider','Fermer','Aucun résultat. Essayez un autre nom ou ajoutez la ville.','Recherche…','Hôtel','Ville'],
@@ -27,25 +27,26 @@ const words:Record<TravelLocale, string[]> = {
  zh:['目的地','入住','退房','住客','成人','儿童','客房','添加客房','删除','年龄','完成','关闭','无结果。请尝试其他名称或添加城市。','搜索中…','酒店','城市']
 };
 
-export function CompactHotelSearch({locale,busy,onSearch}:{locale:TravelLocale;busy:boolean;onSearch:(place:Prediction,checkin:string,checkout:string,rooms:SearchRoom[])=>void}) {
+export type HotelSearchInitial = {place:Prediction;checkin:string;checkout:string;rooms:SearchRoom[]};
+export function CompactHotelSearch({locale,busy,onSearch,initial}:{locale:TravelLocale;busy:boolean;onSearch:(place:Prediction,checkin:string,checkout:string,rooms:SearchRoom[])=>void;initial?:HotelSearchInitial}) {
  const copy=bookingSearchCopy[locale];
  const [destination,arrival,departure,guests,adultsLabel,childrenLabel,roomLabel,addRoom,remove,age,done,close,noResults,searching,hotelLabel,cityLabel]=words[locale];
  const id=useId();
  const input=useRef<HTMLInputElement>(null);
  const blurTimer=useRef<number>();
- const [query,setQuery]=useState('');
- const [selected,setSelected]=useState<Prediction|null>(null);
+ const [query,setQuery]=useState(initial?.place.structured_formatting?.main_text||initial?.place.description||'');
+ const [selected,setSelected]=useState<Prediction|null>(initial?.place||null);
  const [focused,setFocused]=useState(false);
  const [predictions,setPredictions]=useState<Prediction[]>([]);
  const [status,setStatus]=useState<'idle'|'loading'|'ready'|'error'>('idle');
  const [option,setOption]=useState(-1);
- const [checkin,setCheckin]=useState('');
- const [checkout,setCheckout]=useState('');
+ const [checkin,setCheckin]=useState(initial?.checkin||'');
+ const [checkout,setCheckout]=useState(initial?.checkout||'');
  const [today,setToday]=useState('');
- const [rooms,setRooms]=useState<Room[]>([{adults:2,children:[]}]);
+ const [rooms,setRooms]=useState<Room[]>(initial?.rooms||[{adults:2,children:[]}]);
  const [guestOpen,setGuestOpen]=useState(false);
  const [error,setError]=useState('');
- useEffect(()=>{const now=new Date();setToday(format(now,'yyyy-MM-dd'));setCheckin(format(addDays(now,3),'yyyy-MM-dd'));setCheckout(format(addDays(now,4),'yyyy-MM-dd'));return()=>window.clearTimeout(blurTimer.current);},[]);
+ useEffect(()=>{const now=new Date();setToday(format(now,'yyyy-MM-dd'));if(!initial){setCheckin(format(addDays(now,3),'yyyy-MM-dd'));setCheckout(format(addDays(now,4),'yyyy-MM-dd'));}return()=>window.clearTimeout(blurTimer.current);},[]);
  useEffect(()=>{
    if(!focused||selected||query.trim().length<3){setPredictions([]);setStatus('idle');return;}
    const controller=new AbortController();
