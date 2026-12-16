@@ -2,7 +2,7 @@ import type { Stay } from './hotelEngineStay';
 import { validHotelId } from './hotelEngineStay';
 type Obj = Record<string,any>;
 export type Hotel = {id:string;name:string;address:string;city:string;country:string;stars:number|null;rating:number|null;photos:string[];rooms:Obj[];description:string;amenities:string[];reviewCount:number|null;latitude:number|null;longitude:number|null};
-export type Offer = {id:string;roomNames:string[];board:string[];mappedIds:string[];amount:number;currency:string;fees:{amount:number;currency:string;description:string}[];cancellation:{tag:string;policies:Obj[]}[]};
+export type Offer = {id:string;roomNames:string[];board:string[];boardCodes:string[];paymentTypes:string[];mappedIds:string[];amount:number;currency:string;fees:{amount:number;currency:string;description:string}[];cancellation:{tag:string;policies:Obj[]}[]};
 const arr=(v:unknown):any[]=>Array.isArray(v)?v:[];
 const str=(v:unknown)=>typeof v==='string'?v.slice(0,12000):'';
 const currencyValue=(v:unknown,currency:string)=>{const rows=Array.isArray(v)?v:[v];return rows.find(r=>r&&typeof r.amount==='number'&&Number.isFinite(r.amount)&&String(r.currency).toUpperCase()===currency);};
@@ -117,7 +117,7 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
    if(floor>total.amount+0.01){stats.priceFloor++;continue;}
    const fees=rr.flatMap(r=>arr(r.retailRate?.taxesAndFees).filter(f=>f?.included===false).map(f=>({amount:typeof f.amount==='number'?f.amount:NaN,currency:str(f.currency),description:str(f.description)})));
    if(offers.some(existing=>existing.id===id))continue;
-   offers.push({id,roomNames:names,board:rr.map(r=>str(r.boardName||r.boardType)),mappedIds:rr.map(r=>r.mappedRoomId==null?'':String(r.mappedRoomId)),amount:total.amount,currency:s.currency,fees,cancellation:rr.map(r=>({tag:str(r.cancellationPolicies?.refundableTag),policies:arr(r.cancellationPolicies?.cancelPolicyInfos)}))});
+   offers.push({id,roomNames:names,board:rr.map(r=>str(r.boardName||r.boardType)),boardCodes:rr.map(r=>str(r.boardType).toUpperCase()),paymentTypes:[...new Set(arr(o.paymentTypes).filter((v):v is string=>typeof v==='string'&&['NUITEE_PAY','PROPERTY_PAY','CREDIT_CARD_SCHEDULED'].includes(v)))],mappedIds:rr.map(r=>r.mappedRoomId==null?'':String(r.mappedRoomId)),amount:total.amount,currency:s.currency,fees,cancellation:rr.map(r=>({tag:str(r.cancellationPolicies?.refundableTag),policies:arr(r.cancellationPolicies?.cancelPolicyInfos)}))});
    stats.accepted++;
   }
   out.set(h.hotelId,offers.sort((a,b)=>a.amount-b.amount));
