@@ -99,9 +99,27 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
  console.info('[hotel-engine-preview] rates summary',JSON.stringify(stats));
  return out;
 }
-export function roomPhoto(h:Hotel,id:string):string|null {
- if(!id)return null;
- const room=h.rooms.find(r=>String(r.id??r.roomId??r.mappedRoomId??'')===id);
- if(!room)return null;
- return arr(room.photos||room.images||room.roomImages).map(p=>photo(typeof p==='string'?p:p?.url||p?.imageUrl||p?.failoverPhoto)).find(Boolean)||null;
+export type RoomFacts={id:string;name:string;description:string;photos:string[];capacity:number|null;amenities:string[];bedNames:string[]};
+function normalizeRoom(row:Obj):RoomFacts|null{
+ if(!row||typeof row!=='object')return null;
+ const rawId=row.id??row.roomId??row.mappedRoomId;
+ const id=typeof rawId==='string'||typeof rawId==='number'?String(rawId).slice(0,100):'';
+ const name=str(row.name||row.roomName).trim().slice(0,240);
+ if(!name)return null;
+ const photos=[...new Set([...arr(row.photos),...arr(row.images),...arr(row.roomImages)].flatMap(p=>{const v=photo(typeof p==='string'?p:p?.url||p?.imageUrl||p?.failoverPhoto);return v?[v]:[];}))].slice(0,12);
+ const capacity=typeof row.maxOccupancy==='number'&&Number.isInteger(row.maxOccupancy)&&row.maxOccupancy>0?row.maxOccupancy:null;
+ const amenities=[...new Set([...arr(row.amenities),...arr(row.facilities),...arr(row.roomFacilities)].map(a=>str(typeof a==='string'?a:a?.name||a?.facilityName).trim().slice(0,160)).filter(Boolean))].slice(0,24);
+ const bedNames=[...new Set([...arr(row.bedTypes),...arr(row.beds)].map(b=>str(typeof b==='string'?b:b?.name||b?.bedType).trim().slice(0,160)).filter(Boolean))].slice(0,8);
+ return {id,name,description:str(row.description||row.roomDescription),photos,capacity,amenities,bedNames};
 }
+export function roomCatalogue(h:Hotel):RoomFacts[]{
+ const result:RoomFacts[]=[],seen=new Set<string>();
+ for(const row of h.rooms){const room=normalizeRoom(row);if(!room)continue;if(room.id&&seen.has(room.id))continue;if(room.id)seen.add(room.id);result.push(room);}
+ return result;
+}
+export function roomFacts(h:Hotel,id:string):RoomFacts|null{
+ if(!id)return null;
+ const rows=h.rooms.filter(r=>r&&String(r.id??r.roomId??r.mappedRoomId??'')===id);
+ return rows.length===1?normalizeRoom(rows[0]):null;
+}
+export function roomPhoto(h:Hotel,id:string):string|null{return roomFacts(h,id)?.photos[0]||null;}
