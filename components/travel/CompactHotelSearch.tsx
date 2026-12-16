@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { BedDouble, Building2, MapPin, Search, UsersRound, ChevronDown, Minus, Plus, X } from 'lucide-react';
+import { BedDouble, Building2, MapPin, Plane, Search, UsersRound, ChevronDown, Minus, Plus, X } from 'lucide-react';
 import { addDays, format } from 'date-fns';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
 import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
@@ -11,9 +11,16 @@ import { FlightSearchDateField } from './FlightSearchDateField';
 import { GuestPicker } from './GuestPicker';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
 import s from './HotelReservation.module.css';
+import {searchKindWords} from './hotelSearchKindWords';
 
-export type Prediction = {place_id: string; description: string; types?: string[]; structured_formatting?: {main_text?: string; secondary_text?: string}};
+export type Prediction = {place_id: string; description: string; hotelId?:string; types?: string[]; structured_formatting?: {main_text?: string; secondary_text?: string}};
 type Room = {adults:number;children:(number|null)[]};
+const normalizeSearch=(value:string)=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function rankPredictions(rows:Prediction[],query:string){
+ const q=normalizeSearch(query),seen=new Set<string>();
+ const score=(p:Prediction)=>{const name=normalizeSearch(p.structured_formatting?.main_text||p.description.split(',')[0]),full=normalizeSearch(p.description);return name===q?0:name.startsWith(q)?1:full.startsWith(q)?2:full.includes(q)?3:4;};
+ return rows.filter(p=>{if(seen.has(p.place_id))return false;seen.add(p.place_id);return true;}).map((p,i)=>({p,i,score:score(p)})).sort((a,b)=>a.score-b.score||a.i-b.i).map(x=>x.p).slice(0,12);
+}
 const words:Record<TravelLocale, string[]> = {
  fr:['Destination','Arrivée','Départ','Voyageurs','Adultes','Enfants','Chambre','Ajouter une chambre','Supprimer','Âge','Valider','Fermer','Aucun résultat. Essayez un autre nom ou ajoutez la ville.','Recherche…','Hôtel','Ville'],
  en:['Destination','Check-in','Check-out','Guests','Adults','Children','Room','Add room','Remove','Age','Done','Close','No results. Try another name or add the city.','Searching…','Hotel','City'],
@@ -31,6 +38,7 @@ export type HotelSearchInitial = {place:Prediction;checkin:string;checkout:strin
 export function CompactHotelSearch({locale,busy,onSearch,initial}:{locale:TravelLocale;busy:boolean;onSearch:(place:Prediction,checkin:string,checkout:string,rooms:SearchRoom[])=>void;initial?:HotelSearchInitial}) {
  const copy=bookingSearchCopy[locale];
  const [destination,arrival,departure,guests,adultsLabel,childrenLabel,roomLabel,addRoom,remove,age,done,close,noResults,searching,hotelLabel,cityLabel]=words[locale];
+ const extra=searchKindWords[locale];
  const id=useId();
  const input=useRef<HTMLInputElement>(null);
  const blurTimer=useRef<number>();
@@ -59,7 +67,7 @@ export function CompactHotelSearch({locale,busy,onSearch,initial}:{locale:Travel
        const data=await response.json();
        if(controller.signal.aborted)return;
        const results:Prediction[]=Array.isArray(data.predictions)?data.predictions.filter((p:Prediction)=>typeof p?.place_id==='string'&&typeof p?.description==='string'):[];
-       setPredictions(results.slice(0,12));setStatus('ready');
+       setPredictions(rankPredictions(results,query));setStatus('ready');
      } catch {if(!controller.signal.aborted){setPredictions([]);setStatus('error');}}
    },220);
    return()=>{window.clearTimeout(timer);controller.abort();};
@@ -68,7 +76,7 @@ export function CompactHotelSearch({locale,busy,onSearch,initial}:{locale:Travel
  const totalAdults=rooms.reduce((n,r)=>n+r.adults,0);
  const totalGuests=totalAdults+rooms.reduce((n,r)=>n+r.children.length,0);
  function updateRoom(i:number,next:Room){setRooms(old=>old.map((r,j)=>i===j?next:r));setError('');}
- function search(e:FormEvent){e.preventDefault();if(busy)return;if(!selected||!checkin||!checkout||checkin<today||checkout<=checkin){setError(copy.chooseDates);return;}if(rooms.some(r=>r.children.some(a=>a===null))){setError(copy.checkGuests);setGuestOpen(true);return;}setError('');onSearch(selected,checkin,checkout,rooms.map(r=>({adults:r.adults,children:r.children.filter((a):a is number=>a!==null)})));}
+ function search(e:FormEvent){e.preventDefault();if(busy)return;if(!selected){setError(extra[3]);setFocused(true);input.current?.focus();return;}if(!checkin||!checkout||checkin<today||checkout<=checkin){setError(copy.chooseDates);return;}if(rooms.some(r=>r.children.some(a=>a===null))){setError(copy.checkGuests);setGuestOpen(true);return;}setError('');onSearch(selected,checkin,checkout,rooms.map(r=>({adults:r.adults,children:r.children.filter((a):a is number=>a!==null)})));}
  function counter(label:string,value:number,min:number,max:number,update:(n:number)=>void){return <div className={s.nativeCounter}><span>{label}</span><div><button type="button" aria-label={label+' −'} disabled={value<=min} onClick={()=>update(value-1)}><Minus size={18}/></button><output>{value}</output><button type="button" aria-label={label+' +'} disabled={value>=max} onClick={()=>update(value+1)}><Plus size={18}/></button></div></div>}
  const controls=<div className={s.nativeRooms}>
  {rooms.map((r,i)=><section key={i}><div className={s.nativeRoomHeading}><strong>{roomLabel} {i+1}</strong>{i>0&&<button type="button" onClick={()=>setRooms(old=>old.filter((_,j)=>i!==j))}>{remove}</button>}</div>
@@ -86,13 +94,13 @@ export function CompactHotelSearch({locale,busy,onSearch,initial}:{locale:Travel
    <div data-travel-airport-field className={s.nativePlaceField} onClick={e=>{if(e.target instanceof Element&&!e.target.closest('input,[role="option"]'))input.current?.focus();}}>
      <label htmlFor={id} className={s.nativeLabel}><MapPin size={16}/>{destination}</label>
      <input ref={input} id={id} className={s.nativeField} type="text" autoComplete="off" inputMode="search" autoCorrect="on" spellCheck={false} placeholder={copy.placePlaceholder} value={query}
-      role="combobox" aria-autocomplete="list" aria-expanded={showList} aria-controls={showList?id+'-results':undefined} aria-activedescendant={predictions[option]?id+'-'+option:undefined}
+      role="combobox" aria-autocomplete="list" aria-expanded={showList} aria-busy={status==='loading'} aria-controls={showList?id+'-results':undefined} aria-activedescendant={predictions[option]?id+'-'+option:undefined}
       onFocus={()=>{window.clearTimeout(blurTimer.current);setFocused(true);}} onBlur={()=>{blurTimer.current=window.setTimeout(()=>setFocused(false),150);}}
       onChange={e=>{setSelected(null);setQuery(e.target.value);setError('');}}
       onKeyDown={e=>{if(e.key==='Escape'){setFocused(false);input.current?.blur();}else if(e.key==='ArrowDown'){e.preventDefault();setOption(n=>Math.min(n+1,predictions.length-1));}else if(e.key==='ArrowUp'){e.preventDefault();setOption(n=>Math.max(n-1,0));}else if(e.key==='Enter'&&showList){e.preventDefault();if(predictions[option])select(predictions[option]);}}}/>
      {showList&&<ul data-travel-airport-results id={id+'-results'} role="listbox" aria-label={destination} className={s.nativeSuggestions}>
-       {predictions.map((p,i)=>{const isHotel=p.types?.includes('lodging');const isCity=p.types?.some(t=>['locality','political','administrative_area_level_1','administrative_area_level_2','country','sublocality'].includes(t));const Icon=isHotel?BedDouble:isCity?Building2:MapPin;return <li id={id+'-'+i} key={p.place_id} role="option" aria-selected={i===option} onMouseDown={e=>e.preventDefault()} onClick={()=>select(p)} className={s.nativeSuggestionRow}>
-       <span className={s.nativeSuggestionIcon}><Icon size={21} strokeWidth={1.7}/></span><span className={s.nativeSuggestionText}><strong>{p.structured_formatting?.main_text||p.description.split(',')[0]}</strong><small>{p.structured_formatting?.secondary_text||p.description.split(',').slice(1).join(',').trim()}</small></span>{(isHotel||isCity)&&<span className={s.nativeSuggestionKind}>{isHotel?hotelLabel:cityLabel}</span>}</li>})}
+       {predictions.map((p,i)=>{const isHotel=p.types?.includes('lodging');const isAirport=p.types?.includes('airport');const isCity=p.types?.includes('locality');const isRegion=p.types?.some(t=>['administrative_area_level_1','administrative_area_level_2','country','sublocality','political'].includes(t));const Icon=isHotel?BedDouble:isAirport?Plane:isCity||isRegion?Building2:MapPin;const kind=isHotel?hotelLabel:isAirport?extra[0]:isCity?cityLabel:isRegion?extra[1]:extra[2];return <li id={id+'-'+i} key={p.place_id} role="option" aria-selected={i===option} onMouseDown={e=>e.preventDefault()} onClick={()=>select(p)} className={s.nativeSuggestionRow}>
+       <span className={s.nativeSuggestionIcon}><Icon size={21} strokeWidth={1.7}/></span><span className={s.nativeSuggestionText}><strong>{p.structured_formatting?.main_text||p.description.split(',')[0]}</strong><small>{p.structured_formatting?.secondary_text||p.description.split(',').slice(1).join(',').trim()}</small></span><span className={s.nativeSuggestionKind}>{kind}</span></li>})}
        {status==='loading'&&<li className={s.nativeSearchNotice} role="status">{searching}</li>}
        {status==='ready'&&!predictions.length&&<li className={s.nativeSearchNotice} role="status">{noResults}</li>}
        {status==='error'&&<li className={s.nativeSearchNotice} role="status">{copy.searchFailed}</li>}

@@ -19,7 +19,7 @@ import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
 import { CompactHotelSearch, type HotelSearchInitial } from './CompactHotelSearch';
 
 type SearchPayload = {
-  place?: { place_id?: string; description?: string; types?: string[]; structured_formatting?: { main_text?: string } };
+  place?: { place_id?: string; description?: string; hotelId?:string; types?: string[]; structured_formatting?: { main_text?: string } };
   checkin?: string; checkout?: string;
   occupancies?: string;
   rooms?: number;
@@ -72,7 +72,8 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     const startedAt=performance.now();
     let navigating=false;
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
-    const hotel = findVerifiedHotelForPlace(data.place.description);
+    const exactPreviewId=process.env.NEXT_PUBLIC_VERCEL_ENV==='preview'&&typeof data.place.hotelId==='string'&&/^lp[a-zA-Z0-9]{1,40}$/.test(data.place.hotelId)?data.place.hotelId:null;
+    const hotel = exactPreviewId?{hotelId:exactPreviewId,name:data.place.description}:findVerifiedHotelForPlace(data.place.description);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {

@@ -64,7 +64,8 @@ export async function hotelSearchPage(s:Stay,offset=0):Promise<CataloguePage&{se
 export async function catalogue(s:Stay):Promise<Hotel[]>{return (await cataloguePage(s)).hotels;}
 export function exactHotel(hotels:Hotel[],name:string) {
  const norm=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- const n=norm(name.split(',')[0]);const matches=hotels.filter(h=>norm(h.name)===n);
+ const canonical=(value:string)=>norm(value).replace(/^(?:hotel|the)\s+/,'').replace(/\s+hotel$/,'').trim();
+ const n=canonical(name.split(',')[0]);if(!n)return null;const matches=hotels.filter(h=>canonical(h.name)===n);
  return matches.length===1?matches[0]:null;
 }
 export async function rates(s:Stay,ids:string[],nationality:string,detail:boolean):Promise<Map<string,Offer[]>> {

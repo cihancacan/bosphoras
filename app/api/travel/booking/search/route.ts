@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const v = JSON.parse(raw);
     const q = new URLSearchParams({ language: String(v.locale || ''), checkin: String(v.checkin || ''), checkout: String(v.checkout || ''), occupancies: JSON.stringify(v.rooms), currency:request.headers.get('x-bosphoras-currency')||'EUR' });
     const nationality=request.headers.get('x-bosphoras-nationality')||'';if(/^[A-Z]{2}$/.test(nationality))q.set('nationality',nationality);
-    if (typeof v.hotelId === 'string') {q.set('hotelId', v.hotelId);const rawContext=request.headers.get('x-bosphoras-place-context')||'';if(rawContext.length<1800){try{const c=JSON.parse(decodeURIComponent(rawContext));if(typeof c.placeId==='string'&&/^[a-zA-Z0-9_-]{1,255}$/.test(c.placeId)&&typeof c.name==='string'&&c.name.length<=200){q.set('placeId',c.placeId);q.set('name',c.name);q.set('kind','hotel');}}catch{}}}
+    if (typeof v.hotelId === 'string') {q.set('hotelId', v.hotelId);const rawContext=request.headers.get('x-bosphoras-place-context')||'';if(rawContext.length<1800){try{const c=JSON.parse(decodeURIComponent(rawContext));if(typeof c.placeId==='string'&&/^[a-zA-Z0-9_-]{1,255}$/.test(c.placeId)&&typeof c.name==='string'&&c.name.length<=200){if(!/^lp[a-zA-Z0-9]{1,40}$/.test(c.placeId))q.set('placeId',c.placeId);q.set('name',c.name);q.set('kind','hotel');}}catch{}}}
     else if (typeof v.placeId === 'string' && typeof v.displayName === 'string') {
       q.set('placeId',v.placeId); q.set('name',v.displayName);
       if(request.headers.get('x-bosphoras-hotel-kind') === 'hotel') q.set('kind','hotel');
