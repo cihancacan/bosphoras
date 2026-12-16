@@ -97,7 +97,7 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
  ids=[...new Set(ids)];
  if(ids.length>80||ids.some(id=>!validHotelId(id))||!(/^[A-Z]{2}$/.test(nationality)))throw Error('rate-input');
  const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms.map(r=>({adults:r.adults,...(r.children.length?{children:r.children}:{})})),roomMapping:detail,maxRatesPerHotel:detail?40:5,timeout:10,includeHotelData:false});
- const stats={hotels:0,raw:0,invalid:0,restricted:0,priceFloor:0,accepted:0};
+ const stats={hotels:0,raw:0,invalid:0,restricted:0,priceFloor:0,accepted:0,withPublicFloor:0,withoutPublicFloor:0,missingCurrency:0,duplicate:0,floorGapUnder5Pct:0,floorGap5To20Pct:0,floorGapOver20Pct:0};
  if(!Array.isArray(p.data)){if(String(p.error?.code)==='2001')return out;throw Error('supplier');}
  for(const h of p.data) {
   if(!h||!ids.includes(h.hotelId))continue;
@@ -108,15 +108,17 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
    stats.raw++;
    const rr=arr(o.rates), total=currencyValue(o.offerRetailRate,s.currency);
    const id=str(o.offerId);const names=rr.map(r=>str(r?.name)||str(o.name));
+   if(!total)stats.missingCurrency++;
    if(!id||rr.length!==s.rooms.length||names.some(n=>!n)||!total||total.amount<=0){stats.invalid++;continue;}
    if(o.rateType==='package'||o.loyaltyMembershipIdRequired||rr.some(r=>r?.rateType==='package'||r?.loyaltyMembershipIdRequired)){stats.restricted++;continue;}
    const ssp=currencyValue(o.suggestedSellingPrice,s.currency);
    const rateFloors=rr.map(r=>currencyValue(r.retailRate?.suggestedSellingPrice,s.currency));
    const floor=Math.max(ssp?.amount||0,rateFloors.every(Boolean)?rateFloors.reduce((n,r)=>n+(r?.amount||0),0):0);
+   if(floor>0)stats.withPublicFloor++;else stats.withoutPublicFloor++;
    // Respect public selling floor; never override account markup or invent an adjusted offer.
-   if(floor>total.amount+0.01){stats.priceFloor++;continue;}
+   if(floor>total.amount+0.01){stats.priceFloor++;const gap=(floor-total.amount)/floor;if(gap<0.05)stats.floorGapUnder5Pct++;else if(gap<=0.20)stats.floorGap5To20Pct++;else stats.floorGapOver20Pct++;continue;}
    const fees=rr.flatMap(r=>arr(r.retailRate?.taxesAndFees).filter(f=>f?.included===false).map(f=>({amount:typeof f.amount==='number'?f.amount:NaN,currency:str(f.currency),description:str(f.description)})));
-   if(offers.some(existing=>existing.id===id))continue;
+   if(offers.some(existing=>existing.id===id)){stats.duplicate++;continue;}
    offers.push({id,roomNames:names,board:rr.map(r=>str(r.boardName||r.boardType)),boardCodes:rr.map(r=>str(r.boardType).toUpperCase()),paymentTypes:[...new Set(arr(o.paymentTypes).filter((v):v is string=>typeof v==='string'&&['NUITEE_PAY','PROPERTY_PAY','CREDIT_CARD_SCHEDULED'].includes(v)))],mappedIds:rr.map(r=>r.mappedRoomId==null?'':String(r.mappedRoomId)),amount:total.amount,currency:s.currency,fees,cancellation:rr.map(r=>({tag:str(r.cancellationPolicies?.refundableTag),policies:arr(r.cancellationPolicies?.cancelPolicyInfos)}))});
    stats.accepted++;
   }
