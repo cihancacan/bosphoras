@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Header } from '@/components/travel/TravelPages';
 import { NuiteeBookingSupport } from '@/components/travel/NuiteeBookingSupport';
-import { TravelMarketCode, TravelMarketPhone } from '@/components/travel/TravelMarketIdentity';
+import { TravelMarketPhone } from '@/components/travel/TravelMarketIdentity';
 import { travelLocaleCodes, type TravelLocale } from '@/lib/travel/i18n';
 
 export const dynamic = 'force-dynamic';
@@ -60,7 +60,8 @@ async function catalog(params: Params, locale: TravelLocale): Promise<Reply> {
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (!response.ok) return { status: 'unavailable' };
     const payload = await response.json();
-    const values = id ? [payload?.data] : Array.isArray(payload?.data) ? payload.data.slice(0,12) : [];
+    if (id ? !payload?.data || typeof payload.data !== 'object' || Array.isArray(payload.data) : !Array.isArray(payload?.data)) return { status: 'unavailable' };
+    const values = id ? [payload.data] : payload.data.slice(0,12);
     const hotels: Hotel[] = [];
     for (const value of values) {
       const hotel = normalizeHotel(value);
@@ -81,6 +82,7 @@ const labels: Record<TravelLocale, readonly [string,string,string,string,string,
   ar: ['اعثر على فندقك','اسم الفندق','المدينة','الدولة (رمز ISO)','بحث','عرض الفندق','العودة إلى البحث','لم يتم العثور على فنادق.','الخدمة غير متاحة مؤقتًا.','الوصول إلى API غير مهيأ.','كتالوج فقط: لم يتم التحقق من التوافر والغرف والأسعار بعد.','بحث غير صالح.'],
   zh: ['查找酒店','酒店名称','城市','国家（ISO代码）','搜索','查看酒店','返回搜索','未找到酒店。','服务暂时不可用。','当前环境未配置 API 访问。','仅酒店目录：尚未验证空房、房型和价格。','搜索无效。'],
 };
+const languageLabels: Record<TravelLocale, string> = {fr:'Langue',en:'Language',tr:'Dil',de:'Sprache',es:'Idioma',it:'Lingua',pt:'Idioma',ru:'Язык',ar:'اللغة',zh:'语言'};
 const path = '/travel/hotel-engine-preview';
 export default async function HotelEnginePreview({ searchParams = {} }: { searchParams?: Params }) {
   if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== 'preview-hotel-engine' || process.env.HOTEL_ENGINE_PREVIEW_DISABLED === 'true') notFound();
@@ -96,14 +98,14 @@ export default async function HotelEnginePreview({ searchParams = {} }: { search
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{l[0]}</h1>
-        <div className="flex items-center gap-3"><span className="relative mr-6 font-semibold italic text-[#BF0D51]">bosphoras<TravelMarketCode/></span><TravelMarketPhone/></div>
+        <TravelMarketPhone/>
       </div>
       <p className="mt-3 rounded-lg border border-[#dce6e9] bg-white p-3 text-sm" role="status">Preview · {l[10]}</p>
       <form action={path} className="mt-4 grid gap-3 rounded-xl border border-[#dce6e9] bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="min-w-0 text-sm font-semibold">{l[1]}<input name="name" defaultValue={name} maxLength={120} className="mt-1 w-full rounded-md border p-3 font-normal" /></label>
         <label className="min-w-0 text-sm font-semibold">{l[2]}<input name="city" defaultValue={city} maxLength={100} className="mt-1 w-full rounded-md border p-3 font-normal" /></label>
         <label className="min-w-0 text-sm font-semibold">{l[3]}<input name="country" defaultValue={country} placeholder="TR / GB / US" maxLength={2} className="mt-1 w-full rounded-md border p-3 font-normal" /></label>
-        <label className="min-w-0 text-sm font-semibold">Language<select name="language" defaultValue={locale} className="mt-1 w-full rounded-md border p-3 font-normal">{travelLocaleCodes.map(code=><option key={code} value={code}>{code.toUpperCase()}</option>)}</select></label>
+        <label className="min-w-0 text-sm font-semibold">{languageLabels[locale]}<select name="language" defaultValue={locale} className="mt-1 w-full rounded-md border p-3 font-normal">{travelLocaleCodes.map(code=><option key={code} value={code}>{code.toUpperCase()}</option>)}</select></label>
         <button className="self-end rounded-md bg-[#BF0D51] px-5 py-3 font-semibold text-white">{l[4]}</button>
       </form>
       <div className="my-6 space-y-4">
