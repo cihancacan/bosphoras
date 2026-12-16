@@ -1,4 +1,5 @@
 import { travelLocaleCodes, type TravelLocale } from './i18n';
+import { validHotelCurrency } from './hotelEngineCurrencies';
 import type { SearchRoom } from './nuiteeWidgetOccupancy';
 export const validHotelId = (id: string) => /^lp[a-zA-Z0-9]{1,40}$/.test(id);
 export type Stay = {locale:TravelLocale; checkin:string; checkout:string; rooms:SearchRoom[]; hotelId:string; placeId:string; name:string; kind:string; currency:string};
@@ -6,7 +7,7 @@ export function parseStay(q: URLSearchParams): Stay | null {
   const get=(k:string)=>q.get(k)||'';
   const locale=get('language') as TravelLocale, checkin=get('checkin'),checkout=get('checkout'), hotelId=get('hotelId'),placeId=get('placeId'),name=get('name'),kind=get('kind'),currency=get('currency')||'EUR';
   const day=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
-  if(!travelLocaleCodes.includes(locale)||!day(checkin)||!day(checkout)||checkin<new Date().toISOString().slice(0,10)||checkout<=checkin||(Date.parse(checkout)-Date.parse(checkin))/86400000>30||!['EUR','GBP','USD','TRY'].includes(currency))return null;
+  if(!travelLocaleCodes.includes(locale)||!day(checkin)||!day(checkout)||checkin<new Date().toISOString().slice(0,10)||checkout<=checkin||(Date.parse(checkout)-Date.parse(checkin))/86400000>30||!validHotelCurrency(currency))return null;
   if(hotelId ? !validHotelId(hotelId) : !/^[a-zA-Z0-9_-]{1,255}$/.test(placeId)||!name||name.length>200)return null;
   let rooms:SearchRoom[];
   try{rooms=JSON.parse(get('occupancies'));}catch{return null;}
