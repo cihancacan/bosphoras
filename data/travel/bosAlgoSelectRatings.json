@@ -1,0 +1,78 @@
+{
+  "source": "Nuitée — hotel content API",
+  "run": "https://github.com/cihancacan/bosphoras/actions/runs/50102207195",
+  "hotels": {
+    "lp52e1e": {
+      "starRating": 5,
+      "rating": 9.4,
+      "reviewCount": 23279,
+      "checkedAt": "2026-12-17T16:32:38.692Z"
+    },
+    "lp656c3c91": {
+      "starRating": 5,
+      "rating": 9.4,
+      "reviewCount": 1886,
+      "checkedAt": "2026-12-17T16:32:39.129Z"
+    },
+    "lp1d30e": {
+      "starRating": 5,
+      "rating": 8.6,
+      "reviewCount": 2521,
+      "checkedAt": "2026-12-17T16:32:39.176Z"
+    },
+    "lp6556acf7": {
+      "starRating": null,
+      "rating": 9.4,
+      "reviewCount": 524,
+      "checkedAt": "2026-12-17T16:32:39.258Z"
+    },
+    "lp1aaee": {
+      "starRating": 5,
+      "rating": 9.1,
+      "reviewCount": 150,
+      "checkedAt": "2026-12-17T16:32:39.302Z"
+    },
+    "lp19b62": {
+      "starRating": 5,
+      "rating": 8.4,
+      "reviewCount": 515,
+      "checkedAt": "2026-12-17T16:32:39.425Z"
+    },
+    "lp6558f17c": {
+      "starRating": 5,
+      "rating": 9.4,
+      "reviewCount": 54,
+      "checkedAt": "2026-12-17T16:32:39.472Z"
+    },
+    "lp2a32f": {
+      "starRating": 5,
+      "rating": 9.4,
+      "reviewCount": 2218,
+      "checkedAt": "2026-12-17T16:32:39.562Z"
+    },
+    "lp1c1f8": {
+      "starRating": 5,
+      "rating": 9.5,
+      "reviewCount": 149,
+      "checkedAt": "2026-12-17T16:32:39.606Z"
+    },
+    "lp1e498": {
+      "starRating": 5,
+      "rating": 9.5,
+      "reviewCount": 131,
+      "checkedAt": "2026-12-17T16:32:39.716Z"
+    },
+    "lp3a64c": {
+      "starRating": 5,
+      "rating": 7.3,
+      "reviewCount": 3614,
+      "checkedAt": "2026-12-17T16:32:39.764Z"
+    },
+    "lp77b33": {
+      "starRating": 5,
+      "rating": 9.4,
+      "reviewCount": 123,
+      "checkedAt": "2026-12-17T16:32:39.872Z"
+    }
+  }
+}

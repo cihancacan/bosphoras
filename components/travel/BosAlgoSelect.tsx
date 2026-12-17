@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Building2, CalendarCheck2, Coffee, Info } from 'lucide-react';
 import hotels from '@/data/travel/bosAlgoSelectHotels.json';
+import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { BosAlgoComparison } from '@/lib/travel/bosAlgoCompare';
 import type { BosAlgoPublicRate } from '@/lib/travel/bosAlgoPublicRates';
@@ -17,6 +18,31 @@ import { whyTravelCopy } from './whyTravelCopy';
 import { trackConversion } from '@/lib/conversionAnalytics';
 
 const sourceNames = { booking: 'Booking.com', expedia: 'Expedia', hotels: 'Hotels.com' };
+const ratings = ratingsSnapshot.hotels as Record<string,{starRating:number|null;rating:number|null;reviewCount:number|null;checkedAt:string}>;
+const ratingCopy:Record<TravelLocale,{stars:string;reviews:string;guest:string}>={
+ fr:{stars:'étoiles',reviews:'avis',guest:'Note clients'},
+ en:{stars:'stars',reviews:'reviews',guest:'Guest rating'},
+ de:{stars:'Sterne',reviews:'Bewertungen',guest:'Gästebewertung'},
+ tr:{stars:'yıldız',reviews:'yorum',guest:'Misafir puanı'},
+ es:{stars:'estrellas',reviews:'opiniones',guest:'Puntuación de huéspedes'},
+ it:{stars:'stelle',reviews:'recensioni',guest:'Valutazione ospiti'},
+ pt:{stars:'estrelas',reviews:'avaliações',guest:'Nota dos hóspedes'},
+ ru:{stars:'звёзд',reviews:'отзывов',guest:'Оценка гостей'},
+ ar:{stars:'نجوم',reviews:'تقييمات',guest:'تقييم الضيوف'},
+ zh:{stars:'星级',reviews:'条点评',guest:'住客评分'},
+};
+function HotelRating({hotelId,locale}:{hotelId:string|null;locale:TravelLocale}){
+ const entry=hotelId?ratings[hotelId]:undefined;
+ if(!entry) return null;
+ const copy=ratingCopy[locale];
+ const format=new Intl.NumberFormat(locale);
+ const score=new Intl.NumberFormat(locale,{minimumFractionDigits:1,maximumFractionDigits:1});
+ const stars=entry.starRating;
+ return <div className={styles.hotelRating} data-bosalgo-rating="" title={'Nuitée · '+entry.checkedAt.slice(0,10)}>
+   {stars!==null && <span className={styles.hotelStars} aria-label={format.format(stars)+' '+copy.stars}>{Number.isInteger(stars)?'★'.repeat(stars):format.format(stars)+' ★'}</span>}
+   {entry.rating!==null && entry.reviewCount!==null && <div className={styles.guestRating}><span className={styles.ratingScore} aria-label={copy.guest+' '+score.format(entry.rating)+'/10'}><bdi>{score.format(entry.rating)}/10</bdi></span><span className={styles.ratingCount}><bdi>{format.format(entry.reviewCount)}</bdi> {copy.reviews} <span className={styles.ratingSource}>· Nuitée</span></span></div>}
+ </div>;
+}
 
 export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
   const t = bosAlgoSelectCopy[locale];
@@ -145,6 +171,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                   <div className={styles.identity}>
                     <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
                     <h3 className={styles.name}>{hotel.name}</h3>
+                  <HotelRating hotelId={hotel.hotelId} locale={locale} />
                   </div>
                   <p className={styles.fallback}>{t.fallback}</p>
                   <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, stay && hotel.hotelId ? {...stay, hotelId: hotel.hotelId, currency} : undefined, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("bosalgo_select_click",{service_id:"hotels",hotel_id:hotel.hotelId,language:locale})}>
@@ -173,6 +200,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                 <div className={styles.identity}>
                   <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
                   <h3 className={styles.name}>{hotel.name}</h3>
+                  <HotelRating hotelId={hotel.hotelId} locale={locale} />
                 </div>
                 <div className={styles.observedRate} data-bosalgo-public-rate={comparison ? undefined : ''}>
                   {referencePrice && <p className={styles.reference}><span className={styles.referenceLabel}>{whyTravelCopy[locale][21]} </span><s><bdi>{referencePrice}</bdi></s></p>}
