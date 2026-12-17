@@ -41,6 +41,10 @@ export type BosAlgoPublicRate = {
   referenceNightlyMinor?: number;
   checkedAt: string;
   expiresAt: string;
+  referenceTotalMinor?: number;
+  promotion?: {key:string;label:string;color:string};
+  conditions?: string;
+  manual?: boolean;
 };
 
 /** Dated observations from the public Bosphoras booking page, with a weekly display limit. */

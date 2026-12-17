@@ -26,8 +26,9 @@ import { BackofficeLocaleBridge } from '@/components/BackofficeLocaleBridge';
 import { PortalAccountPanel } from '@/components/PortalAccountPanel';
 import { PortalNotificationBridge } from '@/components/PortalNotificationBridge';
 import { PartnerAdminCrmPanel } from '@/components/PartnerAdminCrmPanel';
+import { TravelAdminPanel } from '@/components/TravelAdminPanel';
 
-type Tab = 'dashboard' | 'crm' | 'projects' | 'listings' | 'transactions' | 'agenda' | 'documents' | 'finance' | 'reports' | 'import' | 'api-import' | 'chat' | 'calculators' | 'partners' | 'approvals' | 'account';
+type Tab = 'dashboard' | 'crm' | 'projects' | 'listings' | 'transactions' | 'agenda' | 'documents' | 'finance' | 'reports' | 'import' | 'api-import' | 'chat' | 'calculators' | 'partners' | 'approvals' | 'account' | 'travel';
 
 function money(value: any, currency = 'EUR') {
   const n = Number(value || 0);
@@ -180,7 +181,7 @@ export function PartnerWorkspace() {
     const params = new URLSearchParams(window.location.search);
     const requestedTab = params.get('tab') as Tab | null;
     const requestedThread = params.get('thread');
-    if (requestedTab && ['dashboard','crm','projects','listings','transactions','agenda','documents','finance','reports','import','api-import','chat','calculators','partners','approvals','account'].includes(requestedTab)) {
+    if (requestedTab && ['dashboard','crm','projects','listings','transactions','agenda','documents','finance','reports','import','api-import','chat','calculators','partners','approvals','account','travel'].includes(requestedTab)) {
       setTab(requestedTab);
     }
     if (requestedThread) setSelectedThread(requestedThread);
@@ -188,7 +189,7 @@ export function PartnerWorkspace() {
 
   useEffect(()=>{
     if(!profile)return;
-    if(!isAdmin&&['reports','partners','approvals','import','api-import'].includes(tab))setTab('dashboard');
+    if(!isAdmin&&['reports','partners','approvals','import','api-import','travel'].includes(tab))setTab('dashboard');
     if(!isAdmin&&tab==='finance'&&profile?.permissions?.can_view_finance!==true)setTab('dashboard');
     if(!isAdmin&&tab==='documents'&&profile?.permissions?.can_download_documents!==true)setTab('dashboard');
     if(!isAdmin&&tab==='transactions'&&profile?.permissions?.can_manage_deals===false)setTab('dashboard');
@@ -271,7 +272,7 @@ export function PartnerWorkspace() {
       ['calculators','Calculateurs',Calculator],
       ['account','Mon compte',UserRound],
     ] as any[];
-    if (isAdmin) base.push(['reports','Rapports',Archive],['import','Importer par lien',Link2],['api-import','Flux API projets',RefreshCw],['partners','Partenaires',Users],['approvals','Validations',ClipboardCheck]);
+    if (isAdmin) base.push(['travel','Travel',Building2],['reports','Rapports',Archive],['import','Importer par lien',Link2],['api-import','Flux API projets',RefreshCw],['partners','Partenaires',Users],['approvals','Validations',ClipboardCheck]);
     return base;
   }, [isAdmin, access.can_manage_deals, access.can_download_documents, access.can_view_finance]);
 
@@ -408,6 +409,7 @@ export function PartnerWorkspace() {
             onSaved={loadAll}
             allowExport={isAdmin}
           /></Section>}
+          {tab==='travel' && isAdmin && <TravelAdminPanel/>}
           {tab==='partners' && isAdmin && <PartnerAdminCrmPanel partners={partners} partnerUsers={partnerUsers} contacts={contacts} deals={deals} reload={loadAll}/>}
           {tab==='account' && <Section title="Mon compte" kicker="Accès & sécurité"><PortalAccountPanel user={user} profile={profile} partner={partners.find((p:any)=>p.id===profile?.partner_id)} /></Section>}
           {tab==='approvals' && isAdmin && <ApprovalsPanel submissions={submissions} reload={loadAll}/>}

@@ -7,6 +7,7 @@ import { selectBosAlgoPublicRates } from '@/lib/travel/bosAlgoPublicRates';
 import { bosAlgoCurrencies, convertBosAlgoMinor, suggestedBosAlgoCurrency } from '@/lib/travel/bosAlgoCurrency';
 import { bosAlgoExchange } from '@/lib/travel/bosAlgoExchange';
 import { bosAlgoRateWindow, loadBosAlgoRateFeed } from '@/lib/travel/bosAlgoRateFeed';
+import { loadBosAlgoManualRates } from '@/lib/travel/bosAlgoManualRates';
 import { isBosAlgoSelectEnabled } from '@/lib/travel/bosAlgoSelectLaunch';
 
 export const runtime = 'nodejs';
@@ -19,16 +20,18 @@ export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get('currency');
   const language = request.nextUrl.searchParams.get('language') || 'fr';
   const preferred = requested && bosAlgoCurrencies.includes(requested) ? requested : suggestedBosAlgoCurrency(request.headers.get('x-vercel-ip-country'), language);
-  const [exchange, feed] = await Promise.all([bosAlgoExchange(now), loadBosAlgoRateFeed(now)]);
+  const [exchange, feed, manual] = await Promise.all([bosAlgoExchange(now), loadBosAlgoRateFeed(now), loadBosAlgoManualRates(ids, now)]);
   const usesFeed = Boolean(process.env.BOSALGO_VERIFIED_RATE_FEED_URL);
   const {checkin, checkout, nextRefresh} = bosAlgoRateWindow(now);
   const matchesStay = (rate: {checkin:string; checkout:string; adults:number; childrenAges:number[]}) =>
     rate.checkin === checkin && rate.checkout === checkout && rate.adults === 2 && rate.childrenAges.length === 0;
-  const reviewedRates = selectBosAlgoPublicRates(usesFeed ? feed?.publicRates : publicRateSnapshot, ids, now)
+  const automaticRates = selectBosAlgoPublicRates(usesFeed ? feed?.publicRates : publicRateSnapshot, ids, now)
     .filter(rate => matchesStay(rate) && (!usesFeed || Date.parse(rate.checkedAt) >= nextRefresh - 86_400_000));
+  const manualIds = new Set(manual.map(rate=>rate.hotelId));
+  const reviewedRates = [...manual,...automaticRates.filter(rate=>!manualIds.has(rate.hotelId))];
   const reviewedComparisons = process.env.VERCEL_ENV === 'production'
     ? []
-    : selectBosAlgoComparisons(usesFeed ? feed?.comparisons : comparisonSnapshot, ids, now).filter(matchesStay);
+    : selectBosAlgoComparisons(usesFeed ? feed?.comparisons : comparisonSnapshot, ids, now).filter(matchesStay).filter(rate=>!manualIds.has(rate.hotelId));
   const currencies = exchange ? bosAlgoCurrencies.filter(code => exchange.rates[code]) : ['EUR'];
   const currency = currencies.includes(preferred) ? preferred : 'EUR';
   const convert = (amount: number, from: string) => convertBosAlgoMinor(amount, from, currency, exchange?.rates || {EUR:1});
@@ -36,8 +39,9 @@ export async function GET(request: NextRequest) {
   const publicRates = reviewedRates.map(rate => ({
     ...rate, currency, stayTotalMinor: convert(rate.stayTotalMinor, rate.currency),
     additionalFeesMinor: convert(rate.additionalFeesMinor, rate.currency),
-    referenceNightlyMinor: rate.referenceNightlyMinor ? convert(rate.referenceNightlyMinor, rate.currency) : undefined,
-    expiresAt: expiry(usesFeed ? new Date(Math.min(Date.parse(rate.expiresAt), nextRefresh)).toISOString() : rate.expiresAt),
+    referenceTotalMinor: rate.referenceTotalMinor ? convert(rate.referenceTotalMinor,rate.currency) : undefined,
+    referenceNightlyMinor: rate.referenceTotalMinor ? Math.round(convert(rate.referenceTotalMinor,rate.currency)/3) : rate.referenceNightlyMinor ? convert(rate.referenceNightlyMinor, rate.currency) : undefined,
+    expiresAt: expiry(usesFeed && !rate.manual ? new Date(Math.min(Date.parse(rate.expiresAt), nextRefresh)).toISOString() : rate.expiresAt),
   }));
   const comparisons = reviewedComparisons.filter(rate => currencies.includes(rate.currency)).map(rate => {
     const bosphorasMinor = convert(rate.bosphorasMinor, rate.currency);

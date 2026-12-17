@@ -7,6 +7,7 @@ import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { BosAlgoComparison } from '@/lib/travel/bosAlgoCompare';
 import type { BosAlgoPublicRate } from '@/lib/travel/bosAlgoPublicRates';
+import { promotionLabel, badgeTextColor } from '@/lib/travel/bosAlgoPromotions';
 import { bosAlgoBookingHref } from '@/lib/travel/bosAlgoSelectBooking';
 import { bosAlgoCardCopy, bosAlgoPublicRateCopy } from './bosAlgoPublicRateCopy';
 import { bosAlgoSelectCopy, bosAlgoSelectCities } from './bosAlgoSelectCopy';
@@ -183,12 +184,14 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           const nightlyMinor = Math.round(stayTotal / nights);
           const reference = comparison ? undefined : observation?.referenceNightlyMinor;
           const referencePrice = reference && reference > nightlyMinor ? money(reference, rate.currency) : null;
-          const staySaving = referencePrice && reference ? Math.max(0,reference*nights-stayTotal) : 0;
+          const staySaving = referencePrice && reference ? Math.max(0,(observation?.referenceTotalMinor ?? reference*nights)-stayTotal) : 0;
+          const promotion = referencePrice ? observation?.promotion : undefined;
           const board = comparison ? `${t.board}: ${comparison.board}` : observation ? copy[observation.board] : '';
 
           return (
             <article key={hotel.key} className={styles.card}>
               <div className={styles.visual}>
+                {promotion && <span className={styles.promotionBadge} style={{backgroundColor:promotion.color,color:badgeTextColor(promotion.color)}}>{promotionLabel(promotion.key,locale,promotion.label)}</span>}
                 {hotel.image
                   ? <img src={hotel.image} alt={hotel.name} className={styles.image} loading="lazy" width={640} height={480} />
                   : <Building2 className={styles.emptyVisual} aria-hidden="true" />}
@@ -247,6 +250,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                         {referencePrice && <p>{currencyCopy.before} · <bdi>{referencePrice}</bdi></p>}
                         {staySaving>0 && <p className={styles.saving}>{whyTravelCopy[locale][20]} · <bdi>{money(staySaving,rate.currency)}</bdi></p>}
                         {exchange && <p>{currencyCopy.conversion} <time dateTime={exchange.updatedAt}>{date.format(new Date(exchange.updatedAt))}</time>. {copy.confirm}</p>}
+                        {observation?.conditions && <p>{observation.conditions}</p>}
                         <p>{copy.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>
                       </>
                     )}
