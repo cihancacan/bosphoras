@@ -131,7 +131,9 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     return format.format(minor / 10 ** digits);
   }
 
-  const sharedStay = publicRates[0] ?? comparisons[0] ?? stay;
+  const shownStays=[...publicRates,...comparisons];
+  const firstStay=shownStays[0]??stay;
+  const sharedStay=firstStay&&shownStays.every(r=>r.checkin===firstStay.checkin&&r.checkout===firstStay.checkout)?firstStay:null;
   const priority = ['bellagio','rixos-tersane-istanbul','fontainebleau-miami','peninsula-istanbul'];
   const orderedHotels = hotels.map((hotel,index)=>({hotel,index})).sort((a,b)=>(priority.indexOf(a.hotel.key)<0?priority.length+a.index:priority.indexOf(a.hotel.key))-(priority.indexOf(b.hotel.key)<0?priority.length+b.index:priority.indexOf(b.hotel.key)));
   return (
@@ -187,7 +189,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           const staySaving = referencePrice && reference ? Math.max(0,(observation?.referenceTotalMinor ?? reference*nights)-stayTotal) : 0;
           const promotion = referencePrice ? observation?.promotion : undefined;
           const promotionText=promotion?promotionLabel(promotion.key,locale,promotion.label,promotion.labels):'';
-          const board = comparison ? `${t.board}: ${comparison.board}` : observation ? copy[observation.board] : '';
+          const board = comparison ? `${t.board}: ${comparison.board}` : observation&&observation.board!=='unknown' ? copy[observation.board] : '';
 
           return (
             <article key={hotel.key} className={styles.card}>
@@ -223,7 +225,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                         <p>{date.formatRange(...stayDates)} · 1 {t.room} · {rate.adults} {t.adults}
                           {rate.childrenAges.length > 0 && ` · ${rate.childrenAges.length} ${t.children} (${rate.childrenAges.join(', ')})`}
                         </p>
-                        <p>{rate.room} · {board}</p>
+                        {(rate.room||board)&&<p>{[rate.room,board].filter(Boolean).join(' · ')}</p>}
                         <p><strong>{t.total} · Bosphoras</strong> <bdi>{money(stayTotal, rate.currency)}</bdi></p>
                         {comparison ? (
                           <>
@@ -241,10 +243,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                           </>
                         ) : (
                           <>
-                            <p>{copy.fees}</p>
-                            <p>{observation?.freeCancellationBefore
-                              ? `${copy.freeBefore} ${date.format(new Date(observation.freeCancellationBefore))}`
-                              : t.nonrefundable}</p>
+                            {!observation?.manual&&<p>{copy.fees}</p>}
+                            {observation?.freeCancellationBefore&&Date.parse(observation.freeCancellationBefore)>Date.now()?<p>{copy.freeBefore} {date.format(new Date(observation.freeCancellationBefore))}</p>:!observation?.manual?<p>{t.nonrefundable}</p>:null}
                             {!exchange && <p>{copy.confirm}</p>}
                           </>
                         )}

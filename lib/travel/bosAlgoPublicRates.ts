@@ -34,7 +34,7 @@ export type BosAlgoPublicRate = {
   adults: number;
   childrenAges: number[];
   room: string;
-  board: 'roomOnly' | 'breakfast';
+  board: 'roomOnly' | 'breakfast' | 'unknown';
   freeCancellationBefore: string | null;
   stayTotalMinor: number;
   additionalFeesMinor: number;
