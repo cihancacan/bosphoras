@@ -42,7 +42,7 @@ export type BosAlgoPublicRate = {
   checkedAt: string;
   expiresAt: string;
   referenceTotalMinor?: number;
-  promotion?: {key:string;label:string;color:string;labels?:Partial<import('./bosAlgoPromotions').CustomPromotionLabels>};
+  promotion?: {key:string;label:string;color:string;lockedUntil?:string;labels?:Partial<import('./bosAlgoPromotions').CustomPromotionLabels>};
   conditions?: string;
   manual?: boolean;
   competitors?: import('./bosAlgoManualComparison').ManualCompetitor[];

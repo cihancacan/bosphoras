@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Building2, Info } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Building2, Info, X } from 'lucide-react';
 import hotels from '@/data/travel/bosAlgoSelectHotels.json';
 import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { BosAlgoComparison } from '@/lib/travel/bosAlgoCompare';
 import type { BosAlgoPublicRate } from '@/lib/travel/bosAlgoPublicRates';
 import { comparisonCopy, competitorNames, competitorLogos } from '@/lib/travel/bosAlgoManualComparison';
-import { promotionLabel, badgeTextColor } from '@/lib/travel/bosAlgoPromotions';
+import { promotionLabel, badgeTextColor, priceLockCopy } from '@/lib/travel/bosAlgoPromotions';
 import { bosAlgoBookingHref } from '@/lib/travel/bosAlgoSelectBooking';
 import { bosAlgoCardCopy, bosAlgoPublicRateCopy } from './bosAlgoPublicRateCopy';
 import { bosAlgoSelectCopy, bosAlgoSelectCities } from './bosAlgoSelectCopy';
@@ -44,6 +44,23 @@ function HotelRating({hotelId,locale}:{hotelId:string|null;locale:TravelLocale})
    {stars!==null && <span className={styles.hotelStars} aria-label={format.format(stars)+' '+copy.stars}>{Number.isInteger(stars)?'★'.repeat(stars):format.format(stars)+' ★'}</span>}
    {entry.rating!==null && entry.reviewCount!==null && <div className={styles.guestRating}><span className={styles.ratingScore} aria-label={copy.guest+' '+score.format(entry.rating)+'/10'}><bdi>{score.format(entry.rating)}/10</bdi></span><span className={styles.ratingCount}><bdi>{format.format(entry.reviewCount)}</bdi> {copy.reviews}</span></div>}
  </div>;
+}
+
+const closeInfoCopy:Record<TravelLocale,string>={fr:'Fermer',en:'Close',de:'Schließen',tr:'Kapat',es:'Cerrar',it:'Chiudi',pt:'Fechar',ru:'Закрыть',ar:'إغلاق',zh:'关闭'};
+function OfferInformation({title,hotel,locale,children}:{title:string;hotel:string;locale:TravelLocale;children:ReactNode}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const content=useRef<HTMLDivElement>(null);
+ const gesture=useRef<{x:number;y:number;outside:boolean}|null>(null);
+ const titleId=useId();
+ const [opened,setOpened]=useState(false);
+ function close(){if(dialog.current?.open)dialog.current.close();}
+ return <>
+  <button type="button" className={styles.informationButton} aria-label={title+' · '+hotel} title={title} aria-haspopup="dialog" aria-expanded={opened} onClick={()=>{if(dialog.current&&!dialog.current.open){dialog.current.showModal();setOpened(true);}}}><Info aria-hidden="true"/></button>
+  <dialog ref={dialog} className={styles.informationDialog} aria-labelledby={titleId} dir={locale==='ar'?'rtl':'ltr'} onClose={()=>setOpened(false)} onClick={e=>{if(e.target===e.currentTarget)close();}} onWheel={e=>{if(e.target===e.currentTarget||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!content.current||content.current.scrollHeight<=content.current.clientHeight)close();}} onTouchStart={e=>{const t=e.touches[0];if(t)gesture.current={x:t.clientX,y:t.clientY,outside:e.target===e.currentTarget};}} onTouchEnd={e=>{const start=gesture.current,t=e.changedTouches[0];gesture.current=null;if(!start||!t)return;const dx=Math.abs(t.clientX-start.x),dy=Math.abs(t.clientY-start.y);const scrollable=!!content.current&&content.current.scrollHeight>content.current.clientHeight+2;if(dx>35&&dx>dy||dy>40&&(start.outside||!scrollable))close();}}>
+   <div className={styles.informationHeader}><div><h3 id={titleId}>{title}</h3><p>{hotel}</p></div><button type="button" autoFocus className={styles.informationClose} onClick={close} aria-label={closeInfoCopy[locale]}><X aria-hidden="true"/></button></div>
+   <div ref={content} className={styles.informationContent}>{children}</div>
+  </dialog>
+ </>;
 }
 
 export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
@@ -92,8 +109,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
       observed = observed.filter(rate => Date.parse(rate.expiresAt) > now);
       setComparisons(compared);
       setPublicRates(observed);
-      const nextExpiry = Math.min(...[...compared, ...observed].map(rate => Date.parse(rate.expiresAt)));
-      if (Number.isFinite(nextExpiry)) timer = setTimeout(removeExpired, nextExpiry - now);
+      const nextExpiry = Math.min(...[...compared, ...observed].map(rate => Date.parse(rate.expiresAt)),...observed.map(rate=>Date.parse(rate.promotion?.lockedUntil||'')).filter(value=>value>now));
+      if (Number.isFinite(nextExpiry)) timer = setTimeout(removeExpired, Math.min(2147483647,nextExpiry - now));
     }
 
     document.addEventListener('visibilitychange', removeExpired);
@@ -187,7 +204,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           const manualComparisons=observation?.competitors||[];
           const promotion=observation?.promotion;
           const comparisonLabels=comparisonCopy[locale];
-          const promotionText=promotion?promotionLabel(promotion.key,locale,promotion.label,promotion.labels):'';
+          const locked=promotion?.key==='bosalgo_locked'&&!!promotion.lockedUntil&&Date.parse(promotion.lockedUntil)>Date.now();
+          const promotionText=promotion?promotionLabel(promotion.key==='bosalgo_locked'&&!locked?'bosalgo_detected':promotion.key,locale,promotion.label,promotion.labels):'';
           const board = comparison ? `${t.board}: ${comparison.board}` : observation&&observation.board!=='unknown' ? copy[observation.board] : '';
 
           return (
@@ -216,11 +234,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                   <p className={styles.stayTotal}>{t.total} · <bdi>{money(stayTotal, rate.currency)}</bdi></p>
                   {manualComparisons.length>0&&<p className={styles.comparisonDate}>{comparisonLabels.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>}
                 </div>
-                <details className={styles.information}>
-                  <summary aria-label={`${t.conditions} · ${hotel.name}`} title={t.conditions}>
-                    <Info aria-hidden="true" />
-                  </summary>
-                  <div className={styles.details}>
+                <OfferInformation title={t.conditions} hotel={hotel.name} locale={locale}>
                     {rate && stayDates && stayTotal !== undefined && (
                       <>
                         <p>{date.formatRange(...stayDates)} · 1 {t.room} · {rate.adults} {t.adults}
@@ -251,12 +265,12 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                         )}
                         {manualComparisons.length>0&&<><p>{comparisonLabels.notice}</p>{manualComparisons.map(offer=><p key={offer.source}>{competitorNames[offer.source]} · {t.total} <bdi>{money(offer.totalMinor,rate.currency)}</bdi></p>)}</>}
                         {exchange && <p>{currencyCopy.conversion} <time dateTime={exchange.updatedAt}>{date.format(new Date(exchange.updatedAt))}</time>. {copy.confirm}</p>}
+                        {locked&&promotion?.lockedUntil&&<p>{priceLockCopy[locale]} <time dateTime={promotion.lockedUntil}>{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'}).format(new Date(promotion.lockedUntil))}</time> (UTC+3)</p>}
                         {observation?.conditions && <p>{observation.conditions}</p>}
                         <p>{manualComparisons.length>0?comparisonLabels.observed:copy.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>
                       </>
                     )}
-                  </div>
-                </details>
+                </OfferInformation>
                 <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, rate, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("bosalgo_select_click",{service_id:"hotels",hotel_id:hotel.hotelId,language:locale})}>
                   <span>{t.action}</span><span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
                 </a>

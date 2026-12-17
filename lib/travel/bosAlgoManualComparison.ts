@@ -10,16 +10,16 @@ export const competitorLogos:Record<CompetitorSource,string>={
  booking:'https://upload.wikimedia.org/wikipedia/commons/d/dd/Booking.com_Logo.svg',
 };
 export const comparisonCopy:Record<TravelLocale,{our:string;observed:string;notice:string}>={
- fr:{our:'Notre tarif',observed:'Prix relevés le',notice:'Même séjour, prix relevés manuellement. Tarifs et disponibilité susceptibles de changer.'},
- en:{our:'Our price',observed:'Prices checked on',notice:'Same stay, manually checked prices. Prices and availability may change.'},
- de:{our:'Unser Preis',observed:'Preise erfasst am',notice:'Gleicher Aufenthalt, manuell erfasste Preise. Preise und Verfügbarkeit können sich ändern.'},
- tr:{our:'Bizim fiyatımız',observed:'Fiyat kontrol tarihi',notice:'Aynı konaklama, manuel fiyat kontrolü. Fiyatlar ve müsaitlik değişebilir.'},
- es:{our:'Nuestro precio',observed:'Precios consultados el',notice:'Misma estancia, precios consultados manualmente. Precios y disponibilidad pueden variar.'},
- it:{our:'Il nostro prezzo',observed:'Prezzi rilevati il',notice:'Stesso soggiorno, prezzi rilevati manualmente. Prezzi e disponibilità possono variare.'},
- pt:{our:'Nosso preço',observed:'Preços consultados em',notice:'Mesma estadia, preços consultados manualmente. Preços e disponibilidade podem mudar.'},
- ru:{our:'Наша цена',observed:'Цены проверены',notice:'Тот же период проживания, цены проверены вручную. Цены и наличие могут измениться.'},
- ar:{our:'سعرنا',observed:'تم رصد الأسعار في',notice:'نفس الإقامة، أسعار مرصودة يدوياً. قد تتغير الأسعار والتوافر.'},
- zh:{our:'我们的价格',observed:'价格查询日期',notice:'相同住宿日期，人工查询价格。价格及空房情况可能变化。'}
+ fr:{our:'Notre tarif',observed:'Prix relevés le',notice:'Même séjour. Tarifs et disponibilité susceptibles de changer.'},
+ en:{our:'Our price',observed:'Prices checked on',notice:'Same stay. Prices and availability may change.'},
+ de:{our:'Unser Preis',observed:'Preise erfasst am',notice:'Gleicher Aufenthalt. Preise und Verfügbarkeit können sich ändern.'},
+ tr:{our:'Bizim fiyatımız',observed:'Fiyat kontrol tarihi',notice:'Aynı konaklama. Fiyatlar ve müsaitlik değişebilir.'},
+ es:{our:'Nuestro precio',observed:'Precios consultados el',notice:'Misma estancia. Precios y disponibilidad pueden variar.'},
+ it:{our:'Il nostro prezzo',observed:'Prezzi rilevati il',notice:'Stesso soggiorno. Prezzi e disponibilità possono variare.'},
+ pt:{our:'Nosso preço',observed:'Preços consultados em',notice:'Mesma estadia. Preços e disponibilidade podem mudar.'},
+ ru:{our:'Наша цена',observed:'Цены проверены',notice:'Тот же период проживания. Цены и наличие могут измениться.'},
+ ar:{our:'سعرنا',observed:'تم رصد الأسعار في',notice:'نفس الإقامة. قد تتغير الأسعار والتوافر.'},
+ zh:{our:'我们的价格',observed:'价格查询日期',notice:'相同住宿日期。价格及空房情况可能变化。'}
 };
 export function inputStayMinor(value:string,unit:'night'|'stay'):number|null{
  if(!value.trim())return null;

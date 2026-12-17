@@ -11,7 +11,7 @@ import {competitorSources,competitorNames,competitorLogos,inputStayMinor,type Co
 const input='w-full min-h-[42px] rounded-md border border-[#cfd8e3] bg-white px-3 py-2 text-sm text-[#203343]';
 const label='grid gap-1 text-xs font-semibold text-[#526272]';
 const euro=(minor:number)=>Number.isFinite(minor)?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(minor/100):'—';
-type Saved={hotel_id:string;checkin:string;checkout:string;reference_total_minor:number;sale_total_minor:number;expedia_total_minor:number|null;hotels_total_minor:number|null;booking_total_minor:number|null;room:string;board:'roomOnly'|'breakfast'|'unknown';free_cancellation_before:string|null;conditions:string;checked_at:string;expires_at:string;evidence:string;verified:boolean;published:boolean;promotions:PromotionKey[];custom_label:string;custom_labels:Partial<CustomPromotionLabels>;bosalgo_detected:boolean;badge_color:string;updated_at:string};
+type Saved={hotel_id:string;checkin:string;checkout:string;reference_total_minor:number;sale_total_minor:number;expedia_total_minor:number|null;hotels_total_minor:number|null;booking_total_minor:number|null;room:string;board:'roomOnly'|'breakfast'|'unknown';free_cancellation_before:string|null;conditions:string;checked_at:string;expires_at:string;evidence:string;verified:boolean;published:boolean;promotions:PromotionKey[];custom_label:string;custom_labels:Partial<CustomPromotionLabels>;bosalgo_detected:boolean;price_locked_until:string|null;badge_color:string;updated_at:string};
 type OfferRow=Saved & {updated_by:string|null};
 type OfferInsert=Omit<OfferRow,'updated_at'|'updated_by'> & Partial<Pick<OfferRow,'updated_at'|'updated_by'>>;
 type TravelDatabase={public:{Tables:{bosalgo_manual_offers:{Row:OfferRow;Insert:OfferInsert;Update:Partial<OfferInsert>;Relationships:[]}};Views:{};Functions:{};Enums:{};CompositeTypes:{}}};
@@ -29,6 +29,7 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
  const [competitors,setCompetitors]=useState<Record<CompetitorSource,string>>(()=>Object.fromEntries(competitorSources.map(source=>[source,current?.[`${source}_total_minor` as const]?String(current[`${source}_total_minor` as const]!/100):''])) as Record<CompetitorSource,string>);
  const [promos,setPromos]=useState<PromotionKey[]>(current?.promotions||[]);
  const [custom,setCustom]=useState(current?.custom_label||'');
+ const [lockUntil,setLockUntil]=useState(current?.price_locked_until?new Date(Date.parse(current.price_locked_until)+3*3600000).toISOString().slice(0,16):'');
  const [color,setColor]=useState(current?.badge_color||'#9e0b43');
  const [room,setRoom]=useState(current?.room||'');
  const [board,setBoard]=useState<'roomOnly'|'breakfast'|'unknown'>(current?.board||'unknown');
@@ -40,7 +41,9 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
  const competitorTotals=competitorSources.map(source=>({source,value:inputStayMinor(competitors[source],unit)}));
  const valid=saleMinor!==null&&competitorTotals.every(({source,value})=>!competitors[source].trim()||value!==null);
  const active=!!current?.published&&Date.parse(current.expires_at)>Date.now();
- const promoLabel=promos.length?promotionLabel(promos[0],'fr',custom):'';
+ const lockTime=lockUntil?Date.parse(lockUntil+'+03:00'):NaN;
+ const lockActive=Number.isFinite(lockTime)&&lockTime>Date.now();
+ const promoLabel=promos.length?promotionLabel(promos[0]==='bosalgo_locked'&&!lockActive?'bosalgo_detected':promos[0],'fr',custom):'';
  function changeUnit(next:'night'|'stay'){
   if(next===unit)return;
   const factor=next==='night'?1/3:3;
@@ -60,7 +63,7 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
    const existing=validateCustomLabels(current?.custom_labels,custom.trim());
    const customLabels:Partial<CustomPromotionLabels>=existing||{};
    const stamp=new Date(now).toISOString();
-   const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:stay.checkin,checkout:stay.checkout,reference_total_minor:saleMinor,sale_total_minor:saleMinor,expedia_total_minor:inputStayMinor(competitors.expedia,unit),hotels_total_minor:inputStayMinor(competitors.hotels,unit),booking_total_minor:inputStayMinor(competitors.booking,unit),room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:current?.evidence||'',verified:false,published:publish,promotions:selectedPromos,custom_label:custom.trim(),custom_labels:customLabels,bosalgo_detected:selectedPromos.includes('bosalgo_detected'),badge_color:color,checked_at:stamp,expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
+   const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:stay.checkin,checkout:stay.checkout,reference_total_minor:saleMinor,sale_total_minor:saleMinor,expedia_total_minor:inputStayMinor(competitors.expedia,unit),hotels_total_minor:inputStayMinor(competitors.hotels,unit),booking_total_minor:inputStayMinor(competitors.booking,unit),room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:current?.evidence||'',verified:false,published:publish,promotions:selectedPromos,custom_label:custom.trim(),custom_labels:customLabels,bosalgo_detected:selectedPromos.includes('bosalgo_detected'),price_locked_until:selectedPromos.includes('bosalgo_locked')&&lockActive?new Date(lockTime).toISOString():null,badge_color:color,checked_at:stamp,expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
    if(error)throw error;
    onSaved(data as Saved);
    const savedMessage=publish?'Offre publiée.':'Brouillon enregistré.';
@@ -96,7 +99,8 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
     <label className={label}>Unité de saisie<select className={input} value={unit} onChange={e=>changeUnit(e.target.value as typeof unit)}><option value="stay">Total 3 nuits</option><option value="night">Par nuit</option></select></label>
     <div className="grid grid-cols-2 gap-2">{competitorSources.map(source=><label key={source} className={label}>{competitorNames[source]} (€)<input className={input} type="number" min=".01" step=".01" placeholder="Facultatif" value={competitors[source]} onChange={e=>setCompetitors(old=>({...old,[source]:e.target.value}))}/></label>)}<label className={label}>Bosphoras · Notre tarif (€)<input className={input+' border-[#9e0b43]'} type="number" min=".01" step=".01" value={sale} onChange={e=>setSale(e.target.value)}/></label></div>
     <p className="text-xs text-[#526272]">Relève les tarifs au même moment, pour les mêmes dates, chambre, repas, annulation et taxes. Ne saisis que des montants réels et comparables. Conserve les captures de tes recherches.</p>
-    <fieldset className="grid gap-2"><legend className="mb-2 text-xs font-bold uppercase tracking-wide text-[#526272]">Offres & campagnes</legend><div className="grid grid-cols-2 gap-2">{promotionKeys.map(key=><label key={key} className="flex items-center gap-2 text-xs text-[#203343]"><input type="checkbox" checked={promos.includes(key)} onChange={()=>toggle(key)}/>{promotionLabel(key,'fr')}</label>)}</div>
+    <fieldset className="grid gap-2"><legend className="mb-2 text-xs font-bold uppercase tracking-wide text-[#526272]">Offres & campagnes</legend><div className="grid grid-cols-2 gap-2">{promotionKeys.filter(key=>key!=='bosalgo_detected'||promos.includes(key)).map(key=><label key={key} className="flex items-center gap-2 text-xs text-[#203343]"><input type="checkbox" checked={promos.includes(key)} onChange={()=>toggle(key)}/>{promotionLabel(key,'fr')}</label>)}</div>
+     {promos.includes('bosalgo_locked')&&<label className={label}>Blocage de prix réellement garanti jusqu’au (heure d’Istanbul)<input className={input} type="datetime-local" value={lockUntil} onChange={e=>setLockUntil(e.target.value)}/><span className="font-normal">Facultatif. Sans garantie effective, le prix reste publiable avec le badge de détection.</span></label>}
      {promos.includes('custom')&&<label className={label}>Libellé personnalisé (français, traduit à l’enregistrement)<input className={input} maxLength={40} placeholder="Libellé personnalisé" value={custom} onChange={e=>setCustom(e.target.value)}/></label>}
      {promos.length>1&&<label className={label}>Badge affiché<select className={input} value={promos[0]} onChange={e=>{const key=e.target.value as PromotionKey;setPromos([key,...promos.filter(p=>p!==key)]);}}>{promos.map(key=><option key={key} value={key}>{promotionLabel(key,'fr',custom)}</option>)}</select></label>}
      <label className="flex items-center gap-3 text-sm">Couleur du badge<input aria-label="Couleur du badge" type="color" value={color} onChange={e=>setColor(e.target.value)} className="h-10 w-16 cursor-pointer"/><span className="text-xs">{color}</span></label>
