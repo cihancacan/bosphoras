@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import hotels from '@/data/travel/bosAlgoSelectHotels.json';
 import {getPortalSupabase} from '@/lib/portalSupabase';
 import {bosAlgoRateWindow} from '@/lib/travel/bosAlgoRateFeed';
@@ -9,6 +10,12 @@ const input='w-full min-h-[42px] rounded-md border border-[#cfd8e3] bg-white px-
 const label='grid gap-1 text-xs font-semibold text-[#526272]';
 const euro=(minor:number)=>Number.isFinite(minor)?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(minor/100):'—';
 type Saved={hotel_id:string;checkin:string;checkout:string;reference_total_minor:number;sale_total_minor:number;room:string;board:'roomOnly'|'breakfast';free_cancellation_before:string|null;conditions:string;checked_at:string;expires_at:string;evidence:string;verified:boolean;published:boolean;promotions:PromotionKey[];custom_label:string;badge_color:string;updated_at:string};
+type OfferRow=Saved & {updated_by:string|null};
+type OfferInsert=Omit<OfferRow,'updated_at'|'updated_by'> & Partial<Pick<OfferRow,'updated_at'|'updated_by'>>;
+type TravelDatabase={public:{Tables:{bosalgo_manual_offers:{Row:OfferRow;Insert:OfferInsert;Update:Partial<OfferInsert>;Relationships:[]}};Views:{};Functions:{};Enums:{};CompositeTypes:{}}};
+function travelAdminClient():SupabaseClient<TravelDatabase>{
+ return getPortalSupabase() as unknown as SupabaseClient<TravelDatabase>;
+}
 type Hotel=typeof hotels[number];
 
 function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;window:ReturnType<typeof bosAlgoRateWindow>;onSaved:(row:Saved)=>void}){
@@ -57,14 +64,14 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
   if(expiry<=now){setMessage('La date limite d’annulation ou de séjour est dépassée.');return;}
   setBusy(true);
   try{
-   const {data,error}=await getPortalSupabase().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:window.checkin,checkout:window.checkout,reference_total_minor:totals.reference,sale_total_minor:totals.sale,room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:evidence.trim(),verified:publish&&verified,published:publish,promotions:promos,custom_label:custom.trim(),badge_color:color,checked_at:new Date(now).toISOString(),expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
+   const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:window.checkin,checkout:window.checkout,reference_total_minor:totals.reference,sale_total_minor:totals.sale,room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:evidence.trim(),verified:publish&&verified,published:publish,promotions:promos,custom_label:custom.trim(),badge_color:color,checked_at:new Date(now).toISOString(),expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
    if(error)throw error;
    onSaved(data as Saved);setVerified(false);setMessage(publish?'Offre publiée.':'Brouillon enregistré, offre manuelle non publiée.');
   }catch(e:any){setMessage(e?.message||'Enregistrement impossible.');}finally{setBusy(false);}
  }
  async function unpublish(){
   setBusy(true);setMessage('');
-  try{const {data,error}=await getPortalSupabase().from('bosalgo_manual_offers').update({published:false}).eq('hotel_id',hotel.hotelId).select('*').single();if(error)throw error;onSaved(data as Saved);setMessage('Offre manuelle retirée.');}
+  try{const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').update({published:false}).eq('hotel_id',hotel.hotelId).select('*').single();if(error)throw error;onSaved(data as Saved);setMessage('Offre manuelle retirée.');}
   catch(e:any){setMessage(e?.message||'Retrait impossible.');}finally{setBusy(false);}
  }
  return <article className="overflow-hidden rounded-xl border border-[#d9e1e8] bg-white">
@@ -94,7 +101,7 @@ export function TravelAdminPanel(){
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const window=bosAlgoRateWindow();
- async function load(){setLoading(true);setError('');const {data,error}=await getPortalSupabase().from('bosalgo_manual_offers').select('*');if(error)setError(error.message);else setRows((data||[]) as Saved[]);setLoading(false);}
+ async function load(){setLoading(true);setError('');const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').select('*');if(error)setError(error.message);else setRows((data||[]) as Saved[]);setLoading(false);}
  useEffect(()=>{void load();},[]);
  const date=(v:string)=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'full',timeZone:'UTC'}).format(new Date(v));
  return <section><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#315d7c]">Travel · Administration</p><h1 className="mt-2 text-4xl font-semibold text-[#203343]">BosAlgo™ Select</h1><p className="mt-2 text-sm text-[#526272]">{date(window.checkin)} → {date(window.checkout)} · 3 nuits · 2 adultes · 1 chambre</p></div><button onClick={load} className="rounded border px-4 py-2 text-sm">Actualiser</button></div><p className="mb-5 text-sm text-[#526272]">Saisis les tarifs publics contrôlés, toutes taxes et frais obligatoires inclus. Les prix manuels publiés sont prioritaires et expirent au maximum après 24 h. Les 12 hôtels restent visibles sans prix.</p>{loading?<p role="status">Chargement…</p>:error?<p role="alert" className="text-red-700">{error}</p>:<div className="grid gap-4 xl:grid-cols-2">{hotels.map(hotel=><OfferEditor key={hotel.key+'-'+window.checkin} hotel={hotel} saved={rows.find(r=>r.hotel_id===hotel.hotelId)} window={window} onSaved={row=>setRows(old=>[...old.filter(r=>r.hotel_id!==row.hotel_id),row])}/>)}</div>}</section>;
