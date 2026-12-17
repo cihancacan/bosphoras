@@ -13,17 +13,17 @@ const feedSchema = z.object({
   comparisons: z.unknown().optional(),
 });
 
-/** Keep one Mon–Wed stay all week, starting two Mondays after this week's Monday. */
+/** Keep one Thu–Sun stay all week, starting two Thursdays after this week's Thursday. */
 export function bosAlgoRateWindow(now = Date.now()) {
   const parts = Object.fromEntries(dateInIstanbul.formatToParts(now).map(part => [part.type, part.value]));
   const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
   const weekday = (new Date(today).getUTCDay() + 6) % 7;
-  const arrival = today + (14 - weekday) * dayMs;
+  const arrival = today + (17 - weekday) * dayMs;
   const isoDay = (value: number) => new Date(value).toISOString().slice(0, 10);
   return {
     day: isoDay(today),
     checkin: isoDay(arrival),
-    checkout: isoDay(arrival + 2 * dayMs),
+    checkout: isoDay(arrival + 3 * dayMs),
     nextRefresh: today + dayMs - 3 * 3600000,
   };
 }
@@ -41,6 +41,8 @@ export async function loadBosAlgoRateFeed(now: number) {
     url.searchParams.set('day', window.day);
     url.searchParams.set('checkin', window.checkin);
     url.searchParams.set('checkout', window.checkout);
+    url.searchParams.set('adults', '2');
+    url.searchParams.set('rooms', '1');
     const response = await fetch(url, {
       headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
       redirect: 'error',

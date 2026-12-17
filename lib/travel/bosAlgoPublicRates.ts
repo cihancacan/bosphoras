@@ -50,7 +50,7 @@ export function selectBosAlgoPublicRates(input: unknown, hotelIds: string[], now
   const { checkin, checkout, currency, adults, displayUntil, rates } = parsed.data;
   const arrival = Date.parse(checkin);
   const departure = Date.parse(checkout);
-  if (arrival <= now || departure - arrival !== 2 * oneDay) return [];
+  if (arrival <= now || departure - arrival !== 3 * oneDay || new Date(arrival).getUTCDay() !== 4) return [];
 
   return hotelIds.flatMap(hotelId => {
     const matching = rates.filter(rate => rate.hotelId === hotelId);
@@ -66,7 +66,7 @@ export function selectBosAlgoPublicRates(input: unknown, hotelIds: string[], now
       room: rate.room, board: rate.board, freeCancellationBefore: rate.freeCancellationBefore,
       stayTotalMinor: (rate.shownStayEuros + rate.additionalFeesEuros) * 100,
       additionalFeesMinor: rate.additionalFeesEuros * 100,
-      ...(rate.referenceNightlyEuros && rate.referenceEvidence && rate.referenceNightlyEuros > (rate.shownStayEuros + rate.additionalFeesEuros) / 2
+      ...(rate.referenceNightlyEuros && rate.referenceEvidence && rate.referenceNightlyEuros > (rate.shownStayEuros + rate.additionalFeesEuros) / 3
         ? { referenceNightlyMinor: rate.referenceNightlyEuros * 100 } : {}),
       checkedAt: rate.checkedAt, expiresAt: new Date(expires).toISOString(),
     }];

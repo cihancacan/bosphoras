@@ -45,6 +45,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
   }
   const [comparisons, setComparisons] = useState<BosAlgoComparison[]>([]);
   const [publicRates, setPublicRates] = useState<BosAlgoPublicRate[]>([]);
+  const [stay, setStay] = useState<{checkin:string;checkout:string;adults:number;childrenAges:number[]} | null>(null);
 
   useEffect(() => {
     if (!ready) return;
@@ -76,6 +77,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
         if (controller.signal.aborted || !data) return;
         compared = Array.isArray(data.comparisons) ? data.comparisons : [];
         observed = Array.isArray(data.publicRates) ? data.publicRates : [];
+        setStay(data.stay || null);
         setCurrency(data.currency || 'EUR');
         setCurrencies(Array.isArray(data.currencies) ? data.currencies : ['EUR']);
         setExchange(data.exchange || null);
@@ -102,7 +104,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     return format.format(minor / 10 ** digits);
   }
 
-  const sharedStay = publicRates[0] ?? comparisons[0];
+  const sharedStay = publicRates[0] ?? comparisons[0] ?? stay;
   const priority = ['bellagio','rixos-tersane-istanbul','fontainebleau-miami','peninsula-istanbul'];
   const orderedHotels = hotels.map((hotel,index)=>({hotel,index})).sort((a,b)=>(priority.indexOf(a.hotel.key)<0?priority.length+a.index:priority.indexOf(a.hotel.key))-(priority.indexOf(b.hotel.key)<0?priority.length+b.index:priority.indexOf(b.hotel.key)));
   return (
@@ -145,7 +147,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                     <h3 className={styles.name}>{hotel.name}</h3>
                   </div>
                   <p className={styles.fallback}>{t.fallback}</p>
-                  <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, undefined, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("bosalgo_select_click",{service_id:"hotels",hotel_id:hotel.hotelId,language:locale})}>
+                  <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, stay && hotel.hotelId ? {...stay, hotelId: hotel.hotelId, currency} : undefined, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("bosalgo_select_click",{service_id:"hotels",hotel_id:hotel.hotelId,language:locale})}>
                     <span>{t.action}</span><span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
                   </a>
                 </div>

@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
       cancellation:{...rate.cancellation,penalties:rate.cancellation.penalties.map(penalty=>({...penalty,amountMinor:convert(penalty.amountMinor,rate.currency)}))},expiresAt:expiry(rate.expiresAt)};
   });
   return NextResponse.json({ comparisons, publicRates, currency, currencies,
+    stay: {checkin, checkout, adults: 2, childrenAges: [], nights: 3},
     exchange: currency !== 'EUR' && exchange ? {updatedAt:exchange.updatedAt,expiresAt:exchange.expiresAt,base:'EUR'} : null,
   }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
