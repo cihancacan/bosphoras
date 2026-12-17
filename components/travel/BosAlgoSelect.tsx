@@ -186,12 +186,13 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           const referencePrice = reference && reference > nightlyMinor ? money(reference, rate.currency) : null;
           const staySaving = referencePrice && reference ? Math.max(0,(observation?.referenceTotalMinor ?? reference*nights)-stayTotal) : 0;
           const promotion = referencePrice ? observation?.promotion : undefined;
+          const promotionText=promotion?promotionLabel(promotion.key,locale,promotion.label,promotion.labels):'';
           const board = comparison ? `${t.board}: ${comparison.board}` : observation ? copy[observation.board] : '';
 
           return (
             <article key={hotel.key} className={styles.card}>
               <div className={styles.visual}>
-                {promotion && <span className={styles.promotionBadge} style={{backgroundColor:promotion.color,color:badgeTextColor(promotion.color)}}>{promotionLabel(promotion.key,locale,promotion.label)}</span>}
+                {promotion && promotionText && <span className={styles.promotionBadge} style={{backgroundColor:promotion.color,color:badgeTextColor(promotion.color)}}>{promotionText}</span>}
                 {hotel.image
                   ? <img src={hotel.image} alt={hotel.name} className={styles.image} loading="lazy" width={640} height={480} />
                   : <Building2 className={styles.emptyVisual} aria-hidden="true" />}
