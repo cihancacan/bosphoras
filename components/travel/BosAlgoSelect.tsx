@@ -40,7 +40,7 @@ function HotelRating({hotelId,locale}:{hotelId:string|null;locale:TravelLocale})
  const stars=entry.starRating;
  return <div className={styles.hotelRating} data-bosalgo-rating="" title={'Nuitée · '+entry.checkedAt.slice(0,10)}>
    {stars!==null && <span className={styles.hotelStars} aria-label={format.format(stars)+' '+copy.stars}>{Number.isInteger(stars)?'★'.repeat(stars):format.format(stars)+' ★'}</span>}
-   {entry.rating!==null && entry.reviewCount!==null && <div className={styles.guestRating}><span className={styles.ratingScore} aria-label={copy.guest+' '+score.format(entry.rating)+'/10'}><bdi>{score.format(entry.rating)}/10</bdi></span><span className={styles.ratingCount}><bdi>{format.format(entry.reviewCount)}</bdi> {copy.reviews} <span className={styles.ratingSource}>· Nuitée</span></span></div>}
+   {entry.rating!==null && entry.reviewCount!==null && <div className={styles.guestRating}><span className={styles.ratingScore} aria-label={copy.guest+' '+score.format(entry.rating)+'/10'}><bdi>{score.format(entry.rating)}/10</bdi></span><span className={styles.ratingCount}><bdi>{format.format(entry.reviewCount)}</bdi> {copy.reviews}</span></div>}
  </div>;
 }
 
