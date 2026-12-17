@@ -50,6 +50,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     if (!ready) return;
     const controller = new AbortController();
     setLoading(true);
+    setComparisons([]);
+    setPublicRates([]);
     let timer: ReturnType<typeof setTimeout> | undefined;
     let compared: BosAlgoComparison[] = [];
     let observed: BosAlgoPublicRate[] = [];
@@ -129,7 +131,27 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           const nights = stayDates ? (stayDates[1].getTime() - stayDates[0].getTime()) / 86400000 : 0;
           const nightlyPrice = stayTotal !== undefined && rate && nights > 0
             ? money(Math.round(stayTotal / nights), rate.currency) : null;
-          if (!rate || !nightlyPrice || stayTotal === undefined) return null;
+          if (!rate || !nightlyPrice || stayTotal === undefined) {
+            return (
+              <article key={hotel.key} className={styles.card}>
+                <div className={styles.visual}>
+                  {hotel.image
+                    ? <img src={hotel.image} alt={hotel.name} className={styles.image} loading="lazy" width={640} height={480} />
+                    : <Building2 className={styles.emptyVisual} aria-hidden="true" />}
+                </div>
+                <div className={styles.body}>
+                  <div className={styles.identity}>
+                    <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
+                    <h3 className={styles.name}>{hotel.name}</h3>
+                  </div>
+                  <p className={styles.fallback}>{t.fallback}</p>
+                  <a className={styles.action} href={bosAlgoBookingHref(hotel.hotelId, locale, undefined, currency)} aria-label={`${t.action} · ${hotel.name}`} onClick={()=>trackConversion("bosalgo_select_click",{service_id:"hotels",hotel_id:hotel.hotelId,language:locale})}>
+                    <span>{t.action}</span><span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+                  </a>
+                </div>
+              </article>
+            );
+          }
           const nightlyMinor = Math.round(stayTotal / nights);
           const reference = comparison ? undefined : observation?.referenceNightlyMinor;
           const referencePrice = reference && reference > nightlyMinor ? money(reference, rate.currency) : null;

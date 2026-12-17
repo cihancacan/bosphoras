@@ -21,8 +21,8 @@ test('unknown hotel uses booking homepage without a guessed ID',()=>assert.equal
 const React=require('react');const {renderToStaticMarkup}=require('react-dom/server');
 const {BosAlgoSelect}=require('../components/travel/BosAlgoSelect');
 const hotels=require('../data/travel/bosAlgoSelectHotels.json');
-for(const locale of ['fr','en','ru','ar','de','tr','es','zh','pt','it'])test('no unpriced cards in initial HTML in '+locale,()=>{
- const html=renderToStaticMarkup(React.createElement(BosAlgoSelect,{locale}));assert.equal((html.match(/<article/g)||[]).length,0);assert.equal((html.match(/href="https:\/\/booking\.bosphoras\.com\/hotels\/lp[a-z0-9]+\?/g)||[]).length,0);assert(!/Booking.com|Expedia|Hotels.com|€|25000|20000/.test(html));if(locale==='ar')assert(html.includes('dir="rtl"'));
+for(const locale of ['fr','en','ru','ar','de','tr','es','zh','pt','it'])test('hotel cards remain visible without unverified prices in '+locale,()=>{
+ const html=renderToStaticMarkup(React.createElement(BosAlgoSelect,{locale}));assert.equal((html.match(/<article/g)||[]).length,hotels.length);assert(!html.includes('data-bosalgo-public-rate'));assert.equal((html.match(/href="https:\/\/booking\.bosphoras\.com\/hotels\/lp[a-z0-9]+\?/g)||[]).length,hotels.length);assert(!/Booking.com|Expedia|Hotels.com|€|25000|20000/.test(html));if(locale==='ar')assert(html.includes('dir="rtl"'));
 });
 test('server snapshot ships no unverified authorizations or prices',()=>assert.deepEqual(require('../data/travel/bosAlgoSelectQuotes.json'),{authorizations:[],quotes:[]}));
 
