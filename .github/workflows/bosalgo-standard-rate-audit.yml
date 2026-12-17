@@ -1,0 +1,43 @@
+name: BosAlgo one-time standard rates check
+on:
+  push:
+    branches: [preview/bosalgo-public-rate-audit-20261218]
+    paths: ['.github/workflows/bosalgo-standard-rate-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: One standard hotel rates request, no checkout or premium endpoint
+        env:
+          NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          if (!process.env.NUITEE_API_KEY) throw Error('Missing existing credential');
+          const hotelIds=["lp52e1e","lp656c3c91","lp1d30e","lp6556acf7","lp1aaee","lp19b62","lp6558f17c","lp2a32f","lp1c1f8","lp1e498","lp3a64c","lp77b33"];
+          const payload={hotelIds,checkin:'2026-12-31',checkout:'2027-01-03',currency:'EUR',guestNationality:'FR',occupancies:[{adults:2}],maxRatesPerHotel:5,timeout:10};
+          const response=await fetch('https://api.liteapi.travel/v3.0/hotels/rates',{method:'POST',headers:{'X-API-Key':process.env.NUITEE_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),redirect:'error',signal:AbortSignal.timeout(25000)});
+          console.log('BOSRATE_HTTP '+response.status);
+          if(!response.ok) process.exit(1);
+          const data=(await response.json()).data;
+          if(!Array.isArray(data)) throw Error('Unexpected response');
+          for(const hotelId of hotelIds){
+            const offers=data.find(h=>h.hotelId===hotelId)?.roomTypes||[];
+            const amounts=v=>Array.isArray(v)?v:v?[v]:[];
+            let standard=0,packageCount=0,unknown=0,atOrAbove=0,permitted=0,hasInitial=0;
+            for(const o of offers){
+              if(o.rateType==='package'){packageCount++;continue;}
+              if(o.rateType!=='standard'){unknown++;continue;}
+              standard++;
+              const total=amounts(o.offerRetailRate).find(x=>x.currency==='EUR')?.amount;
+              const floor=amounts(o.suggestedSellingPrice).filter(x=>x.currency==='EUR'&&Number.isFinite(x.amount)&&x.amount>0).map(x=>x.amount);
+              const initial=amounts(o.offerInitialPrice).find(x=>x.currency==='EUR')?.amount;
+              if(Number.isFinite(total)&&floor.length&&total>=Math.max(...floor))atOrAbove++;
+              if(o.publicDisplayPermitted===true)permitted++;
+              if(Number.isFinite(total)&&Number.isFinite(initial)&&initial>total)hasInitial++;
+            }
+            console.log('BOSRATE '+JSON.stringify({hotelId,offers:offers.length,standard,packageCount,unknown,atOrAbove,permitted,hasInitial}));
+          }
+          JS
