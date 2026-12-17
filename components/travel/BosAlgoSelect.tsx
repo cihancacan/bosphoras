@@ -7,6 +7,7 @@ import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { BosAlgoComparison } from '@/lib/travel/bosAlgoCompare';
 import type { BosAlgoPublicRate } from '@/lib/travel/bosAlgoPublicRates';
+import { comparisonCopy, competitorNames } from '@/lib/travel/bosAlgoManualComparison';
 import { promotionLabel, badgeTextColor } from '@/lib/travel/bosAlgoPromotions';
 import { bosAlgoBookingHref } from '@/lib/travel/bosAlgoSelectBooking';
 import { bosAlgoCardCopy, bosAlgoPublicRateCopy } from './bosAlgoPublicRateCopy';
@@ -183,11 +184,9 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
               </article>
             );
           }
-          const nightlyMinor = Math.round(stayTotal / nights);
-          const reference = comparison ? undefined : observation?.referenceNightlyMinor;
-          const referencePrice = reference && reference > nightlyMinor ? money(reference, rate.currency) : null;
-          const staySaving = referencePrice && reference ? Math.max(0,(observation?.referenceTotalMinor ?? reference*nights)-stayTotal) : 0;
-          const promotion = referencePrice ? observation?.promotion : undefined;
+          const manualComparisons=observation?.competitors||[];
+          const promotion=observation?.promotion;
+          const comparisonLabels=comparisonCopy[locale];
           const promotionText=promotion?promotionLabel(promotion.key,locale,promotion.label,promotion.labels):'';
           const board = comparison ? `${t.board}: ${comparison.board}` : observation&&observation.board!=='unknown' ? copy[observation.board] : '';
 
@@ -206,7 +205,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                   <HotelRating hotelId={hotel.hotelId} locale={locale} />
                 </div>
                 <div className={styles.observedRate} data-bosalgo-public-rate={comparison ? undefined : ''}>
-                  {referencePrice && <p className={styles.reference}><span className="sr-only">{whyTravelCopy[locale][21]} </span><s><bdi>{referencePrice}</bdi></s></p>}
+                  {manualComparisons.length>0&&<div className={styles.competitorList}>{manualComparisons.map(offer=><div key={offer.source} className={styles.competitorRow}><span>{competitorNames[offer.source]}</span><bdi>{money(Math.round(offer.totalMinor/nights),rate.currency)} <small>{labels.nightly}</small></bdi></div>)}</div>}
+                  <p className={styles.ourRate}>Bosphoras · {comparisonLabels.our}</p>
                   <p className={styles.nightly}>
                     <strong className={styles.price}>
                       <span className="sr-only">{currencyCopy.after} </span><bdi>{nightlyPrice}</bdi>
@@ -214,6 +214,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                     <span style={{ whiteSpace: 'nowrap' }}>{labels.nightly}</span>
                   </p>
                   <p className={styles.stayTotal}>{t.total} · <bdi>{money(stayTotal, rate.currency)}</bdi></p>
+                  {manualComparisons.length>0&&<p className={styles.comparisonDate}>{comparisonLabels.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>}
                 </div>
                 <details className={styles.information}>
                   <summary aria-label={`${t.conditions} · ${hotel.name}`} title={t.conditions}>
@@ -248,11 +249,10 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                             {!exchange && <p>{copy.confirm}</p>}
                           </>
                         )}
-                        {referencePrice && <p>{currencyCopy.before} · <bdi>{referencePrice}</bdi></p>}
-                        {staySaving>0 && <p className={styles.saving}>{whyTravelCopy[locale][20]} · <bdi>{money(staySaving,rate.currency)}</bdi></p>}
+                        {manualComparisons.length>0&&<><p>{comparisonLabels.notice}</p>{manualComparisons.map(offer=><p key={offer.source}>{competitorNames[offer.source]} · {t.total} <bdi>{money(offer.totalMinor,rate.currency)}</bdi></p>)}</>}
                         {exchange && <p>{currencyCopy.conversion} <time dateTime={exchange.updatedAt}>{date.format(new Date(exchange.updatedAt))}</time>. {copy.confirm}</p>}
                         {observation?.conditions && <p>{observation.conditions}</p>}
-                        <p>{copy.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>
+                        <p>{manualComparisons.length>0?comparisonLabels.observed:copy.observed} <time dateTime={rate.checkedAt}>{date.format(new Date(rate.checkedAt))}</time></p>
                       </>
                     )}
                   </div>

@@ -45,6 +45,7 @@ export type BosAlgoPublicRate = {
   promotion?: {key:string;label:string;color:string;labels?:Partial<import('./bosAlgoPromotions').CustomPromotionLabels>};
   conditions?: string;
   manual?: boolean;
+  competitors?: import('./bosAlgoManualComparison').ManualCompetitor[];
 };
 
 /** Dated observations from the public Bosphoras booking page, with a weekly display limit. */

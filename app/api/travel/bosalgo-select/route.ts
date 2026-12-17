@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
   const publicRates = reviewedRates.map(rate => ({
     ...rate, currency, stayTotalMinor: convert(rate.stayTotalMinor, rate.currency),
     additionalFeesMinor: convert(rate.additionalFeesMinor, rate.currency),
+    competitors: rate.competitors?.map(offer=>({...offer,totalMinor:convert(offer.totalMinor,rate.currency)})),
     referenceTotalMinor: rate.referenceTotalMinor ? convert(rate.referenceTotalMinor,rate.currency) : undefined,
     referenceNightlyMinor: rate.referenceTotalMinor ? Math.round(convert(rate.referenceTotalMinor,rate.currency)/3) : rate.referenceNightlyMinor ? convert(rate.referenceNightlyMinor, rate.currency) : undefined,
     expiresAt: expiry(usesFeed && !rate.manual ? new Date(Math.min(Date.parse(rate.expiresAt), nextRefresh)).toISOString() : rate.expiresAt),

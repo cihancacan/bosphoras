@@ -4,12 +4,14 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import hotels from '@/data/travel/bosAlgoSelectHotels.json';
 import {getPortalSupabase} from '@/lib/portalSupabase';
 import {bosAlgoRateWindow} from '@/lib/travel/bosAlgoRateFeed';
-import {promotionKeys,promotionLabel,badgeTextColor,offerTotals,validateCustomLabels,type CustomPromotionLabels,type PromotionKey} from '@/lib/travel/bosAlgoPromotions';
+import {promotionKeys,promotionLabel,badgeTextColor,validateCustomLabels,type CustomPromotionLabels,type PromotionKey} from '@/lib/travel/bosAlgoPromotions';
+
+import {competitorSources,competitorNames,inputStayMinor,type CompetitorSource} from '@/lib/travel/bosAlgoManualComparison';
 
 const input='w-full min-h-[42px] rounded-md border border-[#cfd8e3] bg-white px-3 py-2 text-sm text-[#203343]';
 const label='grid gap-1 text-xs font-semibold text-[#526272]';
 const euro=(minor:number)=>Number.isFinite(minor)?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(minor/100):'—';
-type Saved={hotel_id:string;checkin:string;checkout:string;reference_total_minor:number;sale_total_minor:number;room:string;board:'roomOnly'|'breakfast'|'unknown';free_cancellation_before:string|null;conditions:string;checked_at:string;expires_at:string;evidence:string;verified:boolean;published:boolean;promotions:PromotionKey[];custom_label:string;custom_labels:Partial<CustomPromotionLabels>;bosalgo_detected:boolean;badge_color:string;updated_at:string};
+type Saved={hotel_id:string;checkin:string;checkout:string;reference_total_minor:number;sale_total_minor:number;expedia_total_minor:number|null;hotels_total_minor:number|null;booking_total_minor:number|null;room:string;board:'roomOnly'|'breakfast'|'unknown';free_cancellation_before:string|null;conditions:string;checked_at:string;expires_at:string;evidence:string;verified:boolean;published:boolean;promotions:PromotionKey[];custom_label:string;custom_labels:Partial<CustomPromotionLabels>;bosalgo_detected:boolean;badge_color:string;updated_at:string};
 type OfferRow=Saved & {updated_by:string|null};
 type OfferInsert=Omit<OfferRow,'updated_at'|'updated_by'> & Partial<Pick<OfferRow,'updated_at'|'updated_by'>>;
 type TravelDatabase={public:{Tables:{bosalgo_manual_offers:{Row:OfferRow;Insert:OfferInsert;Update:Partial<OfferInsert>;Relationships:[]}};Views:{};Functions:{};Enums:{};CompositeTypes:{}}};
@@ -23,10 +25,8 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
  const stay=current&&Date.parse(current.checkin+'T00:00:00+03:00')>Date.now()?current:window;
  const [open,setOpen]=useState(false);
  const [unit,setUnit]=useState<'night'|'stay'>('stay');
- const [mode,setMode]=useState<'price'|'percent'>('price');
- const [reference,setReference]=useState(current?String(current.reference_total_minor/100):'');
  const [sale,setSale]=useState(current?String(current.sale_total_minor/100):'');
- const [percent,setPercent]=useState(current?String(Number((100*(current.reference_total_minor-current.sale_total_minor)/current.reference_total_minor).toFixed(2))):'');
+ const [competitors,setCompetitors]=useState<Record<CompetitorSource,string>>(()=>Object.fromEntries(competitorSources.map(source=>[source,current?.[`${source}_total_minor` as const]?String(current[`${source}_total_minor` as const]!/100):''])) as Record<CompetitorSource,string>);
  const [promos,setPromos]=useState<PromotionKey[]>(current?.promotions||[]);
  const [custom,setCustom]=useState(current?.custom_label||'');
  const [color,setColor]=useState(current?.badge_color||'#9e0b43');
@@ -36,25 +36,21 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
  const [conditions,setConditions]=useState(current?.conditions||'');
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
- const totals=offerTotals(reference,sale,percent,unit,mode);
+ const saleMinor=inputStayMinor(sale,unit);
+ const competitorTotals=competitorSources.map(source=>({source,value:inputStayMinor(competitors[source],unit)}));
+ const valid=saleMinor!==null&&competitorTotals.every(({source,value})=>!competitors[source].trim()||value!==null);
  const active=!!current?.published&&Date.parse(current.expires_at)>Date.now();
  const promoLabel=promos.length?promotionLabel(promos[0],'fr',custom):'';
  function changeUnit(next:'night'|'stay'){
   if(next===unit)return;
   const factor=next==='night'?1/3:3;
   const convert=(v:string)=>v.trim()&&Number.isFinite(Number(v))?String(Number((Number(v)*factor).toFixed(2))):'';
-  setReference(convert(reference));setSale(convert(sale));setUnit(next);
- }
- function changeMode(next:'price'|'percent'){
-  if(next===mode)return;
-  if(next==='percent'&&Number.isFinite(totals.percent))setPercent(String(Number(totals.percent.toFixed(2))));
-  if(next==='price'&&Number.isFinite(totals.sale))setSale(String(Number((totals.sale/(unit==='night'?300:100)).toFixed(2))));
-  setMode(next);
+  setSale(convert(sale));setCompetitors(old=>Object.fromEntries(competitorSources.map(source=>[source,convert(old[source])])) as Record<CompetitorSource,string>);setUnit(next);
  }
  function toggle(key:PromotionKey){setPromos(old=>old.includes(key)?old.filter(p=>p!==key):[...old,key]);}
  async function save(publish:boolean){
   setMessage('');
-  if(!totals.valid){setMessage('Renseigne des prix cohérents.');return;}
+  if(!valid||saleMinor===null){setMessage('Renseigne un tarif Bosphoras valide et des prix concurrents valides, ou laisse-les vides.');return;}
   const now=Date.now();
   const expiry=Date.parse(stay.checkin+'T00:00:00+03:00');
   if(expiry<=now){setMessage('Les dates de séjour sont passées. Actualise la page.');return;}
@@ -64,7 +60,7 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
    const existing=validateCustomLabels(current?.custom_labels,custom.trim());
    const customLabels:Partial<CustomPromotionLabels>=existing||{};
    const stamp=new Date(now).toISOString();
-   const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:stay.checkin,checkout:stay.checkout,reference_total_minor:totals.reference,sale_total_minor:totals.sale,room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:current?.evidence||'',verified:false,published:publish,promotions:selectedPromos,custom_label:custom.trim(),custom_labels:customLabels,bosalgo_detected:selectedPromos.includes('bosalgo_detected'),badge_color:color,checked_at:stamp,expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
+   const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:stay.checkin,checkout:stay.checkout,reference_total_minor:saleMinor,sale_total_minor:saleMinor,expedia_total_minor:inputStayMinor(competitors.expedia,unit),hotels_total_minor:inputStayMinor(competitors.hotels,unit),booking_total_minor:inputStayMinor(competitors.booking,unit),room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:current?.evidence||'',verified:false,published:publish,promotions:selectedPromos,custom_label:custom.trim(),custom_labels:customLabels,bosalgo_detected:selectedPromos.includes('bosalgo_detected'),badge_color:color,checked_at:stamp,expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
    if(error)throw error;
    onSaved(data as Saved);
    const savedMessage=publish?'Offre publiée.':'Brouillon enregistré.';
@@ -97,16 +93,17 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
     <button type="button" onClick={()=>setOpen(!open)} className="rounded-md border border-[#cfd8e3] px-3 py-2 text-sm font-semibold">{open?'Fermer':'Modifier'}</button>
    </div>
    {open&&<div className="grid gap-4 border-t border-[#e7edf2] p-4">
-    <div className="grid grid-cols-2 gap-2"><label className={label}>Unité de saisie<select className={input} value={unit} onChange={e=>changeUnit(e.target.value as typeof unit)}><option value="stay">Total 3 nuits</option><option value="night">Par nuit</option></select></label><label className={label}>Calcul de remise<select className={input} value={mode} onChange={e=>changeMode(e.target.value as typeof mode)}><option value="price">Saisir notre prix</option><option value="percent">Saisir le %</option></select></label></div>
-    <div className="grid grid-cols-2 gap-2"><label className={label}>Prix public (€)<input className={input} type="number" min=".01" step=".01" value={reference} onChange={e=>{setReference(e.target.value);}}/></label>{mode==='price'?<label className={label}>Notre prix (€)<input className={input} type="number" min=".01" step=".01" value={sale} onChange={e=>{setSale(e.target.value);}}/></label>:<label className={label}>Remise (%)<input className={input} type="number" min="0" max="99.99" step=".01" value={percent} onChange={e=>{setPercent(e.target.value);}}/></label>}</div>
+    <label className={label}>Unité de saisie<select className={input} value={unit} onChange={e=>changeUnit(e.target.value as typeof unit)}><option value="stay">Total 3 nuits</option><option value="night">Par nuit</option></select></label>
+    <div className="grid grid-cols-2 gap-2">{competitorSources.map(source=><label key={source} className={label}>{competitorNames[source]} (€)<input className={input} type="number" min=".01" step=".01" placeholder="Facultatif" value={competitors[source]} onChange={e=>setCompetitors(old=>({...old,[source]:e.target.value}))}/></label>)}<label className={label}>Bosphoras · Notre tarif (€)<input className={input+' border-[#9e0b43]'} type="number" min=".01" step=".01" value={sale} onChange={e=>setSale(e.target.value)}/></label></div>
+    <p className="text-xs text-[#526272]">Relève les tarifs au même moment, pour les mêmes dates, chambre, repas, annulation et taxes. Ne saisis que des montants réels et comparables. Conserve les captures de tes recherches.</p>
     <fieldset className="grid gap-2"><legend className="mb-2 text-xs font-bold uppercase tracking-wide text-[#526272]">Offres & campagnes</legend><div className="grid grid-cols-2 gap-2">{promotionKeys.map(key=><label key={key} className="flex items-center gap-2 text-xs text-[#203343]"><input type="checkbox" checked={promos.includes(key)} onChange={()=>toggle(key)}/>{promotionLabel(key,'fr')}</label>)}</div>
      {promos.includes('custom')&&<label className={label}>Libellé personnalisé (français, traduit à l’enregistrement)<input className={input} maxLength={40} placeholder="Libellé personnalisé" value={custom} onChange={e=>setCustom(e.target.value)}/></label>}
      {promos.length>1&&<label className={label}>Badge affiché<select className={input} value={promos[0]} onChange={e=>{const key=e.target.value as PromotionKey;setPromos([key,...promos.filter(p=>p!==key)]);}}>{promos.map(key=><option key={key} value={key}>{promotionLabel(key,'fr',custom)}</option>)}</select></label>}
      <label className="flex items-center gap-3 text-sm">Couleur du badge<input aria-label="Couleur du badge" type="color" value={color} onChange={e=>setColor(e.target.value)} className="h-10 w-16 cursor-pointer"/><span className="text-xs">{color}</span></label>
     </fieldset>
-    <div className="rounded-lg border border-[#e0e5ea] p-3"><p className="text-xs font-semibold text-[#687685] mb-2">Aperçu · 3 nuits · {stay.checkin} → {stay.checkout}</p>{promoLabel&&totals.valid&&totals.percent>0&&<span className="inline-block rounded px-2 py-1 text-xs font-bold" style={{backgroundColor:color,color:badgeTextColor(color)}}>{promoLabel}</span>}{totals.valid?<div className="mt-2">{totals.reference>totals.sale&&<p className="text-sm line-through text-[#687685]">{euro(Math.round(totals.reference/3))}</p>}<p className="text-2xl font-bold text-[#9e0b43]">{euro(Math.round(totals.sale/3))}<span className="text-xs font-normal"> / nuit</span></p><p className="text-sm">Total : {euro(totals.sale)} · Remise : {totals.percent.toFixed(2)} %</p></div>:<p className="text-sm text-[#687685]">Aucun prix valide.</p>}<div className="mt-3 rounded bg-[#9e0b43] p-2 text-center text-xs text-white">Vérifier la disponibilité</div></div>
+    <div className="rounded-lg border border-[#e0e5ea] p-3"><p className="text-xs font-semibold text-[#687685] mb-2">Aperçu · 3 nuits · {stay.checkin} → {stay.checkout}</p>{promoLabel&&valid&&<span className="inline-block rounded px-2 py-1 text-xs font-bold" style={{backgroundColor:color,color:badgeTextColor(color)}}>{promoLabel}</span>}{valid&&saleMinor!==null?<div className="mt-2">{competitorTotals.map(({source,value})=>value!==null&&<div key={source} className="flex justify-between text-sm py-1"><span>{competitorNames[source]}</span><span>{euro(Math.round(value/3))} / nuit</span></div>)}<p className="mt-3 text-xs font-bold text-[#9e0b43]">Bosphoras · Notre tarif</p><p className="text-2xl font-bold text-[#9e0b43]">{euro(Math.round(saleMinor/3))}<span className="text-xs font-normal"> / nuit</span></p><p className="text-sm">Total : {euro(saleMinor)}</p></div>:<p className="text-sm text-[#687685]">Aucun prix valide.</p>}<div className="mt-3 rounded bg-[#9e0b43] p-2 text-center text-xs text-white">Vérifier la disponibilité</div></div>
     <details className="rounded-md border border-[#d9e1e8] p-3"><summary className="cursor-pointer text-sm font-semibold">Conditions facultatives (ⓘ)</summary><div className="mt-3 grid gap-3"><label className={label}>Chambre<input className={input} maxLength={200} value={room} onChange={e=>setRoom(e.target.value)} placeholder="Facultatif"/></label><label className={label}>Repas<select className={input} value={board} onChange={e=>setBoard(e.target.value as typeof board)}><option value="unknown">À confirmer</option><option value="roomOnly">Sans repas</option><option value="breakfast">Petit-déjeuner inclus</option></select></label><label className={label}>Annulation gratuite avant (facultatif)<input className={input} type="date" value={cancellation} onChange={e=>setCancellation(e.target.value)}/></label><label className={label}>Autres conditions<textarea className={input} maxLength={600} value={conditions} onChange={e=>setConditions(e.target.value)}/></label></div></details>
-    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>save(false)} className="rounded border border-[#12304a] px-3 py-2 text-sm disabled:opacity-50">Brouillon</button><button type="button" disabled={busy||!totals.valid} onClick={()=>save(true)} className="rounded bg-[#12304a] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Publier</button>{current?.published&&<button type="button" disabled={busy} onClick={unpublish} className="rounded border border-[#9e0b43] px-3 py-2 text-sm text-[#9e0b43]">Retirer</button>}</div>
+    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>save(false)} className="rounded border border-[#12304a] px-3 py-2 text-sm disabled:opacity-50">Brouillon</button><button type="button" disabled={busy||!valid} onClick={()=>save(true)} className="rounded bg-[#12304a] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Publier</button>{current?.published&&<button type="button" disabled={busy} onClick={unpublish} className="rounded border border-[#9e0b43] px-3 py-2 text-sm text-[#9e0b43]">Retirer</button>}</div>
     {message&&<p role="status" className="text-sm text-[#526272]">{message}</p>}
    </div>}
  </article>;
