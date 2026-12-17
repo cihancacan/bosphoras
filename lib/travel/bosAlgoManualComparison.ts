@@ -3,6 +3,12 @@ export const competitorSources=['expedia','hotels','booking'] as const;
 export type CompetitorSource=typeof competitorSources[number];
 export type ManualCompetitor={source:CompetitorSource;totalMinor:number};
 export const competitorNames:Record<CompetitorSource,string>={expedia:'Expedia',hotels:'Hotels.com',booking:'Booking.com'};
+// Published wordmarks, used only to identify the compared providers.
+export const competitorLogos:Record<CompetitorSource,string>={
+ expedia:'https://upload.wikimedia.org/wikipedia/commons/3/3b/Expedia_Logo_2023.svg',
+ hotels:'https://upload.wikimedia.org/wikipedia/commons/5/52/Hotels_Product_Logo_Full_Colour_Dark_Blue_2025.png',
+ booking:'https://upload.wikimedia.org/wikipedia/commons/d/dd/Booking.com_Logo.svg',
+};
 export const comparisonCopy:Record<TravelLocale,{our:string;observed:string;notice:string}>={
  fr:{our:'Notre tarif',observed:'Prix relevés le',notice:'Même séjour, prix relevés manuellement. Tarifs et disponibilité susceptibles de changer.'},
  en:{our:'Our price',observed:'Prices checked on',notice:'Same stay, manually checked prices. Prices and availability may change.'},

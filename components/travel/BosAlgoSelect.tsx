@@ -7,7 +7,7 @@ import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { BosAlgoComparison } from '@/lib/travel/bosAlgoCompare';
 import type { BosAlgoPublicRate } from '@/lib/travel/bosAlgoPublicRates';
-import { comparisonCopy, competitorNames } from '@/lib/travel/bosAlgoManualComparison';
+import { comparisonCopy, competitorNames, competitorLogos } from '@/lib/travel/bosAlgoManualComparison';
 import { promotionLabel, badgeTextColor } from '@/lib/travel/bosAlgoPromotions';
 import { bosAlgoBookingHref } from '@/lib/travel/bosAlgoSelectBooking';
 import { bosAlgoCardCopy, bosAlgoPublicRateCopy } from './bosAlgoPublicRateCopy';
@@ -205,7 +205,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                   <HotelRating hotelId={hotel.hotelId} locale={locale} />
                 </div>
                 <div className={styles.observedRate} data-bosalgo-public-rate={comparison ? undefined : ''}>
-                  {manualComparisons.length>0&&<div className={styles.competitorList}>{manualComparisons.map(offer=><div key={offer.source} className={styles.competitorRow}><span>{competitorNames[offer.source]}</span><bdi>{money(Math.round(offer.totalMinor/nights),rate.currency)} <small>{labels.nightly}</small></bdi></div>)}</div>}
+                  {manualComparisons.length>0&&<div className={styles.competitorList}>{manualComparisons.map(offer=><div key={offer.source} className={styles.competitorRow}><span className={styles.competitorBrand}><img src={competitorLogos[offer.source]} alt={competitorNames[offer.source]} referrerPolicy="no-referrer" loading="lazy" onError={e=>{e.currentTarget.hidden=true;const fallback=e.currentTarget.nextElementSibling as HTMLElement|null;if(fallback)fallback.hidden=false;}}/><span hidden>{competitorNames[offer.source]}</span></span><bdi>{money(Math.round(offer.totalMinor/nights),rate.currency)} <small>{labels.nightly}</small></bdi></div>)}</div>}
                   <p className={styles.ourRate}>Bosphoras · {comparisonLabels.our}</p>
                   <p className={styles.nightly}>
                     <strong className={styles.price}>
