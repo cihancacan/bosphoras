@@ -1,0 +1,31 @@
+name: BosAlgo one-time metadata check
+on:
+  push:
+    branches: [preview/bosalgo-hotel-metadata-20261217]
+    paths: ['.github/workflows/bosalgo-metadata-once.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read hotel content only
+        env:
+          NUITEE_API_KEY: ${{ secrets.NUITEE_API_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          if (!process.env.NUITEE_API_KEY) throw Error('missing key');
+          const hotels = [{"id":"lp52e1e","country":"sg","pattern":"bayfront"},{"id":"lp656c3c91","country":"tr","pattern":"taskizak|tersane"},{"id":"lp1d30e","country":"us","pattern":"3600|las vegas boulevard"},{"id":"lp6556acf7","country":"ae","pattern":"palm|crescent"},{"id":"lp1aaee","country":"fr","pattern":"vendome|vendôme"},{"id":"lp19b62","country":"us","pattern":"fifth|5th|central park"},{"id":"lp6558f17c","country":"tr","pattern":"kemanke|karak"},{"id":"lp2a32f","country":"gb","pattern":"strand"},{"id":"lp1c1f8","country":"ch","pattern":"veglia"},{"id":"lp1e498","country":"us","pattern":"sunset"},{"id":"lp3a64c","country":"us","pattern":"4441|collins"},{"id":"lp77b33","country":"tr","pattern":"belek|iskele|kele"}];
+          for (const hotel of hotels) {
+            try {
+              const url = new URL('https://api.liteapi.travel/v3.0/data/hotel');
+              url.searchParams.set('hotelId',hotel.id);
+              const res=await fetch(url,{headers:{'X-API-Key':process.env.NUITEE_API_KEY,Accept:'application/json'},signal:AbortSignal.timeout(12000),redirect:'error'});
+              const d=res.ok?(await res.json()).data:null;
+              if (!d || d.id!==hotel.id || String(d.country).toLowerCase()!==hotel.country || !new RegExp(hotel.pattern,'i').test(d.address||'')) {console.log('BOSMETA_FAIL '+hotel.id+' '+res.status);continue;}
+              const stars=Number(d.starRating),rating=Number(d.rating),reviews=Number(d.reviewCount);
+              console.log('BOSMETA '+JSON.stringify({hotelId:hotel.id,starRating:stars>0&&stars<=5?stars:null,rating:rating>0&&rating<=10?rating:null,reviewCount:Number.isInteger(reviews)&&reviews>0?reviews:null,checkedAt:new Date().toISOString()}));
+            } catch {console.log('BOSMETA_FAIL '+hotel.id);}
+          }
+          JS
