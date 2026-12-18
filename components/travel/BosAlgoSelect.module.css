@@ -64,3 +64,12 @@
 
 /* Native modal sits in the top layer: never expands the hotel card. */
 .informationButton{position:absolute;inset-block-start:.3rem;inset-inline-end:.3rem;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;color:#465967;border-radius:50%;border:0;background:transparent}.informationButton svg{width:1.1rem;height:1.1rem;stroke-width:1.8}.informationButton:hover{background:#edf1f5;color:#1f3445}.informationButton:focus-visible,.informationClose:focus-visible{outline:2px solid #9e0b43;outline-offset:2px}.informationDialog{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-width:calc(100vw - 24px);max-height:min(82dvh,520px);padding:0;border:1px solid #e1e5e9;border-radius:1rem;background:#fff;color:#203343;box-shadow:0 18px 70px #14203045;overflow:hidden}.informationDialog:not([open]){display:none}.informationDialog[open]{display:flex;flex-direction:column}.informationDialog::backdrop{background:#172a3966}.informationHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;padding:1rem;border-bottom:1px solid #e7ebef}.informationHeader h3{font-size:1.05rem;font-weight:750;margin:0}.informationHeader p{font-size:.78rem;margin:.2rem 0 0;color:#536575}.informationClose{min-width:40px;min-height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:#f2f4f6;color:#364b5b;flex:none}.informationClose svg{width:18px;height:18px}.informationContent{padding:1rem;overflow:auto;overscroll-behavior:contain;display:grid;gap:.55rem;line-height:1.5;font-size:.8rem;color:#364b5b;overflow-wrap:anywhere}.informationContent p{margin:0}@media(max-width:420px){.informationButton{inset-block-start:.2rem;inset-inline-end:.15rem}}
+
+/* Phone layout: reclaim page gutters without touching tablet or desktop. */
+@media(max-width:639px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100vw - 12px);max-width:none;margin-inline:calc((100% - (100vw - 12px))/2);gap:6px}
+ .card{border-radius:.75rem}
+ .visual{aspect-ratio:1/1}
+ .body{padding:.65rem}
+ .promotionBadge{inset-block-start:5px;inset-inline-start:4px;max-width:calc(100% - 8px);padding:3px 5px;border-radius:4px;font-size:clamp(8px,2.45vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;box-sizing:border-box}
+}

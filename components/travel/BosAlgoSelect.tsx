@@ -211,7 +211,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           return (
             <article key={hotel.key} className={styles.card}>
               <div className={styles.visual}>
-                {promotion && promotionText && <span className={styles.promotionBadge} style={{backgroundColor:promotion.color,color:badgeTextColor(promotion.color)}}>{promotionText}</span>}
+                {promotion && promotionText && <span className={styles.promotionBadge} title={promotionText} style={{backgroundColor:promotion.color,color:badgeTextColor(promotion.color)}}>{promotionText}</span>}
                 {hotel.image
                   ? <img src={hotel.image} alt={hotel.name} className={styles.image} loading="lazy" width={640} height={480} />
                   : <Building2 className={styles.emptyVisual} aria-hidden="true" />}
