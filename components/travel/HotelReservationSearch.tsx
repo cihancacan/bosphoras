@@ -17,7 +17,7 @@ import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
 import { CompactHotelSearch } from './CompactHotelSearch';
 
 type SearchPayload = {
-  place?: { place_id?: string; description?: string };
+  place?: { place_id?: string; description?: string; types?: string[]; structured_formatting?: { main_text?: string } };
   checkin?: string; checkout?: string;
   occupancies?: string;
   rooms?: number;
@@ -68,14 +68,19 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     let navigating=false;
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
     const hotel = findVerifiedHotelForPlace(data.place.description);
+    const isHotel = data.place.types?.some(type => type === 'lodging' || type === 'hotel_result')
+      || (!data.place.types?.length && !!hotel);
+    const hotelName = isHotel
+      ? (data.place.structured_formatting?.main_text || data.place.description.split(',')[0]).trim()
+      : '';
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch('/api/travel/booking/search', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
-        body: JSON.stringify({ ...(hotel
-          ? { hotelId: hotel.hotelId }
-          : { placeId: data.place.place_id, displayName: data.place.description }),
+        body: JSON.stringify({
+          placeId: data.place.place_id, displayName: data.place.description,
+          ...(hotelName && hotelName.length <= 160 ? { hotelName } : {}),
           checkin: data.checkin, checkout: data.checkout, rooms, locale }),
       });
       const body = await response.json();
