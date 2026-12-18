@@ -73,3 +73,27 @@
  .body{padding:.65rem}
  .promotionBadge{inset-block-start:5px;inset-inline-start:4px;max-width:calc(100% - 8px);padding:3px 5px;border-radius:4px;font-size:clamp(8px,2.45vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;box-sizing:border-box}
 }
+
+.moreRow {
+  display:flex;
+  justify-content:center;
+  margin-top:1.5rem;
+}
+.moreButton {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  min-height:44px;
+  padding:.7rem 1.4rem;
+  border:1px solid #9e0b43;
+  border-radius:.55rem;
+  background:#fff;
+  color:#9e0b43;
+  font-size:.85rem;
+  font-weight:650;
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease;
+}
+.moreButton:hover {background:#9e0b43;color:#fff}
+.moreButton:focus-visible {outline:2px solid #9e0b43;outline-offset:3px}
