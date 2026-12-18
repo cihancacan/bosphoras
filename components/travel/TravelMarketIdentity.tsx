@@ -33,7 +33,7 @@ export function TravelMarketCode() {
   const country = useTravelMarket();
   const label = country === 'GB' ? 'UK' : country;
   if (!label) return null;
-  return <span aria-hidden="true" className="pointer-events-none absolute left-[99%] -top-[3px] md:top-0 z-[4] whitespace-nowrap font-sans text-[16px] font-medium leading-none tracking-[0.06em] text-[#777777]">{label}</span>;
+  return <span aria-hidden="true" className="pointer-events-none absolute left-[99%] -top-[3px] md:top-0 z-[4] whitespace-nowrap font-sans text-[14px] font-medium leading-none tracking-[0.06em] text-[#9E0B43] supports-[background-clip:text]:bg-[linear-gradient(180deg,#B33B68_0%,#9E0B43_48%,#830D39_100%)] supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent">{label}</span>;
 }
 
 export function TravelMarketPhone() {
