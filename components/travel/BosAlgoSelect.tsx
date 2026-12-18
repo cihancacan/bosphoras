@@ -154,7 +154,6 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     };
   }, [ready, preference, locale]);
 
-  const creditsHref = locale === 'fr' ? '/travel/credits' : `/${['ru','ar'].includes(locale) ? locale : 'en'}/travel/credits`;
   const date = new Intl.DateTimeFormat(locale, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Istanbul',
   });
@@ -306,7 +305,6 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
           </button>
         </div>
       )}
-      <p className={styles.attribution}><a href={creditsHref}>{currencyCopy.credits}</a> · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></p>
     </section>
   );
 }
