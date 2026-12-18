@@ -35,7 +35,10 @@ export async function resolveNuiteeSearchHotel(placeId: string, requestedName: s
   const key = process.env.NUITEE_API_KEY;
   if (!key) return null;
   const query = requestedName.trim();
-  const lookupName = query.replace(/^hotel\s+/i, '').replace(/\s+hotel\s*&\s*casino$/i, '').trim() || query;
+  // Supplier catalogue names can omit a city suffix added by the autocomplete.
+  // Broaden the lookup only; exact name and locality validation still decide the match.
+  const baseName = query.replace(/^(?:hotel|the)\s+/i, '').replace(/\s+hotel\s*&\s*casino$/i, '').trim() || query;
+  const lookupName = baseName.split(/\s+/).slice(0, 3).join(' ');
   const url = new URL('https://api.liteapi.travel/v3.0/data/hotels');
   url.search = new URLSearchParams({ placeId, hotelName: lookupName, language: getNuiteeProviderLocale(locale), limit: '40', offset: '0' }).toString();
   try {
