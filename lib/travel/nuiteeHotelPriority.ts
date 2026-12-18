@@ -110,7 +110,21 @@ export async function resolveNuiteeSearchHotel(placeId: string, requestedName: s
       if (!response.ok) return null;
       const body = await response.json();
       if (!Array.isArray(body?.data) || body.data.length >= limit) return null;
-      return exactCatalogueHotel(body.data, query, body.place?.location ?? body.place);
+      const placeLocation = body.place?.location ?? body.place;
+      const exact = exactCatalogueHotel(body.data, query, placeLocation);
+      if (exact) return exact;
+      // The catalogue returns place metadata in the requested language. Use the
+      // English name of this same place ID to reconcile localized Google names.
+      const placeTypes = Array.isArray(body.place?.types) ? body.place.types : [];
+      if (placeTypes.length && !placeTypes.some((type: unknown) => type === 'lodging' || type === 'hotel')) return null;
+      for (const candidate of [body.place?.displayName?.text, body.place?.displayName,
+        body.place?.name?.text, body.place?.name, body.place?.description]) {
+        if (typeof candidate !== 'string' || !candidate.trim() || candidate.length > 160 ||
+            candidate === query || candidate.startsWith('places/')) continue;
+        const matched = exactCatalogueHotel(body.data, candidate, placeLocation);
+        if (matched) return matched;
+      }
+      return null;
     } catch { return null; }
   };
   const first = await fetchCatalogue(lookupName, getNuiteeProviderLocale(locale));
