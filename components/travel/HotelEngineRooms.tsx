@@ -2,10 +2,10 @@ import type {TravelLocale} from '@/lib/travel/i18n';
 import type {RoomFacts} from '@/lib/travel/hotelEngineSupplier';
 import {RoomGallery} from './HotelEnginePhotos';
 import {roomWords} from './hotelRoomWords';
-export function RoomOverview({room,name,locale}:{room:RoomFacts|null;name:string;locale:TravelLocale}){
+export function RoomOverview({room,name,locale,priority=false}:{priority?:boolean;room:RoomFacts|null;name:string;locale:TravelLocale}){
  const w=roomWords[locale];
  return <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)]">
- <RoomGallery photos={room?.photos||[]} name={name} locale={locale}/>
+ <RoomGallery key={JSON.stringify([room?.id,room?.photos])} priority={priority} photos={room?.photos||[]} name={name} locale={locale}/>
  <div className="min-w-0 space-y-2"><h3 className="break-words text-lg font-bold">{name}</h3>
  {room?.capacity!=null&&<p className="text-sm text-[#465c68]">{w[3]}: {room.capacity}</p>}
  {!!room?.bedNames.length&&<p className="break-words text-sm text-[#465c68]">{room.bedNames.join(' · ')}</p>}
