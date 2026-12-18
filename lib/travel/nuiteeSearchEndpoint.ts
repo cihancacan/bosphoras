@@ -1,5 +1,5 @@
 import { getNuiteeSearchHandoff, type NuiteeSearchRequest } from './nuiteeSearchHandoff';
-import { highlightNuiteeHotel, resolveNuiteeSearchHotel } from './nuiteeHotelPriority';
+import { highlightNuiteeHotel, nearbyNuiteeSearch, resolveNuiteeSearchHotel } from './nuiteeHotelPriority';
 import { getNuiteeProviders, getNuiteeSearchConnection } from './nuiteeLaunch';
 
 const headers = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
@@ -34,7 +34,7 @@ export async function handleNuiteeSearch(request: Request): Promise<Response> {
   if (handoff.status === 'blocked') return json({ code: handoff.reason === 'qualification' ? 'BOOKING_NOT_OPEN' : 'INVALID_SEARCH', field: handoff.reason }, handoff.reason === 'qualification' ? 503 : 400);
   if (typeof input.hotelName === 'string' && typeof input.placeId === 'string') {
     const hotel = await resolveNuiteeSearchHotel(input.placeId, input.hotelName, input.locale as string);
-    if (hotel) return json({ url: highlightNuiteeHotel(handoff.url, hotel) }, 200);
+    return json({ url: hotel ? highlightNuiteeHotel(handoff.url, hotel) : nearbyNuiteeSearch(handoff.url) }, 200);
   }
   return json({ url: handoff.url }, 200);
 }
