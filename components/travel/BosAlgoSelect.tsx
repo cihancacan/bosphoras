@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Building2, Info, X } from 'lucide-react';
 import initialHotels from '@/data/travel/bosAlgoSelectHotels.json';
+import {occupancySummary} from '@/lib/travel/bosAlgoManualStay';
 import type { BosAlgoHotel } from '@/lib/travel/bosAlgoHotelCatalog';
 import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
@@ -152,9 +153,6 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
     return format.format(minor / 10 ** digits);
   }
 
-  const shownStays=[...publicRates,...comparisons];
-  const firstStay=shownStays[0]??stay;
-  const sharedStay=firstStay&&shownStays.every(r=>r.checkin===firstStay.checkin&&r.checkout===firstStay.checkout)?firstStay:null;
   const priority = ['bellagio','rixos-tersane-istanbul','fontainebleau-miami','peninsula-istanbul'];
   const orderedHotels = hotels.map((hotel,index)=>({hotel,index})).sort((a,b)=>(priority.indexOf(a.hotel.key)<0?priority.length+a.index:priority.indexOf(a.hotel.key))-(priority.indexOf(b.hotel.key)<0?priority.length+b.index:priority.indexOf(b.hotel.key)));
   const cityLabel=(hotel:BosAlgoHotel)=>{const index=initialHotels.findIndex(item=>item.hotelId===hotel.hotelId);return index>=0?bosAlgoSelectCities[locale][index]:hotel.city;};
@@ -163,7 +161,6 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
       <p className={styles.eyebrow}>Technology — BosAlgo™ Select</p>
       <h2 id="bosalgo-select-title" className={styles.title}>{locale==='fr'?<><span className={styles.titleLine}>Des hôtels d’exception.</span>{' '}<span className={styles.titleLine}>Des prix exceptionnels.</span></>:t.title}</h2>
       <p className={styles.intro}>{t.intro}</p>
-      {sharedStay && <p className={styles.stayContext}>{date.formatRange(new Date(sharedStay.checkin),new Date(sharedStay.checkout))} · 1 {t.room} · {sharedStay.adults} {t.adults}</p>}
       <BosAlgoCurrencyPicker
         locale={locale}
         currency={currency}
@@ -206,6 +203,10 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
             );
           }
           const manualComparisons=observation?.competitors||[];
+          const roomCount=observation?.occupancies?.length||1;
+          const summary=occupancySummary[locale];
+          const roomText=roomCount+' '+(roomCount===1?summary.room:summary.rooms);
+          const nightText=nights+' '+(nights===1?summary.night:summary.nights);
           const promotion=observation?.promotion;
           const comparisonLabels=comparisonCopy[locale];
           const locked=promotion?.key==='bosalgo_locked'&&!!promotion.lockedUntil&&Date.parse(promotion.lockedUntil)>Date.now();
@@ -227,6 +228,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                   <HotelRating hotelId={hotel.hotelId} locale={locale} />
                 </div>
                 <div className={styles.observedRate} data-bosalgo-public-rate={comparison ? undefined : ''}>
+                  {stayDates&&<p className={styles.comparisonDate}>{date.formatRange(...stayDates)} · {nightText} · {rate.adults} {t.adults}{rate.childrenAges.length>0?' · '+rate.childrenAges.length+' '+t.children:''} · {roomText}</p>}
                   {manualComparisons.length>0&&<div className={styles.competitorList}>{manualComparisons.map(offer=><div key={offer.source} className={styles.competitorRow}><span className={styles.competitorBrand}><img src={competitorLogos[offer.source]} alt={competitorNames[offer.source]} referrerPolicy="no-referrer" loading="lazy" onError={e=>{e.currentTarget.hidden=true;const fallback=e.currentTarget.nextElementSibling as HTMLElement|null;if(fallback)fallback.hidden=false;}}/><span hidden>{competitorNames[offer.source]}</span></span><bdi>{money(Math.round(offer.totalMinor/nights),rate.currency)} <small>{labels.nightly}</small></bdi></div>)}</div>}
                   <p className={styles.ourRate}>Bosphoras · {comparisonLabels.our}</p>
                   <p className={styles.nightly}>
@@ -241,9 +243,10 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                 <OfferInformation title={t.conditions} hotel={hotel.name} locale={locale}>
                     {rate && stayDates && stayTotal !== undefined && (
                       <>
-                        <p>{date.formatRange(...stayDates)} · 1 {t.room} · {rate.adults} {t.adults}
+                        <p>{date.formatRange(...stayDates)} · {nightText} · {roomText} · {rate.adults} {t.adults}
                           {rate.childrenAges.length > 0 && ` · ${rate.childrenAges.length} ${t.children} (${rate.childrenAges.join(', ')})`}
                         </p>
+                        {observation?.occupancies&&observation.occupancies.length>1&&observation.occupancies.map((r,i)=><p key={i}>{summary.room} {i+1} · {r.adults} {t.adults}{r.children.length>0?' · '+r.children.length+' '+t.children+' ('+r.children.join(', ')+')':''}</p>)}
                         {(rate.room||board)&&<p>{[rate.room,board].filter(Boolean).join(' · ')}</p>}
                         <p><strong>{t.total} · Bosphoras</strong> <bdi>{money(stayTotal, rate.currency)}</bdi></p>
                         {comparison ? (

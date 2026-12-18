@@ -21,9 +21,9 @@ export const comparisonCopy:Record<TravelLocale,{our:string;observed:string;noti
  ar:{our:'سعرنا',observed:'تم رصد الأسعار في',notice:'نفس الإقامة. قد تتغير الأسعار والتوافر.'},
  zh:{our:'我们的价格',observed:'价格查询日期',notice:'相同住宿日期。价格及空房情况可能变化。'}
 };
-export function inputStayMinor(value:string,unit:'night'|'stay'):number|null{
- if(!value.trim())return null;
+export function inputStayMinor(value:string,unit:'night'|'stay',nights=3):number|null{
+ if(!value.trim()||!Number.isInteger(nights)||nights<1||nights>365)return null;
  const number=Number(value);
- const minor=Math.round(number*100)*(unit==='night'?3:1);
+ const minor=Math.round(number*100)*(unit==='night'?nights:1);
  return Number.isSafeInteger(minor)&&minor>0&&minor<=100000000?minor:null;
 }

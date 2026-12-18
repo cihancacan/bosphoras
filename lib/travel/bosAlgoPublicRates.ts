@@ -33,6 +33,7 @@ export type BosAlgoPublicRate = {
   currency: string;
   adults: number;
   childrenAges: number[];
+  occupancies?: import('./bosAlgoManualStay').OfferOccupancy[];
   room: string;
   board: 'roomOnly' | 'breakfast' | 'unknown';
   freeCancellationBefore: string | null;
