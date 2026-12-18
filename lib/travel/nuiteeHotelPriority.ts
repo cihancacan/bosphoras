@@ -84,7 +84,7 @@ export function exactCatalogueHotel(rows: unknown[], requestedName: string, plac
     const sameVariant = [...requested].some(candidate => candidate.split(' ').length >= 2 && variants.has(candidate));
     if (!exact && !sameVariant) continue;
     const type = typeof property.hotelType === 'string' ? property.hotelType : '';
-    const resort = /\bresort\b/i.test(type || property.name);
+    const resort = /\bresort\b/i.test(type) || /\bresort\b/i.test(property.name);
     const typeId = Number(property.hotelTypeId);
     matches.set(id, { id, name: property.name, stars: getStars(property), resort,
       hotelTypeId: /\bresort\b/i.test(type) && Number.isInteger(typeId) && typeId > 0 ? typeId : null });
