@@ -283,6 +283,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
        <Link className={linkClass} href={travelHref((['fr','en','ru','ar'] as string[]).includes(locale)?locale:'en','credits')} lang={(['fr','en','ru','ar'] as string[]).includes(locale)?locale:'en'}>
         {locale==='fr'?'Crédits photos':locale==='ru'?'Авторы фотографий':locale==='ar'?'حقوق الصور':locale==='de'?'Bildnachweise':locale==='tr'?'Fotoğraf kredileri':locale==='es'?'Créditos de fotos':locale==='zh'?'图片来源':locale==='pt'?'Créditos das fotos':locale==='it'?'Crediti fotografici':'Photo credits'}
        </Link>
+       <a className={linkClass} href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" lang="en">Rates By Exchange Rate API</a>
       </div>
      </div>
     </nav>
