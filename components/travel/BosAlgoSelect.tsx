@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Building2, Info, X } from 'lucide-react';
-import hotels from '@/data/travel/bosAlgoSelectHotels.json';
+import initialHotels from '@/data/travel/bosAlgoSelectHotels.json';
+import type { BosAlgoHotel } from '@/lib/travel/bosAlgoHotelCatalog';
 import ratingsSnapshot from '@/data/travel/bosAlgoSelectRatings.json';
 import type { TravelLocale } from '@/lib/travel/i18n';
 import type { BosAlgoComparison } from '@/lib/travel/bosAlgoCompare';
@@ -74,7 +75,8 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
   const [currencies, setCurrencies] = useState(bosAlgoCurrencies);
   const [exchange, setExchange] = useState<{updatedAt:string;expiresAt:string} | null>(null);
   const [currencyUnavailable, setCurrencyUnavailable] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [hotels,setHotels]=useState<BosAlgoHotel[]>([]);
 
   useEffect(() => {
     try {
@@ -120,6 +122,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (controller.signal.aborted || !data) return;
+        setHotels(Array.isArray(data.hotels)?data.hotels:[]);
         compared = Array.isArray(data.comparisons) ? data.comparisons : [];
         observed = Array.isArray(data.publicRates) ? data.publicRates : [];
         setStay(data.stay || null);
@@ -154,6 +157,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
   const sharedStay=firstStay&&shownStays.every(r=>r.checkin===firstStay.checkin&&r.checkout===firstStay.checkout)?firstStay:null;
   const priority = ['bellagio','rixos-tersane-istanbul','fontainebleau-miami','peninsula-istanbul'];
   const orderedHotels = hotels.map((hotel,index)=>({hotel,index})).sort((a,b)=>(priority.indexOf(a.hotel.key)<0?priority.length+a.index:priority.indexOf(a.hotel.key))-(priority.indexOf(b.hotel.key)<0?priority.length+b.index:priority.indexOf(b.hotel.key)));
+  const cityLabel=(hotel:BosAlgoHotel)=>{const index=initialHotels.findIndex(item=>item.hotelId===hotel.hotelId);return index>=0?bosAlgoSelectCities[locale][index]:hotel.city;};
   return (
     <section id="bosalgo-select" aria-labelledby="bosalgo-select-title" className={styles.section} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <p className={styles.eyebrow}>Technology — BosAlgo™ Select</p>
@@ -171,7 +175,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
       />
       {ready && !loading && comparisons.length === 0 && publicRates.length === 0 && <p className={styles.fallback}>{t.fallback}</p>}
       <div className={styles.grid} aria-busy={loading}>
-        {orderedHotels.map(({hotel, index}) => {
+        {orderedHotels.map(({hotel}) => {
           const comparison = comparisons.find(rate => rate.hotelId === hotel.hotelId);
           const observation = publicRates.find(rate => rate.hotelId === hotel.hotelId);
           const rate = comparison ?? observation;
@@ -190,7 +194,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
                 </div>
                 <div className={styles.body}>
                   <div className={styles.identity}>
-                    <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
+                    <p className={styles.city}>{cityLabel(hotel)}</p>
                     <h3 className={styles.name}>{hotel.name}</h3>
                   <HotelRating hotelId={hotel.hotelId} locale={locale} />
                   </div>
@@ -218,7 +222,7 @@ export function BosAlgoSelect({ locale }: { locale: TravelLocale }) {
               </div>
               <div className={styles.body}>
                 <div className={styles.identity}>
-                  <p className={styles.city}>{bosAlgoSelectCities[locale][index]}</p>
+                  <p className={styles.city}>{cityLabel(hotel)}</p>
                   <h3 className={styles.name}>{hotel.name}</h3>
                   <HotelRating hotelId={hotel.hotelId} locale={locale} />
                 </div>

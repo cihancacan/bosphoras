@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import comparisonSnapshot from '@/data/travel/bosAlgoSelectQuotes.json';
 import publicRateSnapshot from '@/data/travel/bosAlgoSelectPublicRates.json';
-import hotels from '@/data/travel/bosAlgoSelectHotels.json';
+import { loadBosAlgoSelection } from '@/lib/travel/bosAlgoSelectionServer';
 import { selectBosAlgoComparisons } from '@/lib/travel/bosAlgoCompare';
 import { selectBosAlgoPublicRates } from '@/lib/travel/bosAlgoPublicRates';
 import { bosAlgoCurrencies, convertBosAlgoMinor, suggestedBosAlgoCurrency } from '@/lib/travel/bosAlgoCurrency';
@@ -15,7 +15,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   if (!isBosAlgoSelectEnabled()) return new Response(null, { status: 404 });
-  const ids = hotels.flatMap(hotel => hotel.hotelId ? [hotel.hotelId] : []);
+  const hotels=await loadBosAlgoSelection().catch(()=>null);
+  if(!hotels)return NextResponse.json({error:'Hotel selection unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});
+  const ids = hotels.map(hotel=>hotel.hotelId);
   const now = Date.now();
   const requested = request.nextUrl.searchParams.get('currency');
   const language = request.nextUrl.searchParams.get('language') || 'fr';
@@ -52,7 +54,7 @@ export async function GET(request: NextRequest) {
       savingMinor: Math.max(0, competitorMinor - bosphorasMinor),
       cancellation:{...rate.cancellation,penalties:rate.cancellation.penalties.map(penalty=>({...penalty,amountMinor:convert(penalty.amountMinor,rate.currency)}))},expiresAt:expiry(rate.expiresAt)};
   });
-  return NextResponse.json({ comparisons, publicRates, currency, currencies,
+  return NextResponse.json({ hotels, comparisons, publicRates, currency, currencies,
     stay: {checkin, checkout, adults: 2, childrenAges: [], nights: 3},
     exchange: currency !== 'EUR' && exchange ? {updatedAt:exchange.updatedAt,expiresAt:exchange.expiresAt,base:'EUR'} : null,
   }, { headers: { 'Cache-Control': 'private, no-store' } });

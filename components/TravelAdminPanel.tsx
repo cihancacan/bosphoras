@@ -1,7 +1,8 @@
 'use client';
 import {useEffect,useState} from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import hotels from '@/data/travel/bosAlgoSelectHotels.json';
+import {bosAlgoHotelCatalog,selectedBosAlgoHotels,type BosAlgoHotel,type BosAlgoSelectionRow} from '@/lib/travel/bosAlgoHotelCatalog';
+import {Plus,Trash2,Loader2,CheckCircle2,Search,Building2} from 'lucide-react';
 import {getPortalSupabase} from '@/lib/portalSupabase';
 import {bosAlgoRateWindow} from '@/lib/travel/bosAlgoRateFeed';
 import {promotionKeys,promotionLabel,badgeTextColor,validateCustomLabels,type CustomPromotionLabels,type PromotionKey} from '@/lib/travel/bosAlgoPromotions';
@@ -14,13 +15,13 @@ const euro=(minor:number)=>Number.isFinite(minor)?new Intl.NumberFormat('fr-FR',
 type Saved={hotel_id:string;checkin:string;checkout:string;reference_total_minor:number;sale_total_minor:number;expedia_total_minor:number|null;hotels_total_minor:number|null;booking_total_minor:number|null;room:string;board:'roomOnly'|'breakfast'|'unknown';free_cancellation_before:string|null;conditions:string;checked_at:string;expires_at:string;evidence:string;verified:boolean;published:boolean;promotions:PromotionKey[];custom_label:string;custom_labels:Partial<CustomPromotionLabels>;bosalgo_detected:boolean;price_locked_until:string|null;badge_color:string;updated_at:string};
 type OfferRow=Saved & {updated_by:string|null};
 type OfferInsert=Omit<OfferRow,'updated_at'|'updated_by'> & Partial<Pick<OfferRow,'updated_at'|'updated_by'>>;
-type TravelDatabase={public:{Tables:{bosalgo_manual_offers:{Row:OfferRow;Insert:OfferInsert;Update:Partial<OfferInsert>;Relationships:[]}};Views:{};Functions:{};Enums:{};CompositeTypes:{}}};
+type TravelDatabase={public:{Tables:{bosalgo_manual_offers:{Row:OfferRow;Insert:OfferInsert;Update:Partial<OfferInsert>;Relationships:[]};bosalgo_hotel_selection:{Row:BosAlgoSelectionRow;Insert:never;Update:Partial<Pick<BosAlgoSelectionRow,'active'|'position'>>;Relationships:[]}};Views:{};Functions:{};Enums:{};CompositeTypes:{}}};
 function travelAdminClient():SupabaseClient<TravelDatabase>{
  return getPortalSupabase() as unknown as SupabaseClient<TravelDatabase>;
 }
-type Hotel=typeof hotels[number];
+type Hotel=BosAlgoHotel;
 
-function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;window:ReturnType<typeof bosAlgoRateWindow>;onSaved:(row:Saved)=>void}){
+function OfferEditor({hotel,saved,window,onSaved,onRemove,removing}:{hotel:Hotel;saved?:Saved;window:ReturnType<typeof bosAlgoRateWindow>;onSaved:(row:Saved)=>void;onRemove:()=>void;removing:boolean}){
  const current=saved;
  const stay=current&&Date.parse(current.checkin+'T00:00:00+03:00')>Date.now()?current:window;
  const [open,setOpen]=useState(false);
@@ -36,6 +37,8 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
  const [cancellation,setCancellation]=useState(current?.free_cancellation_before||'');
  const [conditions,setConditions]=useState(current?.conditions||'');
  const [busy,setBusy]=useState(false);
+ const [publishing,setPublishing]=useState(false);
+ const [publishedNow,setPublishedNow]=useState(false);
  const [message,setMessage]=useState('');
  const saleMinor=inputStayMinor(sale,unit);
  const competitorTotals=competitorSources.map(source=>({source,value:inputStayMinor(competitors[source],unit)}));
@@ -52,12 +55,12 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
  }
  function toggle(key:PromotionKey){setPromos(old=>old.includes(key)?old.filter(p=>p!==key):[...old,key]);}
  async function save(publish:boolean){
-  setMessage('');
+  setMessage('');setPublishedNow(false);
   if(!valid||saleMinor===null){setMessage('Renseigne un tarif Bosphoras valide et des prix concurrents valides, ou laisse-les vides.');return;}
   const now=Date.now();
   const expiry=Date.parse(stay.checkin+'T00:00:00+03:00');
   if(expiry<=now){setMessage('Les dates de séjour sont passées. Actualise la page.');return;}
-  setBusy(true);
+  setBusy(true);setPublishing(publish);
   try{
    const selectedPromos=promos.filter(key=>key!=='custom'||custom.trim());
    const existing=validateCustomLabels(current?.custom_labels,custom.trim());
@@ -65,7 +68,7 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
    const stamp=new Date(now).toISOString();
    const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').upsert({hotel_id:hotel.hotelId,checkin:stay.checkin,checkout:stay.checkout,reference_total_minor:saleMinor,sale_total_minor:saleMinor,expedia_total_minor:inputStayMinor(competitors.expedia,unit),hotels_total_minor:inputStayMinor(competitors.hotels,unit),booking_total_minor:inputStayMinor(competitors.booking,unit),room:room.trim(),board,free_cancellation_before:cancellation||null,conditions:conditions.trim(),evidence:current?.evidence||'',verified:false,published:publish,promotions:selectedPromos,custom_label:custom.trim(),custom_labels:customLabels,bosalgo_detected:selectedPromos.includes('bosalgo_detected'),price_locked_until:selectedPromos.includes('bosalgo_locked')&&lockActive?new Date(lockTime).toISOString():null,badge_color:color,checked_at:stamp,expires_at:new Date(expiry).toISOString()},{onConflict:'hotel_id'}).select('*').single();
    if(error)throw error;
-   onSaved(data as Saved);
+   onSaved(data as Saved);setPublishing(false);setPublishedNow(publish);
    const savedMessage=publish?'Offre publiée.':'Brouillon enregistré.';
    setMessage(savedMessage);
    if(selectedPromos.includes('custom')&&!existing){
@@ -82,18 +85,19 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
      setMessage(savedMessage+' Badge traduit dans les 10 langues.');
     }catch{setMessage(savedMessage+' Traduction du badge indisponible : le prix reste publié si activé.');}
    }
-  }catch(e:any){setMessage(e?.message||'Enregistrement impossible.');}finally{setBusy(false);}
+  }catch(e:any){setMessage(e?.message||'Enregistrement impossible.');}finally{setBusy(false);setPublishing(false);}
  }
  async function unpublish(){
-  setBusy(true);setMessage('');
+  setBusy(true);setMessage('');setPublishedNow(false);
   try{const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').update({published:false}).eq('hotel_id',hotel.hotelId).select('*').single();if(error)throw error;onSaved(data as Saved);setMessage('Offre manuelle retirée.');}
   catch(e:any){setMessage(e?.message||'Retrait impossible.');}finally{setBusy(false);}
  }
  return <article className="overflow-hidden rounded-xl border border-[#d9e1e8] bg-white">
    <div className="flex gap-3 p-4 items-center">
-    <img src={hotel.image} alt="" className="h-20 w-24 rounded-lg object-cover shrink-0"/>
+    {hotel.image?<img src={hotel.image} alt="" className="h-20 w-24 rounded-lg object-cover shrink-0"/>:<div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400"><Building2 aria-hidden="true"/></div>}
     <div className="min-w-0 flex-1"><p className="text-xs text-[#687685]">{hotel.city}</p><h3 className="font-semibold text-[#203343]">{hotel.name}</h3><p className="text-xs mt-1">{active?'● Publié':current?.published?'Séjour passé':current?'Brouillon':'Aucun prix saisi'}</p>{active&&<p className="text-sm font-semibold text-[#9e0b43]">{euro(Math.round(current!.sale_total_minor/3))} / nuit</p>}</div>
     <button type="button" onClick={()=>setOpen(!open)} className="rounded-md border border-[#cfd8e3] px-3 py-2 text-sm font-semibold">{open?'Fermer':'Modifier'}</button>
+    <button type="button" disabled={busy||removing} onClick={onRemove} aria-label={'Supprimer '+hotel.name} title="Supprimer de BosAlgo Select" className="rounded-md border border-[#e9c4cc] p-2 text-[#9e0b43] disabled:opacity-50">{removing?<Loader2 className="h-4 w-4 animate-spin"/>:<Trash2 className="h-4 w-4"/>}</button>
    </div>
    {open&&<div className="grid gap-4 border-t border-[#e7edf2] p-4">
     <label className={label}>Unité de saisie<select className={input} value={unit} onChange={e=>changeUnit(e.target.value as typeof unit)}><option value="stay">Total 3 nuits</option><option value="night">Par nuit</option></select></label>
@@ -107,7 +111,7 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
     </fieldset>
     <div className="rounded-lg border border-[#e0e5ea] p-3"><p className="text-xs font-semibold text-[#687685] mb-2">Aperçu · 3 nuits · {stay.checkin} → {stay.checkout}</p>{promoLabel&&valid&&<span className="inline-block rounded px-2 py-1 text-xs font-bold" style={{backgroundColor:color,color:badgeTextColor(color)}}>{promoLabel}</span>}{valid&&saleMinor!==null?<div className="mt-2">{competitorTotals.map(({source,value})=>value!==null&&<div key={source} className="flex justify-between text-sm py-1"><span className="flex items-center"><img src={competitorLogos[source]} alt={competitorNames[source]} className="h-4 w-24 object-contain object-left" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;e.currentTarget.classList.add('hidden');const fallback=e.currentTarget.nextElementSibling as HTMLElement|null;if(fallback)fallback.hidden=false;}}/><span hidden>{competitorNames[source]}</span></span><span>{euro(Math.round(value/3))} / nuit</span></div>)}<p className="mt-3 text-xs font-bold text-[#9e0b43]">Bosphoras · Notre tarif</p><p className="text-2xl font-bold text-[#9e0b43]">{euro(Math.round(saleMinor/3))}<span className="text-xs font-normal"> / nuit</span></p><p className="text-sm">Total : {euro(saleMinor)}</p></div>:<p className="text-sm text-[#687685]">Aucun prix valide.</p>}<div className="mt-3 rounded bg-[#9e0b43] p-2 text-center text-xs text-white">Vérifier la disponibilité</div></div>
     <details className="rounded-md border border-[#d9e1e8] p-3"><summary className="cursor-pointer text-sm font-semibold">Conditions facultatives (ⓘ)</summary><div className="mt-3 grid gap-3"><label className={label}>Chambre<input className={input} maxLength={200} value={room} onChange={e=>setRoom(e.target.value)} placeholder="Facultatif"/></label><label className={label}>Repas<select className={input} value={board} onChange={e=>setBoard(e.target.value as typeof board)}><option value="unknown">À confirmer</option><option value="roomOnly">Sans repas</option><option value="breakfast">Petit-déjeuner inclus</option></select></label><label className={label}>Annulation gratuite avant (facultatif)<input className={input} type="date" value={cancellation} onChange={e=>setCancellation(e.target.value)}/></label><label className={label}>Autres conditions<textarea className={input} maxLength={600} value={conditions} onChange={e=>setConditions(e.target.value)}/></label></div></details>
-    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>save(false)} className="rounded border border-[#12304a] px-3 py-2 text-sm disabled:opacity-50">Brouillon</button><button type="button" disabled={busy||!valid} onClick={()=>save(true)} className="rounded bg-[#12304a] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Publier</button>{current?.published&&<button type="button" disabled={busy} onClick={unpublish} className="rounded border border-[#9e0b43] px-3 py-2 text-sm text-[#9e0b43]">Retirer</button>}</div>
+    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>save(false)} className="rounded border border-[#12304a] px-3 py-2 text-sm disabled:opacity-50">Brouillon</button><button type="button" disabled={busy||!valid} onClick={()=>save(true)} className="inline-flex items-center gap-2 rounded bg-[#12304a] px-3 py-2 text-sm font-semibold text-white disabled:opacity-70" aria-busy={publishing}>{publishing?<><Loader2 className="h-4 w-4 animate-spin"/>Publication…</>:publishedNow?<><CheckCircle2 className="h-4 w-4"/>Publié</>:'Publier'}</button>{current?.published&&<button type="button" disabled={busy} onClick={unpublish} className="rounded border border-[#9e0b43] px-3 py-2 text-sm text-[#9e0b43]">Retirer</button>}</div>
     {message&&<p role="status" className="text-sm text-[#526272]">{message}</p>}
    </div>}
  </article>;
@@ -115,11 +119,48 @@ function OfferEditor({hotel,saved,window,onSaved}:{hotel:Hotel;saved?:Saved;wind
 
 export function TravelAdminPanel(){
  const [rows,setRows]=useState<Saved[]>([]);
+ const [selection,setSelection]=useState<BosAlgoSelectionRow[]>([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
+ const [notice,setNotice]=useState('');
+ const [adding,setAdding]=useState(false);
+ const [query,setQuery]=useState('');
+ const [changing,setChanging]=useState<string|null>(null);
+ const [confirmRemove,setConfirmRemove]=useState<Hotel|null>(null);
  const window=bosAlgoRateWindow();
- async function load(){setLoading(true);setError('');const {data,error}=await travelAdminClient().from('bosalgo_manual_offers').select('*');if(error)setError(error.message);else setRows((data||[]) as Saved[]);setLoading(false);}
+ const hotels=selectedBosAlgoHotels(selection);
+ const activeIds=new Set(hotels.map(h=>h.hotelId));
+ const catalogIds=new Set(selection.map(r=>r.hotel_id));
+ const normalize=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
+ const search=normalize(query);
+ const available=bosAlgoHotelCatalog.filter(h=>catalogIds.has(h.hotelId)&&!activeIds.has(h.hotelId)&&(!search||normalize(h.name+' '+h.city+' '+h.country+' '+h.hotelId).includes(search)));
+ async function load(){
+  setLoading(true);setError('');
+  try{
+   const [offers,selected]=await Promise.all([travelAdminClient().from('bosalgo_manual_offers').select('*'),travelAdminClient().from('bosalgo_hotel_selection').select('hotel_id,active,position')]);
+   if(offers.error)throw offers.error;if(selected.error)throw selected.error;
+   setRows((offers.data||[]) as Saved[]);setSelection((selected.data||[]) as BosAlgoSelectionRow[]);
+  }catch(e:any){setError(e?.message||'Chargement impossible.');}finally{setLoading(false);}
+ }
  useEffect(()=>{void load();},[]);
+ async function change(hotel:Hotel,active:boolean){
+  setChanging(hotel.hotelId);setNotice('');setError('');
+  try{
+   const update=active?{active:true,position:Math.max(0,...selection.filter(r=>r.active).map(r=>r.position))+1}:{active:false};
+   const {data,error}=await travelAdminClient().from('bosalgo_hotel_selection').update(update).eq('hotel_id',hotel.hotelId).select('hotel_id,active,position').single();
+   if(error||!data)throw error||Error('Modification non enregistrée.');
+   setSelection(old=>old.map(r=>r.hotel_id===hotel.hotelId?data as BosAlgoSelectionRow:r));
+   if(!active)setRows(old=>old.map(r=>r.hotel_id===hotel.hotelId?{...r,published:false}:r));
+   setNotice(active?hotel.name+' ajouté à BosAlgo Select.':hotel.name+' retiré de BosAlgo Select. Ses tarifs sont conservés en brouillon.');
+   setConfirmRemove(null);
+  }catch(e:any){setNotice(e?.message||'Modification impossible.');}finally{setChanging(null);}
+ }
  const date=(v:string)=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'full',timeZone:'UTC'}).format(new Date(v));
- return <section><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#315d7c]">Travel · Administration</p><h1 className="mt-2 text-4xl font-semibold text-[#203343]">BosAlgo™ Select</h1><p className="mt-2 text-sm text-[#526272]">{date(window.checkin)} → {date(window.checkout)} · 3 nuits · 2 adultes · 1 chambre</p></div><button onClick={load} className="rounded border px-4 py-2 text-sm">Actualiser</button></div><p className="mb-5 text-sm text-[#526272]">Saisis tes prix et publie directement. Les offres manuelles restent affichées jusqu’à leur retrait ou jusqu’au début du séjour concerné. Vérifie régulièrement les tarifs publics, à conditions identiques. Les autres informations sont facultatives.</p>{loading?<p role="status">Chargement…</p>:error?<p role="alert" className="text-red-700">{error}</p>:<div className="grid gap-4 xl:grid-cols-2">{hotels.map(hotel=><OfferEditor key={hotel.key+'-'+window.checkin} hotel={hotel} saved={rows.find(r=>r.hotel_id===hotel.hotelId)} window={window} onSaved={row=>setRows(old=>[...old.filter(r=>r.hotel_id!==row.hotel_id),row])}/>)}</div>}</section>;
+ return <section><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#315d7c]">Travel · Administration</p><h1 className="mt-2 text-4xl font-semibold text-[#203343]">BosAlgo™ Select</h1><p className="mt-2 text-sm text-[#526272]">{date(window.checkin)} → {date(window.checkout)} · 3 nuits · 2 adultes · 1 chambre</p></div><div className="flex gap-2"><button onClick={load} disabled={loading||!!changing} className="rounded border px-4 py-2 text-sm">Actualiser</button><button onClick={()=>{setAdding(!adding);setQuery('');}} disabled={loading||!!error} className="inline-flex items-center gap-2 rounded-lg bg-[#12304a] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"><Plus className="h-4 w-4"/>Ajouter un hôtel</button></div></div>
+ <p className="mb-3 text-sm text-[#526272]">{hotels.length} hôtel{hotels.length!==1?'s':''} dans la sélection. Saisis les prix et publie directement. Les offres restent affichées jusqu’au retrait ou jusqu’au début du séjour. Les conditions sont facultatives.</p>
+ {notice&&<p role="status" className="mb-4 rounded-md border border-[#d9e1e8] px-3 py-2 text-sm">{notice}</p>}
+ {adding&&<section className="mb-5 rounded-xl border border-[#d9e1e8] bg-white p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-semibold">Ajouter depuis le catalogue Bosphoras / Nuitée</h2><button onClick={()=>setAdding(false)} className="text-sm">Fermer</button></div><label className="mt-3 flex items-center gap-2 rounded-md border p-2"><Search className="h-4 w-4 text-slate-500"/><input autoFocus className="w-full bg-transparent outline-none text-sm" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom de l’hôtel, ville ou pays" aria-label="Rechercher un hôtel"/></label><p className="my-2 text-xs text-slate-500">{available.length} résultat(s) dans le catalogue existant</p><div className="max-h-80 overflow-auto divide-y">{available.slice(0,60).map(hotel=><div key={hotel.hotelId} className="flex items-center gap-3 py-2"><div className="min-w-0 flex-1"><p className="text-sm font-medium">{hotel.name}</p><p className="text-xs text-slate-500">{hotel.city} · {hotel.country}</p></div><button disabled={!!changing} onClick={()=>change(hotel,true)} className="inline-flex items-center gap-1 rounded border px-3 py-2 text-xs font-semibold disabled:opacity-50">{changing===hotel.hotelId?<Loader2 className="h-4 w-4 animate-spin"/>:<Plus className="h-4 w-4"/>}Ajouter</button></div>)}{available.length===0&&<p className="p-3 text-sm text-slate-500">Aucun hôtel disponible pour cette recherche.</p>}</div></section>}
+ {loading?<p role="status" className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin"/>Chargement…</p>:error?<p role="alert" className="text-red-700">{error}</p>:<div className="grid gap-4 xl:grid-cols-2">{hotels.map(hotel=><OfferEditor key={hotel.hotelId+'-'+window.checkin} hotel={hotel} saved={rows.find(r=>r.hotel_id===hotel.hotelId)} window={window} onSaved={row=>setRows(old=>[...old.filter(r=>r.hotel_id!==row.hotel_id),row])} onRemove={()=>setConfirmRemove(hotel)} removing={changing===hotel.hotelId}/>)}</div>}
+ {confirmRemove&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4" role="presentation" onClick={()=>{if(!changing)setConfirmRemove(null);}}><div role="alertdialog" aria-modal="true" aria-labelledby="bosalgo-remove-title" className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl text-[#203343]" onClick={e=>e.stopPropagation()}><h2 id="bosalgo-remove-title" className="text-lg font-semibold">Êtes-vous sûr de vouloir supprimer cet hôtel ?</h2><p className="mt-2 text-sm">{confirmRemove.name} sera retiré du site public. Ses tarifs seront conservés en brouillon pour un éventuel ajout ultérieur.</p><div className="mt-5 flex justify-end gap-2"><button autoFocus disabled={!!changing} onClick={()=>setConfirmRemove(null)} className="rounded border px-3 py-2 text-sm">Annuler</button><button disabled={!!changing} onClick={()=>change(confirmRemove,false)} className="inline-flex items-center gap-2 rounded bg-[#9e0b43] px-3 py-2 text-sm text-white">{changing?<Loader2 className="h-4 w-4 animate-spin"/>:null}Supprimer</button></div></div></div>}
+ </section>;
 }
