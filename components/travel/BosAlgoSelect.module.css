@@ -34,8 +34,6 @@
 
 .currencyBar {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:1rem;font-size:.8rem;color:#465967;}
 .reference {color:#4d5c69;font-size:1.05rem;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;}
-.attribution {margin-top:1rem;font-size:.65rem;color:#66737e;}
-.attribution a {text-decoration:underline;}
 
 .currencyTrigger,.currencyOption {display:flex;align-items:center;gap:.55rem;min-height:44px;border-radius:.5rem;font-weight:600;}
 .currencyTrigger {border:1px solid #d4dce2;background:#fff;padding:.45rem .7rem;color:#203343;}
