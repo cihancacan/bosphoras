@@ -132,7 +132,7 @@ export async function resolveNuiteeSearchHotel(placeId: string, requestedName: s
   return fetchCatalogue(null, 'en');
 }
 
-/** Observed listing controls: priority, stars, distance sort and maximum distance. */
+/** Observed listing controls: priority, stars and distance sort. */
 export function highlightNuiteeHotel(href: string, hotel: PropertyIdentity): string {
   const url = new URL(href);
   url.searchParams.set('name', hotel.name);
@@ -140,7 +140,7 @@ export function highlightNuiteeHotel(href: string, hotel: PropertyIdentity): str
   url.searchParams.set('searchHotelName', hotel.name);
   url.searchParams.set('highlightHotelId', hotel.id);
   url.searchParams.set('sorting', '6');
-  url.searchParams.set('distance', hotel.resort ? '5' : '1');
+  url.searchParams.delete('distance');
   if (hotel.stars !== null) {
     url.searchParams.set('stars', hotel.stars === 5 ? '5' : String(hotel.stars) + ',' + String(hotel.stars + 1));
     if (hotel.stars === 5) url.searchParams.set('popularFilters', 'fiveStars');
@@ -153,6 +153,6 @@ export function highlightNuiteeHotel(href: string, hotel: PropertyIdentity): str
 export function nearbyNuiteeSearch(href: string): string {
   const url = new URL(href);
   url.searchParams.set('sorting', '6');
-  url.searchParams.set('distance', '1');
+  url.searchParams.delete('distance');
   return url.toString();
 }
