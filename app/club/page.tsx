@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ClubSavings from './ClubSavings';
+import { clubPrice, formatClubPrice } from './pricing';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Bosphoras Club™ | Voyagez plus. Dépensez moins.',
@@ -8,31 +11,35 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const features = [
+const features = (priceLabel: string) => [
  ['Accès aux réservations','Oui','Oui'],
  ['Compte personnel','Oui','Oui'],
- ['Réduction sur les hôtels éligibles','—','10 %'],
+ ['Réduction supplémentaire Club','—','10 %'],
  ['Carte numérique','—','Oui'],
  ['Suivi des économies','—','Oui'],
- ['Tarif annuel','Gratuit','49,99 €'],
+ ['Tarif annuel','Gratuit',priceLabel],
 ];
 const faq = [
- ['Comment fonctionne le Club ?', 'Le projet prévoit une adhésion de douze mois à partir de son activation, avec une remise de 10 % sur les réservations hôtelières éligibles.'],
+ ['Comment fonctionne le Club ?', 'Le Club prévoit une adhésion de douze mois à partir de son activation et 10 % de remise supplémentaire sur le prix Bosphoras avant remise Club.'],
  ['Y a-t-il un renouvellement automatique ?', 'Non, le renouvellement sera manuel.'],
  ['Puis-je activer un pass acheté chez un partenaire ?', 'Après validation, le code individuel sera associé à votre compte Bosphoras.'],
- ['La remise s’applique-t-elle aux vols ?', 'Non, seuls les hôtels éligibles sont concernés.'],
+ ['La remise s’applique-t-elle aux vols ?', 'Non, l’avantage Club concerne les réservations d’hôtels, pas les vols.'],
+ ['Comment est calculée la remise ?', 'Notre principe est de partir du tarif Bosphoras affiché pour la même chambre, les mêmes dates et les mêmes conditions, sans majorer le prix avant de calculer la remise. Les éventuelles exclusions tarifaires et conditions définitives seront précisées avant l’ouverture du Club.'],
  ['Puis-je acheter dès maintenant ?', 'Non. Les paiements et activations ne sont pas ouverts dans cette préversion.'],
 ];
 
-export default function ClubPage() {
+export default async function ClubPage() {
+ const price = await clubPrice();
+ const priceLabel = formatClubPrice(price);
  return <main data-preserve-editorial className="bg-white text-[#172c3c]">
   <section className="relative isolate overflow-hidden bg-[#172c3c] text-white">
    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center" style={{backgroundImage:'linear-gradient(90deg,rgba(14,30,42,.88),rgba(14,30,42,.52)),url(/images/travel/bodrum-premium/mandarin-oriental/mandarin-infinity-pool-v2.webp)'}} />
    <div className="mx-auto grid max-w-7xl items-center gap-9 px-5 py-10 sm:px-8 md:grid-cols-2 md:gap-16 md:py-16">
     <div>
       <h1 className="text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-[2.5rem] md:text-[3.3rem]">Bosphoras Club™</h1>
-      <p className="mt-3 max-w-lg text-base leading-7 sm:text-lg">Voyagez plus, dépensez moins. Profitez de <strong className="text-[#FFD5E5]">10 % de réduction</strong> sur les réservations d’hôtels éligibles pendant 12 mois.</p>
-      <p className="mt-6 text-3xl font-bold">49,99 € <span className="text-base font-medium">/ an</span></p>
+      <p className="mt-3 max-w-lg text-base leading-7 sm:text-lg">BosAlgo™ recherche déjà les tarifs les plus avantageux. Avec le Club, bénéficiez de <strong className="text-[#FFD5E5]">10 % de réduction supplémentaire</strong> sur nos prix hôteliers pendant 12 mois.</p>
+      <p className="mt-3 max-w-lg text-sm leading-6 text-white/90">Pas de prix gonflé avant la remise. Une réduction calculée sur le prix Bosphoras avant avantage Club.</p>
+      <p className="mt-6 text-3xl font-bold">{priceLabel} <span className="text-base font-medium">/ an</span></p>
       <p className="mt-2 text-sm text-white/90">Sans renouvellement automatique.</p>
       <div className="mt-6 flex flex-wrap gap-3">
        <button disabled className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed">Rejoindre le Club</button>
@@ -49,9 +56,9 @@ export default function ClubPage() {
     </div>
    </div>
   </section>
-  <ClubSavings />
+  <ClubSavings amount={price.amount} currency={price.currency} />
   <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-14"><h2 className="mb-6 text-2xl font-bold sm:text-3xl">Les avantages du Club</h2>
-   <div className="overflow-x-auto rounded-xl border border-[#e2e9ee] bg-white"><table className="w-full text-left text-sm"><thead className="bg-[#FAF8F9]"><tr><th className="p-4">Avantages</th><th className="p-4">Standard</th><th className="p-4 text-[#BF0D51]">Club</th></tr></thead><tbody>{features.map(([label,standard,club])=><tr key={label} className="border-t border-[#e2e9ee]"><th scope="row" className="p-4 font-medium">{label}</th><td className="p-4">{standard}</td><td className="p-4 font-semibold text-[#BF0D51]">{club}</td></tr>)}</tbody></table></div>
+   <div className="overflow-x-auto rounded-xl border border-[#e2e9ee] bg-white"><table className="w-full text-left text-sm"><thead className="bg-[#FAF8F9]"><tr><th className="p-4">Avantages</th><th className="p-4">Standard</th><th className="p-4 text-[#BF0D51]">Club</th></tr></thead><tbody>{features(priceLabel).map(([label,standard,club])=><tr key={label} className="border-t border-[#e2e9ee]"><th scope="row" className="p-4 font-medium">{label}</th><td className="p-4">{standard}</td><td className="p-4 font-semibold text-[#BF0D51]">{club}</td></tr>)}</tbody></table></div>
   </section>
   <section className="mx-auto max-w-5xl px-5 pb-14 sm:px-8"><h2 className="mb-4 text-2xl font-bold sm:text-3xl">Questions fréquentes</h2>{faq.map(([q,a])=><details key={q} className="border-b border-[#e2e9ee] py-4"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-3 text-sm leading-relaxed text-[#637782]">{a}</p></details>)}<p className="mt-5 text-xs text-[#637782]">Conditions commerciales en cours de validation. Aucun engagement ni paiement possible sur cette page de test.</p></section>
  </main>;
