@@ -15,23 +15,25 @@ export async function GET(request:Request){
  try{
  const ctx=await admin(request);if(!ctx)return json({error:'forbidden'},403);
  const {db}=ctx;
- const [d,b,c,m,p,a]=await Promise.all([
+ const [d,b,c,m,p,a,financial,recentPayments]=await Promise.all([
  db.from('club_distributors').select('id,name,slug,enabled').order('name'),
  db.rpc('club_batch_summary'),
  db.from('club_activation_codes').select('id,batch_id,distributor_id,status,expires_at,redeemed_at').order('created_at',{ascending:false}).limit(100),
  db.from('club_memberships').select('id,user_id,status,starts_at,ends_at').order('created_at',{ascending:false}).limit(100),
  db.from('club_profiles').select('user_id,member_number,created_at').order('created_at',{ascending:false}).limit(100),
- db.from('club_audit_logs').select('id,event,subject_id,created_at').order('id',{ascending:false}).limit(30)
+ db.from('club_audit_logs').select('id,event,subject_id,created_at').order('id',{ascending:false}).limit(30),
+ db.rpc('club_payment_summary'),
+ db.from('club_payments').select('id,currency,amount_minor,refunded_minor,state,created_at').order('created_at',{ascending:false}).limit(100)
  ]);
- if([d,b,c,m,p,a].some(x=>x.error))return json({error:'unavailable'},503);
+ if([d,b,c,m,p,a,financial,recentPayments].some(x=>x.error))return json({error:'unavailable'},503);
  const [profiles,active,ready,redeemed]=await Promise.all([
  db.from('club_profiles').select('user_id',{count:'exact',head:true}),
  db.from('club_memberships').select('id',{count:'exact',head:true}).eq('status','active').gt('ends_at',new Date().toISOString()),
- db.from('club_activation_codes').select('id',{count:'exact',head:true}).eq('status','ready'),
+ db.from('club_activation_codes').select('id',{count:'exact',head:true}).eq('status','ready').or('expires_at.is.null,expires_at.gt.'+new Date().toISOString()),
  db.from('club_activation_codes').select('id',{count:'exact',head:true}).eq('status','redeemed')
  ]);
  if([profiles,active,ready,redeemed].some(x=>x.error))return json({error:'unavailable'},503);
- return json({distributors:d.data,batches:b.data,codes:c.data,memberships:m.data,profiles:p.data,audit:a.data,counts:{profiles:profiles.count,active:active.count,ready:ready.count,redeemed:redeemed.count}});
+ return json({distributors:d.data,batches:b.data,codes:c.data,memberships:m.data,profiles:p.data,audit:a.data,financial:financial.data,recentPayments:recentPayments.data,counts:{profiles:profiles.count,active:active.count,ready:ready.count,redeemed:redeemed.count}});
  }catch{return json({error:'unavailable'},503);}
 }
 export async function POST(request:Request){

@@ -10,7 +10,7 @@ begin
   end loop;
  end loop;
  foreach r in array array['anon','authenticated'] loop
-  if has_function_privilege(r,'public.club_redeem_code(uuid,text)','EXECUTE') or has_function_privilege(r,'public.club_issue_batch(uuid,uuid,text,text[],timestamptz,text,text,numeric)','EXECUTE') or has_function_privilege(r,'public.club_admin_action(uuid,text,uuid)','EXECUTE') or has_function_privilege(r,'public.club_payment_event(uuid,text,integer,text,text,text,integer)','EXECUTE') or has_function_privilege(r,'public.club_begin_checkout(uuid,integer,text,text,text)','EXECUTE') or has_function_privilege(r,'public.club_batch_summary()','EXECUTE') or has_function_privilege(r,'public.club_add_distributor(uuid,text,text)','EXECUTE') then raise exception 'Unexpected RPC access: %',r;end if;
+  if has_function_privilege(r,'public.club_redeem_code(uuid,text)','EXECUTE') or has_function_privilege(r,'public.club_issue_batch(uuid,uuid,text,text[],timestamptz,text,text,numeric)','EXECUTE') or has_function_privilege(r,'public.club_admin_action(uuid,text,uuid)','EXECUTE') or has_function_privilege(r,'public.club_payment_event(uuid,text,integer,text,text,text,integer)','EXECUTE') or has_function_privilege(r,'public.club_begin_checkout(uuid,integer,text,text,text)','EXECUTE') or has_function_privilege(r,'public.club_batch_summary()','EXECUTE') or has_function_privilege(r,'public.club_add_distributor(uuid,text,text)','EXECUTE') or has_function_privilege(r,'public.club_payment_summary()','EXECUTE') then raise exception 'Unexpected RPC access: %',r;end if;
  end loop;
 end;
 $acl$;
@@ -29,7 +29,7 @@ declare
 begin
  d:=public.club_add_distributor(actor,'ci-partner','CI partner');
  if not public.club_admin_action(actor,'distributor_enable',d) then raise exception 'enable failed';end if;
- b:=public.club_issue_batch(actor,d,'10k fixture batch',array(select md5('fixture-'||i)||md5('other-'||i) from generate_series(1,10000) i),null,'wholesale','EUR',30);
+ b:=public.club_issue_batch(actor,d,'10k fixture batch',array(select md5('fixture-'||g.n)||md5('other-'||g.n) from generate_series(1,10000) as g(n)),null,'wholesale','EUR',30);
  select total into n from public.club_batch_summary() where id=b;
  if n<>10000 then raise exception 'batch count %',n;end if;
  select id into c from public.club_activation_codes where code_hash=h1;
@@ -63,6 +63,7 @@ begin
  if not exists(select 1 from public.club_memberships where payment_id=order_id and status='suspended') then raise exception 'partial refund did not suspend';end if;
  if public.club_payment_event(order_id,'refund',8900,'eur',null,'pi_fixture',8900)<>'ok' then raise exception 'full refund failed';end if;
  if not exists(select 1 from public.club_memberships where payment_id=order_id and status='refunded') then raise exception 'refund did not revoke';end if;
+ if not exists(select 1 from public.club_payment_summary() where currency='eur' and confirmed_minor=8900 and refund_minor=8900 and net_minor=0) then raise exception 'payment summary mismatch';end if;
  if public.club_payment_event(order_id,'paid',8900,'eur','cs_test_fixture','pi_fixture',0)<>'ok' then raise exception 'late event failed';end if;
  if not exists(select 1 from public.club_memberships where payment_id=order_id and status='refunded') then raise exception 'late paid event resurrected benefit';end if;
  j:=public.club_begin_checkout(u6,7500,'gbp','en','https://ci-fixture.vercel.app');order_id:=(j->>'id')::uuid;

@@ -13,7 +13,7 @@ assert.ok(sql.includes("distribution_mode='manual'"));
 assert.ok(sql.trim().endsWith('commit;'));
 const payment=read('docs/club-payments-schema-test.sql');
 assert.ok(payment.includes('club_one_pending_payment'));
-assert.equal((payment.match(/create (?:or replace )?function public\./g)||[]).length,3);
+assert.equal((payment.match(/create (?:or replace )?function public\./g)||[]).length,4);
 assert.equal((payment.match(/\$\$/g)||[]).length,6);
 assert.equal((payment.match(/^commit;$/gm)||[]).length,1);
 assert.ok(payment.includes("return_origin ~ '^https://[-a-z0-9]+[.]vercel[.]app$'"));

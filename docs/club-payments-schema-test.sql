@@ -113,4 +113,17 @@ begin
 end $$;
 revoke all on function public.club_redeem_code(uuid,text) from public,anon,authenticated;
 grant execute on function public.club_redeem_code(uuid,text) to service_role;
+create function public.club_payment_summary()
+returns table(currency text,confirmed_minor bigint,refund_minor bigint,net_minor bigint,pending_minor bigint,pending_count bigint,review_count bigint)
+language sql stable security invoker set search_path='' as $report$
+ select p.currency,
+ coalesce(sum(p.amount_minor) filter(where p.state in ('paid','review','refunded','partial_refund') and p.stripe_payment_intent is not null),0),
+ coalesce(sum(p.refunded_minor),0),
+ coalesce(sum(p.amount_minor) filter(where p.state in ('paid','review','refunded','partial_refund') and p.stripe_payment_intent is not null),0)-coalesce(sum(p.refunded_minor),0),
+ coalesce(sum(p.amount_minor) filter(where p.state='pending'),0),
+ count(*) filter(where p.state='pending'),count(*) filter(where p.state in ('review','partial_refund'))
+ from public.club_payments p group by p.currency order by p.currency
+$report$;
+revoke all on function public.club_payment_summary() from public,anon,authenticated;
+grant execute on function public.club_payment_summary() to service_role;
 commit;
