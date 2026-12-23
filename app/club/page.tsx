@@ -4,6 +4,7 @@ import { ArrowRight, BedDouble, CalendarDays, Check, ChevronDown, ShieldCheck, W
 import ClubSavings from './ClubSavings';
 import metal from './ClubMetalCard.module.css';
 import { clubPrice, formatClubPrice } from './pricing';
+import {clubCheckoutEnabled} from '@/lib/club/stripe';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ const secondary='inline-flex min-h-12 items-center justify-center rounded-xl bor
 export default async function ClubPage(){
  const price=await clubPrice();
  const priceLabel=formatClubPrice(price);
+ const checkoutEnabled=clubCheckoutEnabled(price.currency);
  const money=(amount:number)=>formatClubPrice({currency:price.currency,amount});
  const unit=price.amount>=1000?1000:100;
  const example=Math.max(unit,Math.ceil(price.amount*4/unit)*unit);
@@ -43,8 +45,8 @@ export default async function ClubPage(){
       <p className="mt-4 max-w-xl text-base leading-7 text-[#536575] md:text-lg">Accédez à 10 % de réduction supplémentaire sur nos tarifs hôteliers pendant 12 mois. Une adhésion pensée pour les voyageurs qui veulent payer moins, sans compromis sur l’expérience.</p>
       <div className="mt-5 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums">{priceLabel}</span><span className="text-sm text-[#637782]">/ an</span></div>
       <p className="mt-1 text-sm text-[#637782]">Une adhésion annuelle, sans engagement de renouvellement.</p>
-      <div className="mt-5 grid gap-2 sm:flex"><button disabled className={primary}>Rejoindre le Club <ArrowRight size={17} aria-hidden="true"/></button><Link href="/club/activate" className={secondary}>Activer mon pass</Link></div>
-      <p className="mt-3 text-xs leading-5 text-[#637782]">Préversion : achats, activations et remises non disponibles.</p>
+      <div className="mt-5 grid gap-2 sm:flex">{checkoutEnabled?<Link href="/club/dashboard" className={primary}>Rejoindre le Club <ArrowRight size={17} aria-hidden="true"/></Link>:<button disabled className={primary}>Rejoindre le Club <ArrowRight size={17} aria-hidden="true"/></button>}<Link href="/club/activate" className={secondary}>Activer mon pass</Link></div>
+      <p className="mt-3 text-xs leading-5 text-[#637782]">Préversion : aucun paiement réel ni remise hôtelière réelle.</p>
     </div>
     <div className={metal.stage}>
       <div className={metal.card} aria-label="Carte Bosphoras Club, illustration du programme membre">
@@ -99,8 +101,8 @@ export default async function ClubPage(){
    {faq.map(([q,a])=><details key={q} className="group border-b border-[#e2e9ee] py-4"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold sm:text-base">{q}<ChevronDown size={19} className="shrink-0 text-[#637782] transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="mt-3 max-w-3xl text-sm leading-6 text-[#637782]">{a}</p></details>)}
   </section>
   <section className="bg-[#FAF8F9] px-5 py-10 sm:px-8">
-   <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-2xl border border-[#e2e9ee] bg-white p-5 sm:p-7 md:flex-row md:items-center md:justify-between"><div><h2 className="text-xl font-bold">Une adhésion, toute une année pour économiser.</h2><p className="mt-2 text-sm text-[#637782]">{priceLabel} / an · Sans renouvellement automatique</p></div><div className="flex shrink-0 flex-col gap-2 sm:flex-row"><button disabled className={primary}>Rejoindre le Club</button><Link href="/club/activate" className={secondary}>Activer mon pass</Link></div></div>
-   <p className="mx-auto mt-3 max-w-5xl text-xs leading-5 text-[#637782]">Programme en préparation. Conditions et éventuelles exclusions tarifaires à confirmer avant la commercialisation. Aucun paiement ni avantage réel disponible sur cette préversion.</p>
+   <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-2xl border border-[#e2e9ee] bg-white p-5 sm:p-7 md:flex-row md:items-center md:justify-between"><div><h2 className="text-xl font-bold">Une adhésion, toute une année pour économiser.</h2><p className="mt-2 text-sm text-[#637782]">{priceLabel} / an · Sans renouvellement automatique</p></div><div className="flex shrink-0 flex-col gap-2 sm:flex-row">{checkoutEnabled?<Link href="/club/dashboard" className={primary}>Rejoindre le Club</Link>:<button disabled className={primary}>Rejoindre le Club</button>}<Link href="/club/activate" className={secondary}>Activer mon pass</Link></div></div>
+   <p className="mx-auto mt-3 max-w-5xl text-xs leading-5 text-[#637782]">Programme en préparation. Conditions et éventuelles exclusions tarifaires à confirmer avant la commercialisation. Aucun paiement réel ni avantage réel disponible sur cette préversion.</p>
   </section>
  </main>;
 }
