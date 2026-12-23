@@ -43,11 +43,11 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
       <p className="mt-4 max-w-xl text-base leading-7 text-[#536575] md:text-lg">{t.intro}</p>
       <div className="mt-5 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums">{priceLabel}</span><span className="text-sm text-[#637782]">{t.year}</span></div>
       <p className="mt-1 text-sm text-[#637782]">{t.renewal}</p>
-      <div className="mt-5 grid gap-2 sm:flex">{checkoutEnabled?<Link href={clubHref("/club/dashboard",locale)} className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></Link>:<button disabled className={primary}>Rejoindre le Club <ArrowRight size={17} aria-hidden="true"/></button>}<Link href={clubHref("/club/activate",locale)} className={secondary}>{t.activate}</Link></div>
+      <div className="mt-5 grid gap-2 sm:flex">{checkoutEnabled?<Link href={clubHref("/club/dashboard",locale)} className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></Link>:<button disabled className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></button>}<Link href={clubHref("/club/activate",locale)} className={secondary}>{t.activate}</Link></div>
       <p className="mt-3 text-xs leading-5 text-[#637782]">{t.preview}</p>
     </div>
     <div className={metal.stage}>
-      <div className={metal.card} aria-label={t.cardAlt}>
+      <div className={metal.card} dir="ltr" aria-label={t.cardAlt}>
         <div className={metal.grain} aria-hidden="true"/>
         <div className={metal.reflection} aria-hidden="true"/>
         <div className={metal.edge} aria-hidden="true"/>
@@ -88,7 +88,7 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
   <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-14">
    <h2 className="mb-5 text-2xl font-bold tracking-tight sm:text-3xl">{t.compare}</h2>
    <div className="overflow-hidden rounded-2xl border border-[#e2e9ee]">
-    <table className="w-full table-fixed text-left text-xs sm:text-sm">
+    <table className="w-full table-fixed text-start text-xs sm:text-sm">
      <thead><tr className="bg-[#FAF8F9]"><th className="w-[46%] p-3 sm:p-5">{t.advantages}</th><th className="p-3 text-center sm:p-5">{t.standard}</th><th className="bg-[#FFF2F6] p-3 text-center text-[#BF0D51] sm:p-5">Club</th></tr></thead>
      <tbody>{[[t.booking,true,true],[t.account,true,true],[t.extra,false,'10 %'],[t.savings,false,true]].map(([label,standard,club])=><tr key={String(label)} className="border-t border-[#e2e9ee]"><th scope="row" className="p-3 font-medium sm:p-5">{label}</th>{[standard,club].map((value,i)=><td key={i} className={'p-3 text-center sm:p-5 '+(i?'bg-[#FFF7FA] font-bold text-[#BF0D51]':'text-[#637782]')}>{value===true?<Check size={18} className="mx-auto" aria-label={t.yes}/>:value===false?<span aria-label={t.no}>—</span>:value}</td>)}</tr>)}<tr className="border-t border-[#e2e9ee]"><th className="p-3 font-bold sm:p-5">{t.annual}</th><td className="p-3 text-center font-semibold sm:p-5">{t.free}</td><td className="break-words bg-[#FFF2F6] p-3 text-center font-bold text-[#BF0D51] sm:p-5">{priceLabel}</td></tr></tbody>
     </table>

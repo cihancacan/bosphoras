@@ -24,7 +24,7 @@ export default function ClubSavings({amount,currency,locale}:{amount:number;curr
     <div className="flex flex-col justify-center">
      <label htmlFor="club-budget" className="text-sm font-semibold">{t.budget}</label>
      <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#dde6eb] bg-[#f8fafb] px-4 py-3"><input id="club-budget" type="number" inputMode="decimal" min={0} max={limit} step={1} value={budget} onChange={e=>set(Number(e.target.value))} className="min-w-0 flex-1 bg-transparent text-2xl font-bold tabular-nums focus-visible:outline-[#BF0D51]"/><span className="text-sm text-[#637782]">{currency}</span></div>
-     <input aria-label="Budget hôtelier annuel" type="range" min={0} max={limit} step={step} value={budget} onChange={e=>set(Number(e.target.value))} className="mt-5 h-6 w-full cursor-pointer accent-[#BF0D51]"/>
+     <input aria-label={t.budget} type="range" min={0} max={limit} step={step} value={budget} onChange={e=>set(Number(e.target.value))} className="mt-5 h-6 w-full cursor-pointer accent-[#BF0D51]"/>
      <div className="mt-1 flex justify-between gap-2 text-xs text-[#637782]"><span>{money.format(0)}</span><span>{money.format(limit)}</span></div>
      <div className="mt-4 flex flex-wrap gap-2">{[10,25,50].map(multiplier=>{const v=Math.ceil(amount*multiplier/step)*step;return <button type="button" key={multiplier} onClick={()=>set(v)} aria-pressed={budget===v} className={'rounded-lg border px-3 py-2 text-xs font-semibold '+(budget===v?'border-[#BF0D51] bg-[#FFF2F6] text-[#BF0D51]':'border-[#e2e9ee] text-[#536575] hover:bg-[#FAF8F9]')}>{money.format(v)}</button>})}</div>
      <p className="mt-4 text-sm leading-6 text-[#536575]">{t.breakBefore} <strong>{money.format(breakEven)}</strong> {t.breakAfter}</p>
