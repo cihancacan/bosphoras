@@ -28,8 +28,8 @@ export async function clubPrice(): Promise<ClubPrice> {
   return { currency, amount };
 }
 
-export function formatClubPrice(price: ClubPrice) {
-  return new Intl.NumberFormat('fr-FR', {
+export function formatClubPrice(price: ClubPrice, locale='fr-FR') {
+  return new Intl.NumberFormat(locale, {
     style:'currency',currency:price.currency,currencyDisplay:'symbol',
     minimumFractionDigits:0,maximumFractionDigits:0,
   }).format(price.amount);
