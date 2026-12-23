@@ -17,7 +17,7 @@ export async function GET(request:Request){
  const {db}=ctx;
  const [d,b,c,m,p,a]=await Promise.all([
  db.from('club_distributors').select('id,name,slug,enabled').order('name'),
- db.from('club_activation_batches').select('id,label,distributor_id,created_at').order('created_at',{ascending:false}).limit(100),
+ db.rpc('club_batch_summary'),
  db.from('club_activation_codes').select('id,batch_id,distributor_id,status,expires_at,redeemed_at').order('created_at',{ascending:false}).limit(100),
  db.from('club_memberships').select('id,user_id,status,starts_at,ends_at').order('created_at',{ascending:false}).limit(100),
  db.from('club_profiles').select('user_id,member_number,created_at').order('created_at',{ascending:false}).limit(100),
@@ -42,14 +42,20 @@ export async function POST(request:Request){
  const body=JSON.parse(raw);if(!body||typeof body!=='object')return json({error:'invalid'},400);
  const {db,user,hmac}=ctx;
  if(body.action==='issue'){
- const {distributor,label,count}=body;
- if(typeof distributor!=='string'||!uuid.test(distributor)||typeof label!=='string'||!label.trim()||label.length>100||!Number.isInteger(count)||count<1||count>100)return json({error:'invalid'},400);
+ const {distributor,label,count,mode,currency,unitPrice}=body;
+ if(typeof distributor!=='string'||!uuid.test(distributor)||typeof label!=='string'||!label.trim()||label.length>100||!Number.isInteger(count)||count<1||count>10000||!['manual','wholesale'].includes(mode)||!(currency===null||typeof currency==='string'&&/^[A-Z]{3}$/.test(currency))||!(unitPrice===null||typeof unitPrice==='number'&&Number.isFinite(unitPrice)&&unitPrice>=0&&unitPrice<=100000000)||((currency===null)!==(unitPrice===null))||(mode==='wholesale'&&unitPrice===null))return json({error:'invalid'},400);
  const codes=Array.from({length:count},()=>randomBytes(16).toString('hex').toUpperCase());
- const {data,error}=await db.rpc('club_issue_batch',{p_actor:user.id,p_distributor:distributor,p_label:label.trim(),p_hashes:codes.map(code=>clubCodeHash(code,hmac)),p_expires:null});
+ const {data,error}=await db.rpc('club_issue_batch',{p_actor:user.id,p_distributor:distributor,p_label:label.trim(),p_hashes:codes.map(code=>clubCodeHash(code,hmac)),p_expires:null,p_mode:mode,p_currency:currency,p_price:unitPrice});
  if(error||!data)return json({error:'unavailable'},503);
  return json({batchId:data,codes});
  }
- if(!['code_ready','code_revoke','membership_suspend','distributor_enable','distributor_disable'].includes(body.action)||typeof body.id!=='string'||!uuid.test(body.id))return json({error:'invalid'},400);
+ if(body.action==='add_distributor'){
+ const {slug,name}=body;
+ if(typeof slug!=='string'||!/^[a-z0-9-]{1,60}$/.test(slug)||typeof name!=='string'||!name.trim()||name.length>100)return json({error:'invalid'},400);
+ const {data,error}=await db.rpc('club_add_distributor',{p_actor:user.id,p_slug:slug,p_name:name.trim()});
+ return error||!data?json({error:'conflict'},409):json({ok:true});
+ }
+ if(!['batch_release','batch_revoke','code_ready','code_revoke','membership_suspend','distributor_enable','distributor_disable'].includes(body.action)||typeof body.id!=='string'||!uuid.test(body.id))return json({error:'invalid'},400);
  const {data,error}=await db.rpc('club_admin_action',{p_actor:user.id,p_action:body.action,p_id:body.id});
  if(error)return json({error:'unavailable'},503);
  return data===true?json({ok:true}):json({error:'conflict'},409);
