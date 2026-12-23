@@ -1,58 +1,58 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Header, Footer } from '@/components/travel/TravelPages';
 import ClubSavings from './ClubSavings';
 
 export const metadata: Metadata = {
   title: 'Bosphoras Club™ | Voyagez plus. Dépensez moins.',
-  description: 'Découvrez le projet de programme annuel Bosphoras Club.',
+  description: 'Découvrez le programme annuel Bosphoras Club.',
   robots: { index: false, follow: false },
 };
 
 const features = [
  ['Accès aux réservations','Oui','Oui'],
  ['Compte personnel','Oui','Oui'],
- ['Réduction hôtelière éligible','—','10 %'],
+ ['Réduction sur les hôtels éligibles','—','10 %'],
  ['Carte numérique','—','Oui'],
  ['Suivi des économies','—','Oui'],
  ['Tarif annuel','Gratuit','49,99 €'],
 ];
 const faq = [
- ['Comment fonctionne le Club ?', 'Le projet prévoit une adhésion de douze mois, à partir de son activation. La remise cible est de 10 % sur les réservations hôtelières éligibles.'],
- ['Y a-t-il un renouvellement automatique ?', 'Non. Le renouvellement sera manuel.'],
- ['Puis-je activer un pass acheté chez un partenaire ?', 'Un code individuel devra être validé puis associé à votre compte Bosphoras. Les partenaires ne sont pas encore activés dans cette préversion.'],
- ['La remise s’applique-t-elle aux vols ?', 'Non. Elle concerne uniquement les hôtels éligibles.'],
- ['Puis-je acheter dès maintenant ?', 'Non. Les paiements et activations ne sont pas ouverts dans cette préversion. Les conditions définitives seront disponibles avant toute commercialisation.'],
+ ['Comment fonctionne le Club ?', 'Le projet prévoit une adhésion de douze mois à partir de son activation, avec une remise de 10 % sur les réservations hôtelières éligibles.'],
+ ['Y a-t-il un renouvellement automatique ?', 'Non, le renouvellement sera manuel.'],
+ ['Puis-je activer un pass acheté chez un partenaire ?', 'Après validation, le code individuel sera associé à votre compte Bosphoras.'],
+ ['La remise s’applique-t-elle aux vols ?', 'Non, seuls les hôtels éligibles sont concernés.'],
+ ['Puis-je acheter dès maintenant ?', 'Non. Les paiements et activations ne sont pas ouverts dans cette préversion.'],
 ];
 
 export default function ClubPage() {
- return <div lang="fr"><Header locale="fr" slug="club" limitedLocales />
- <main data-preserve-editorial className="bg-[#f7f5f0] text-[#171717]">
-  <div className="bg-[#24211d] px-4 py-3 text-center text-xs tracking-wide text-[#eadac0]">PRÉVERSION — aucune vente, activation ou remise réelle disponible</div>
-  <section className="relative overflow-hidden bg-[#111111] text-white">
-   <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-25" style={{backgroundImage:'url(/images/travel/bodrum-premium/mandarin-oriental/mandarin-infinity-pool-v2.webp)'}} />
-   <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 py-20 md:grid-cols-2 md:py-28">
-    <div><p className="mb-6 text-xs uppercase tracking-[0.34em] text-[#dbc39b]">Bosphoras Club™</p>
-      <h1 className="font-serif text-5xl leading-[1.08] md:text-7xl">Voyagez plus.<br/>Dépensez moins.</h1>
-      <p className="mt-6 max-w-md text-lg leading-relaxed text-stone-200">Le projet de Club privé : 10 % de réduction sur les réservations d’hôtels éligibles pendant 12 mois.</p>
-      <p className="mt-8 text-4xl font-light">49,99 € <span className="text-base text-stone-300">/ an</span></p>
-      <div className="mt-8 flex flex-wrap gap-3">
-       <button disabled className="rounded-full bg-[#dbc39b] px-6 py-3 font-medium text-black opacity-70">Rejoindre le Club</button>
-       <Link href="/club/activate" className="rounded-full border border-[#dbc39b] px-6 py-3 text-[#eadac0]">Activer mon pass</Link>
-      </div><p className="mt-4 text-xs text-stone-300">Prix de lancement envisagé · Sans renouvellement automatique</p>
+ return <main data-preserve-editorial className="bg-white text-[#172c3c]">
+  <section className="relative isolate overflow-hidden bg-[#172c3c] text-white">
+   <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center" style={{backgroundImage:'linear-gradient(90deg,rgba(14,30,42,.88),rgba(14,30,42,.52)),url(/images/travel/bodrum-premium/mandarin-oriental/mandarin-infinity-pool-v2.webp)'}} />
+   <div className="mx-auto grid max-w-7xl items-center gap-9 px-5 py-10 sm:px-8 md:grid-cols-2 md:gap-16 md:py-16">
+    <div>
+      <h1 className="text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-[2.5rem] md:text-[3.3rem]">Bosphoras Club™</h1>
+      <p className="mt-3 max-w-lg text-base leading-7 sm:text-lg">Voyagez plus, dépensez moins. Profitez de <strong className="text-[#FFD5E5]">10 % de réduction</strong> sur les réservations d’hôtels éligibles pendant 12 mois.</p>
+      <p className="mt-6 text-3xl font-bold">49,99 € <span className="text-base font-medium">/ an</span></p>
+      <p className="mt-2 text-sm text-white/90">Sans renouvellement automatique.</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+       <button disabled className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed">Rejoindre le Club</button>
+       <Link href="/club/activate" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white bg-white px-6 py-3 text-sm font-semibold text-[#172c3c] hover:bg-[#FFF2F6]">Activer mon pass</Link>
+      </div>
+      <p className="mt-3 text-xs text-white/90">Préversion : les achats, activations et remises ne sont pas encore disponibles.</p>
     </div>
-    <div className="mx-auto w-full max-w-[440px]">
-     <div aria-label="Exemple de carte, non valide" className="relative aspect-[1.586] overflow-hidden rounded-2xl border border-[#998366] bg-gradient-to-br from-[#37332d] via-[#141414] to-black p-7 shadow-2xl sm:p-9">
-      <div className="flex items-start justify-between"><div className="text-sm tracking-[0.24em] text-[#e5cda7]">BOSPHORAS</div><span className="text-[10px] tracking-[0.2em] text-[#d9c39f]">CLUB™</span></div>
-      <div className="absolute bottom-7 left-7 right-7 sm:bottom-9 sm:left-9 sm:right-9"><p className="mb-2 text-xs uppercase tracking-widest text-stone-400">Carte de démonstration</p><p className="text-xl tracking-widest text-[#eadac0]">NOM DU MEMBRE</p><div className="mt-4 flex justify-between text-xs tracking-widest text-[#dbc39b]"><span>•••• •••• ••••</span><span>MM / AAAA</span></div></div>
-     </div><p className="mt-4 text-center text-xs text-stone-300">Illustration de la future carte numérique</p>
+    <div className="mx-auto w-full max-w-[420px]">
+     <div aria-label="Exemple de carte, non valide" className="relative aspect-[1.586] overflow-hidden rounded-2xl border border-[#FFD5E5]/40 bg-[#172c3c] p-6 shadow-[0_18px_55px_rgba(20,49,70,0.28)] sm:p-8">
+      <div aria-hidden="true" className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#BF0D51]/30 blur-3xl"/>
+      <div className="relative flex items-start justify-between"><div className="text-xl font-semibold">Bosphoras<span className="text-[#FFD5E5]">.</span></div><span className="text-sm font-semibold text-[#FFD5E5]">Club™</span></div>
+      <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8"><p className="text-xs text-white/70">Membre</p><p className="mt-1 text-lg font-semibold text-white">Nom du membre</p><div className="mt-4 flex justify-between text-sm text-[#FFD5E5]"><span>•••• •••• ••••</span><span>MM / AAAA</span></div></div>
+     </div><p className="mt-3 text-center text-xs text-white/85">Exemple de carte numérique</p>
     </div>
    </div>
   </section>
   <ClubSavings />
-  <section className="mx-auto max-w-4xl px-6 py-16"><h2 className="mb-8 text-center font-serif text-4xl">Deux façons de voyager</h2>
-   <div className="overflow-x-auto rounded-2xl border border-[#ded6c8] bg-white"><table className="w-full text-left text-sm"><thead className="bg-[#181818] text-white"><tr><th className="p-4">Avantages prévus</th><th className="p-4">Standard</th><th className="p-4 text-[#dbc39b]">Club</th></tr></thead><tbody>{features.map(([label,standard,club])=><tr key={label} className="border-b border-stone-100"><th scope="row" className="p-4 font-medium">{label}</th><td className="p-4">{standard}</td><td className="p-4 font-semibold">{club}</td></tr>)}</tbody></table></div>
+  <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-14"><h2 className="mb-6 text-2xl font-bold sm:text-3xl">Les avantages du Club</h2>
+   <div className="overflow-x-auto rounded-xl border border-[#e2e9ee] bg-white"><table className="w-full text-left text-sm"><thead className="bg-[#FAF8F9]"><tr><th className="p-4">Avantages</th><th className="p-4">Standard</th><th className="p-4 text-[#BF0D51]">Club</th></tr></thead><tbody>{features.map(([label,standard,club])=><tr key={label} className="border-t border-[#e2e9ee]"><th scope="row" className="p-4 font-medium">{label}</th><td className="p-4">{standard}</td><td className="p-4 font-semibold text-[#BF0D51]">{club}</td></tr>)}</tbody></table></div>
   </section>
-  <section className="mx-auto max-w-3xl px-6 pb-20"><h2 className="mb-8 font-serif text-4xl">Questions fréquentes</h2>{faq.map(([q,a])=><details key={q} className="border-b border-[#ded6c8] py-5"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-3 text-sm leading-relaxed text-stone-600">{a}</p></details>)}<p className="mt-8 text-xs text-stone-600">Conditions commerciales en cours de validation. Aucun engagement ni paiement possible sur cette page de test.</p></section>
- </main><Footer locale="fr" /></div>;
+  <section className="mx-auto max-w-5xl px-5 pb-14 sm:px-8"><h2 className="mb-4 text-2xl font-bold sm:text-3xl">Questions fréquentes</h2>{faq.map(([q,a])=><details key={q} className="border-b border-[#e2e9ee] py-4"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-3 text-sm leading-relaxed text-[#637782]">{a}</p></details>)}<p className="mt-5 text-xs text-[#637782]">Conditions commerciales en cours de validation. Aucun engagement ni paiement possible sur cette page de test.</p></section>
+ </main>;
 }
