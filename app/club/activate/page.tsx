@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+export const metadata: Metadata = {title:'Activer mon pass | Bosphoras Club', robots:{index:false,follow:false}};
+export default function Page(){return <main className="min-h-screen bg-[#f7f5f0] px-6 py-24 text-[#171717]"><div className="mx-auto max-w-md rounded-3xl border border-stone-300 bg-white p-8"><p className="text-xs tracking-[0.2em]">BOSPHORAS CLUB™</p><h1 className="mt-5 font-serif text-4xl">Activer mon pass</h1><p className="mt-5 leading-relaxed">Cette préversion ne valide aucun code. L’activation sera ouverte après les tests du système d’adhésion et de la vérification des distributeurs.</p><Link href="/club" className="mt-8 inline-block rounded-full bg-[#171717] px-6 py-3 text-white">Retour au Club</Link></div></main>;}
