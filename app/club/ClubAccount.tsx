@@ -54,7 +54,7 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
  }
  async function buy(){
   if(!session||!checkout||busy)return;setBusy(true);setMessage('');
-  try{const r=await fetch('/api/club/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({amount:checkout.amount,currency:checkout.currency})});const d=await r.json();if(r.ok&&typeof d.url==='string'&&new URL(d.url).hostname==='checkout.stripe.com'){window.location.assign(d.url);return;}setMessage(d.error==='price_changed'?t.priceChanged:d.error==='checkout_expired'?t.checkoutExpired:d.error==='pending_review'?t.pendingReview:errors[d.error]||errors.unavailable);}catch{setMessage(errors.unavailable);}finally{setBusy(false);}
+  try{const r=await fetch('/api/club/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({amount:checkout.amount,currency:checkout.currency,locale})});const d=await r.json();if(r.ok&&typeof d.url==='string'&&new URL(d.url).hostname==='checkout.stripe.com'){window.location.assign(d.url);return;}setMessage(d.error==='price_changed'?t.priceChanged:d.error==='checkout_expired'?t.checkoutExpired:d.error==='pending_review'?t.pendingReview:errors[d.error]||errors.unavailable);}catch{setMessage(errors.unavailable);}finally{setBusy(false);}
  }
  const title=activate?c.activate:c.dashboard;
  return <main className="min-h-[65vh] bg-[#FAF8F9] px-5 py-10 text-[#172c3c] md:py-16"><div className="mx-auto max-w-lg rounded-2xl border border-[#e2e9ee] bg-white p-6 sm:p-8">

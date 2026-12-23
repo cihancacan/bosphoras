@@ -12,10 +12,11 @@ export async function POST(request:Request){
  if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'invalid'},400);
  const raw=await request.text();if(raw.length>512)return json({error:'invalid'},400);
  const quote=JSON.parse(raw);const price=await clubPrice();
+ const locale=typeof quote?.locale==='string'&&['fr','en','tr','ar','ru','de','es','it','pt','zh'].includes(quote.locale)?quote.locale:'fr';
  if(quote?.amount!==price.amount||quote?.currency!==price.currency)return json({error:'price_changed'},409);
  const amount=clubAmountMinor(price.amount,price.currency);if(amount===null)return json({error:'currency_unavailable'},409);
  const {db,user}=ctx;const currency=price.currency.toLowerCase();
- const {data:order,error}=await db.rpc('club_begin_checkout',{p_user:user.id,p_amount:amount,p_currency:currency});
+ const {data:order,error}=await db.rpc('club_begin_checkout',{p_user:user.id,p_amount:amount,p_currency:currency,p_locale:locale,p_origin:pay.origin});
  if(error||!order)return json({error:'unavailable'},503);
  if(order.error)return json({error:order.error},409);
  let session;
@@ -30,7 +31,7 @@ export async function POST(request:Request){
    line_items:[{quantity:1,price_data:{currency,unit_amount:amount,product_data:{name:'Bosphoras Club — 12 mois'}}}],
    metadata:{club_order_id:order.id,club_environment:'preview'},
    payment_intent_data:{metadata:{club_order_id:order.id,club_environment:'preview'}},
-   success_url:pay.origin+'/club/dashboard?payment=return',cancel_url:pay.origin+'/club/dashboard?payment=cancel',
+   success_url:order.return_origin+'/club/dashboard?payment=return&lang='+order.locale,cancel_url:order.return_origin+'/club/dashboard?payment=cancel&lang='+order.locale,
    expires_at:created+3600,allow_promotion_codes:false
   },{idempotencyKey:'club-preview-'+order.id});
  }
