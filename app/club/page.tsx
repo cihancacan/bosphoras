@@ -40,24 +40,27 @@ export default async function ClubPage(){
     <div>
       <h1 className="text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-5xl">Bosphoras Club™</h1>
       <p className="mt-4 text-[clamp(29px,7vw,49px)] font-bold leading-[1.12] tracking-[-0.04em]">Des prix déjà bas.<br/><span className="text-[#BF0D51]">10 % de moins.</span></p>
-      <p className="mt-4 max-w-xl text-base leading-7 text-[#536575] md:text-lg">BosAlgo™ recherche les tarifs les plus avantageux. Le Club vous permet d’économiser 10 % supplémentaires sur nos prix hôteliers pendant 12 mois.</p>
+      <p className="mt-4 max-w-xl text-base leading-7 text-[#536575] md:text-lg">Accédez à 10 % de réduction supplémentaire sur nos tarifs hôteliers pendant 12 mois. Une adhésion pensée pour les voyageurs qui veulent payer moins, sans compromis sur l’expérience.</p>
       <div className="mt-5 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums">{priceLabel}</span><span className="text-sm text-[#637782]">/ an</span></div>
-      <p className="mt-1 text-sm text-[#637782]">Paiement unique, sans renouvellement automatique.</p>
+      <p className="mt-1 text-sm text-[#637782]">Une adhésion annuelle, sans engagement de renouvellement.</p>
       <div className="mt-5 grid gap-2 sm:flex"><button disabled className={primary}>Rejoindre le Club <ArrowRight size={17} aria-hidden="true"/></button><Link href="/club/activate" className={secondary}>Activer mon pass</Link></div>
       <p className="mt-3 text-xs leading-5 text-[#637782]">Préversion : achats, activations et remises non disponibles.</p>
     </div>
     <div className={metal.stage}>
-      <div className={metal.card} aria-label="Carte de membre Bosphoras Club, modèle de démonstration">
+      <div className={metal.card} aria-label="Carte Bosphoras Club, illustration du programme membre">
         <div className={metal.grain} aria-hidden="true"/>
         <div className={metal.reflection} aria-hidden="true"/>
-        <svg aria-hidden="true" className={metal.engraving} viewBox="0 0 480 304" preserveAspectRatio="xMidYMid slice" fill="none">
-          {Array.from({length:15},(_,i)=><path key={i} d={`M ${260+i*8} -40 C ${90+i*14} 75, ${510-i*9} 155, ${455-i*7} 344`} stroke="currentColor" strokeWidth=".6"/>)}
-          <path d="M 279 126 C 315 78 344 86 372 126 S 432 174 457 126 S 430 79 400 126 S 315 173 279 126 Z" stroke="currentColor" strokeWidth="1.2" opacity=".45"/>
+        <div className={metal.edge} aria-hidden="true"/>
+        <svg aria-hidden="true" className={metal.engraving} viewBox="0 0 500 315" fill="none">
+          <g opacity=".65">
+            {Array.from({length:9},(_,i)=><ellipse key={i} cx="425" cy="142" rx={72+i*12} ry={105+i*14} transform="rotate(-38 425 142)" stroke="currentColor" strokeWidth=".55"/>)}
+          </g>
         </svg>
-        <div className={metal.brand}>BOSPHORAS<span className={metal.trademark}>™</span><span className={metal.brandRule}/><span className={metal.club}>CLUB</span></div>
-        <div className={metal.bottom}><div><span className={metal.label}>MEMBER</span><span className={metal.name}>NOM DU MEMBRE</span></div><div className={metal.valid}><span className={metal.label}>VALID UNTIL</span><span className={metal.date}>MM/AAAA</span></div></div>
+        <div className={metal.brand}>BOSPHORAS<span className={metal.trademark}>™</span><span className={metal.club}>CLUB</span></div>
+        <span className={metal.mark} aria-hidden="true"/>
+        <div className={metal.bottom}><div><span className={metal.status}>PRIVATE MEMBER</span></div><div className={metal.symbol} aria-hidden="true">B</div></div>
       </div>
-      <p className={metal.caption}>Carte membre numérique · Illustration</p>
+      <p className={metal.caption}>Illustration de la carte membre</p>
     </div>
    </div>
   </section>
