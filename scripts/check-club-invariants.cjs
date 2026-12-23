@@ -34,3 +34,7 @@ assert.equal(new Set(hashes).size,10000);
 assert.ok(hashes.every(h=>/^[a-f0-9]{64}$/.test(h)));
 assert.equal(('code\n'+codes.join('\n')+'\n').trim().split('\n').length,10001);
 console.log('Club static boundary checks and 10,000 random-code / CSV generation passed (database not tested)');
+
+assert.ok(read('lib/club/server.ts').includes("CLUB_TEST_SHARED_PROPERTY_DESK!=='true'"));
+assert.ok(read('lib/club/server.ts').includes('!c.allowedIds.includes(data.user.id.toLowerCase())'));
+assert.ok(read('app/club/ClubAccount.tsx').includes('config.signupAllowed&&'));

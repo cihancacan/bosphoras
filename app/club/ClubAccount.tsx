@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {clubCopy,clubHref} from './copy';
 import {clubAccountCopy} from './accountCopy';
-type Config={url:string;publishableKey:string};
+type Config={url:string;publishableKey:string;signupAllowed:boolean};
 type Member={email:string;memberNumber:string;status:string;startsAt:string|null;endsAt:string|null};
 const button='inline-flex min-h-12 items-center justify-center rounded-xl bg-[#BF0D51] px-5 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43] disabled:opacity-50';
 const field='w-full rounded-xl border border-[#dde6eb] bg-white px-4 py-3 text-base focus-visible:outline-[#BF0D51]';
@@ -41,7 +41,7 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
   e.preventDefault();if(!client)return;
   setBusy(true);setMessage('');
   try{
-   if(signup){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref('/club/dashboard',locale)}});
+   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref('/club/dashboard',locale)}});
     setMessage(error?t.signupError:t.confirmEmail);}
    else{const {error}=await client.auth.signInWithPassword({email:email.trim(),password});if(error)setMessage(t.loginError);}
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
@@ -63,7 +63,7 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
  <p className="text-sm text-[#637782]">{t.testOnly}</p>
  <label className="block text-sm font-semibold">{t.email}<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className={field+' mt-2'}/></label>
  <label className="block text-sm font-semibold">{t.password}<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={12} value={password} onChange={e=>setPassword(e.target.value)} className={field+' mt-2'}/></label>
- <button disabled={busy} className={button+' w-full'}>{signup?t.create:t.signIn}</button><button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>
+ <button disabled={busy} className={button+' w-full'}>{signup?t.create:t.signIn}</button>{config.signupAllowed&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>}
  </form>:<div className="mt-6 space-y-5">
  {member&&<div className="rounded-xl bg-[#FAF8F9] p-4"><p className="text-xs text-[#637782]">{t.status}</p><p className="mt-1 text-xl font-bold text-[#BF0D51]">{labels[member.status]||t.unavailable}</p><p className="mt-3 break-words text-sm">{member.email}</p>{member.endsAt&&<p className="mt-2 text-sm text-[#637782]">{t.expires} : {new Date(member.endsAt).toLocaleDateString(locale)}</p>}{member.startsAt&&<p className="mt-1 text-sm text-[#637782]">{t.starts} : {new Date(member.startsAt).toLocaleDateString(locale)}</p>}<p className="mt-3 break-all text-xs text-[#637782]">{t.number} : {member.memberNumber}</p></div>}
  {!activate&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{t.payInfo}</p><button type="button" disabled={busy} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{t.pay}</button></div>}
