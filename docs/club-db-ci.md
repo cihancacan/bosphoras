@@ -1,0 +1,2 @@
+# Club database CI
+This workflow uses a disposable PostgreSQL 17 service with a minimal synthetic auth.users table and test roles. It is not connected to Supabase, Stripe or Nuitée. It verifies SQL parsing and execution, access grants and RLS flags, 10,000-code issuance/release/revocation, reuse prevention, expiry, payment idempotency, refunds and a two-client redemption race. It does not verify Supabase Auth/PostgREST behavior, real Stripe signature transport, hotel discounts or real load beyond the tested batch and race. No customer or actual activation data.

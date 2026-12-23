@@ -1,0 +1,52 @@
+name: Club database verification
+on:
+  push:
+    branches: [feature/bosphoras-club-preview-20261223]
+    paths:
+      - 'docs/club-*-schema-test.sql'
+      - 'docs/club-schema-test.sql'
+      - 'scripts/club-db-test/**'
+      - '.github/workflows/club-db-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_ci_fixture_only
+          POSTGRES_DB: club_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d club_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local_ci_fixture_only
+      PGDATABASE: club_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify temporary database identity
+        run: |
+          test "$PGHOST" = 127.0.0.1
+          test "$PGDATABASE" = club_ci
+          psql -X -v ON_ERROR_STOP=1 -f scripts/club-db-test/bootstrap.sql
+      - name: Apply all reviewed Club schemas
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f docs/club-schema-test.sql
+          psql -X -v ON_ERROR_STOP=1 -f docs/club-admin-schema-test.sql
+          psql -X -v ON_ERROR_STOP=1 -f docs/club-payments-schema-test.sql
+      - name: Test wholesale, access control, membership and payment transitions
+        run: psql -X -v ON_ERROR_STOP=1 -f scripts/club-db-test/scenarios.sql
+      - name: Test concurrent code redemption
+        run: bash scripts/club-db-test/race.sh
