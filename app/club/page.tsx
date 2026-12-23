@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, BedDouble, CalendarDays, Check, ChevronDown, CreditCard, ShieldCheck, Wallet } from 'lucide-react';
+import { ArrowRight, BedDouble, CalendarDays, Check, ChevronDown, ShieldCheck, Wallet } from 'lucide-react';
 import ClubSavings from './ClubSavings';
+import metal from './ClubMetalCard.module.css';
 import { clubPrice, formatClubPrice } from './pricing';
 
 export const dynamic = 'force-dynamic';
@@ -45,18 +46,18 @@ export default async function ClubPage(){
       <div className="mt-5 grid gap-2 sm:flex"><button disabled className={primary}>Rejoindre le Club <ArrowRight size={17} aria-hidden="true"/></button><Link href="/club/activate" className={secondary}>Activer mon pass</Link></div>
       <p className="mt-3 text-xs leading-5 text-[#637782]">Préversion : achats, activations et remises non disponibles.</p>
     </div>
-    <div className="relative isolate flex min-h-[290px] items-end justify-center overflow-hidden rounded-2xl bg-[#172c3c] px-5 pb-6 pt-12 sm:min-h-[365px] md:min-h-[430px]">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center" style={{backgroundImage:'linear-gradient(180deg,rgba(12,27,40,.03),rgba(12,27,40,.28) 45%,rgba(12,27,40,.65)),url(/images/travel/bodrum-premium/mandarin-oriental/mandarin-infinity-pool-v2.webp)'}}/>
-      <div className="w-full max-w-[365px]">
-       <div aria-label="Exemple de carte membre non valide" className="relative aspect-[1.586] overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-br from-[#233d4b] via-[#172c3c] to-[#172c3c] p-5 text-white shadow-[0_22px_55px_rgba(8,24,35,.42)] sm:p-7">
-        <div aria-hidden="true" className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#BF0D51]/55 blur-3xl"/>
-        <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10"/>
-        <div aria-hidden="true" className="absolute -right-12 -top-12 h-64 w-64 rounded-full border border-white/10"/>
-        <div className="relative flex items-center justify-between"><span className="text-xl font-semibold tracking-tight">Bosphoras<span className="text-[#FFD5E5]">.</span></span><span className="text-sm font-semibold text-[#FFD5E5]">Club™</span></div>
-        <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7"><CreditCard size={26} strokeWidth={1.2} aria-hidden="true" className="mb-3 text-[#FFD5E5]"/><p className="text-base font-semibold">Nom du membre</p><div className="mt-2 flex justify-between gap-2 text-xs text-[#FFD5E5] sm:text-sm"><span>•••• •••• ••••</span><span>MM / AAAA</span></div></div>
-       </div>
-       <p className="mt-3 text-center text-xs text-white">Illustration de la carte membre</p>
+    <div className={metal.stage}>
+      <div className={metal.card} aria-label="Carte de membre Bosphoras Club, modèle de démonstration">
+        <div className={metal.grain} aria-hidden="true"/>
+        <div className={metal.reflection} aria-hidden="true"/>
+        <svg aria-hidden="true" className={metal.engraving} viewBox="0 0 480 304" preserveAspectRatio="xMidYMid slice" fill="none">
+          {Array.from({length:15},(_,i)=><path key={i} d={`M ${260+i*8} -40 C ${90+i*14} 75, ${510-i*9} 155, ${455-i*7} 344`} stroke="currentColor" strokeWidth=".6"/>)}
+          <path d="M 279 126 C 315 78 344 86 372 126 S 432 174 457 126 S 430 79 400 126 S 315 173 279 126 Z" stroke="currentColor" strokeWidth="1.2" opacity=".45"/>
+        </svg>
+        <div className={metal.brand}>BOSPHORAS<span className={metal.trademark}>™</span><span className={metal.brandRule}/><span className={metal.club}>CLUB</span></div>
+        <div className={metal.bottom}><div><span className={metal.label}>MEMBER</span><span className={metal.name}>NOM DU MEMBRE</span></div><div className={metal.valid}><span className={metal.label}>VALID UNTIL</span><span className={metal.date}>MM/AAAA</span></div></div>
       </div>
+      <p className={metal.caption}>Carte membre numérique · Illustration</p>
     </div>
    </div>
   </section>
