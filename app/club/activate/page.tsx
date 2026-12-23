@@ -1,4 +1,6 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-export const metadata: Metadata = {title:'Activer mon pass | Bosphoras Club', robots:{index:false,follow:false}};
-export default function Page(){return <main className="min-h-[65vh] bg-[#FAF8F9] px-5 py-12 text-[#172c3c] md:py-16"><div className="mx-auto max-w-md rounded-2xl border border-[#e2e9ee] bg-white p-6 sm:p-8"><h1 className="text-2xl font-bold sm:text-3xl">Activer mon pass</h1><p className="mt-4 leading-relaxed text-[#637782]">L’activation des pass n’est pas encore disponible. Aucun code ne peut être validé sur cette préversion.</p><Link href="/club" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-[#BF0D51] px-6 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43]">Retour au Club</Link></div></main>;}
+import ClubAccount from '../ClubAccount';
+import { clubPublicConfig } from '@/lib/club/server';
+export const dynamic='force-dynamic';
+export const metadata:Metadata={title:'Activer mon pass | Bosphoras',robots:{index:false,follow:false}};
+export default function Page(){return <ClubAccount config={clubPublicConfig()} activate={true}/>;}
