@@ -20,7 +20,13 @@ export async function POST(request:Request){
  // Owner-confirmed: EUR 89 is the final tax-inclusive price for a single 12-month pass.
  // Other currencies and the applicable tax classification require separate confirmation.
  const taxCode=process.env.CLUB_PROD_STRIPE_TAX_CODE?.trim();
- if(pay.livemode&&(currency!=='eur'||!taxCode||!/^txcd_[0-9]{8}$/.test(taxCode)))return json({error:'tax_configuration_pending'},503);
+ const livePrice=process.env.CLUB_PROD_STRIPE_PRICE_EUR?.trim();
+ if(pay.livemode){
+  if(currency!=='eur'||!taxCode||!/^txcd_[0-9]{8}$/.test(taxCode)||!livePrice||!/^price_[A-Za-z0-9]+$/.test(livePrice))return json({error:'tax_configuration_pending'},503);
+  const approved=await pay.stripe.prices.retrieve(livePrice,{expand:['product']});
+  const product=approved.product;
+  if(!approved.livemode||!approved.active||approved.type!=='one_time'||approved.unit_amount!==amount||approved.currency!==currency||approved.tax_behavior!=='inclusive'||typeof product==='string'||'deleted' in product||!product.active||product.metadata.programme!=='bosphoras_club'||product.tax_code!==taxCode)return json({error:'catalog_configuration_pending'},503);
+ }
  const {data:order,error}=await db.rpc('club_begin_checkout',{p_user:user.id,p_amount:amount,p_currency:currency,p_locale:locale,p_origin:pay.origin});
  if(error||!order)return json({error:'unavailable'},503);
  if(order.error)return json({error:order.error},409);
@@ -35,7 +41,7 @@ export async function POST(request:Request){
    mode:'payment',client_reference_id:order.id,
    // No tax calculation or purchase is triggered by deploying this code; the production gate remains closed.
    ...(pay.livemode?{automatic_tax:{enabled:true},billing_address_collection:'required' as const}:{}),
-   line_items:[{quantity:1,price_data:{currency,unit_amount:amount,...(pay.livemode?{tax_behavior:'inclusive' as const}:{}),product_data:{name:'Bosphoras Club — 12 mois',...(pay.livemode?{tax_code:taxCode}:{})}}}],
+   line_items:pay.livemode?[{quantity:1,price:livePrice!}]:[{quantity:1,price_data:{currency,unit_amount:amount,product_data:{name:'Bosphoras Club — 12 mois'}}}],
    metadata:{club_order_id:order.id,club_environment:pay.mode},
    payment_intent_data:{metadata:{club_order_id:order.id,club_environment:pay.mode}},
    success_url:order.return_origin+'/club/dashboard?payment=return&lang='+order.locale,cancel_url:order.return_origin+'/club/dashboard?payment=cancel&lang='+order.locale,
