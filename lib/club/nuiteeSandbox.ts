@@ -11,8 +11,12 @@ export function nuiteeSandboxKey(env:NodeJS.ProcessEnv=process.env){
 }
 
 export function nuiteeProductionKey(env:NodeJS.ProcessEnv=process.env){
- const key=env.CLUB_PROD_NUITEE_API_KEY?.trim();
- if(env.VERCEL_ENV!=='production'||env.CLUB_PROD_ENABLED!=='true'||env.CLUB_PROD_NUITEE_API_ENABLED!=='true'||!key||!/^prod_[A-Za-z0-9_-]+$/.test(key))return null;
+ if(env.VERCEL_ENV!=='production'||env.CLUB_PROD_ENABLED!=='true'||env.CLUB_PROD_NUITEE_API_ENABLED!=='true')return null;
+ // Reuse the existing Bosphoras Travel server credential only with explicit production opt-in.
+ // A configured but invalid dedicated Club credential fails closed rather than falling back.
+ const dedicated=env.CLUB_PROD_NUITEE_API_KEY;
+ const key=(dedicated!==undefined?dedicated:env.CLUB_PROD_NUITEE_REUSE_TRAVEL_KEY==='true'?env.NUITEE_API_KEY:undefined)?.trim();
+ if(!key||!/^prod_[A-Za-z0-9_-]+$/.test(key))return null;
  return key;
 }
 export function nuiteeCatalogueKey(env:NodeJS.ProcessEnv=process.env){
