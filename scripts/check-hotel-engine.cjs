@@ -50,3 +50,15 @@ test('room comparison filters the entire hotel and never combines conditions fro
  assert.deepEqual(filterRoomOfferGroups(groups,{...all,sort:'desc'})[0].choices.map(c=>c.key),['suite','reference','unknown']);
  assert.equal(groups[1].choices[0].key,'suite');
 });
+
+const {parseHotelMapArea,hotelMapSearchHref,project,unproject,mapScreenPoint,panMap,fitHotelMap,areaFromView,visibleMapTiles,hasHotelCoordinates}=require('../lib/travel/hotelEngineMap.ts');
+test('area search retains stay, clears exact hotel and destination, and accepts only bounded coordinates and radius',()=>{
+ const s=parseStay(query());const start=stayQuery(s);start.set('page','3');start.set('selectedHotelId',s.hotelId);start.set('nationality','FR');
+ const u=new URL(hotelMapSearchHref(start.toString(),{lat:41.05,lng:29,radius:5000},'Zone de la carte'),'https://example.test');
+ const a=parseStay(u.searchParams);assert.ok(a);assert.equal(a.hotelId,'');assert.equal(a.placeId,'');assert.equal(a.name,'Zone de la carte');assert.deepEqual(a.rooms,s.rooms);assert.equal(a.currency,s.currency);assert.equal(a.checkin,s.checkin);assert.equal(u.searchParams.get('page'),null);assert.equal(u.searchParams.get('nationality'),'FR');assert.deepEqual(a.mapArea,{lat:41.05,lng:29,radius:5000});assert.deepEqual(parseStay(stayQuery(a)),a);
+ assert.equal(parseStay(new URLSearchParams({...Object.fromEntries(u.searchParams),mapRadius:'99999999'})),null);assert.equal(parseHotelMapArea(new URLSearchParams('mapLat=NaN&mapLng=29&mapRadius=5000')),null);assert.equal(parseHotelMapArea(new URLSearchParams('mapLat=41&mapRadius=5000')),null);assert.equal(parseHotelMapArea(new URLSearchParams()),undefined);assert.equal(hasHotelCoordinates(0,0),false);assert.equal(hasHotelCoordinates(null,29),false);
+});
+test('map projection handles zoom, viewport radius, wrap at date line and bounded visible tiles',()=>{
+ const point={lat:41.05,lng:29},view={...point,zoom:13},size={width:800,height:450};const pixel=project(point,13),back=unproject(pixel,13);assert.ok(Math.abs(back.lat-point.lat)<1e-8);assert.ok(Math.abs(back.lng-point.lng)<1e-8);assert.deepEqual(mapScreenPoint(point,view,size),{x:400,y:225});assert.ok(panMap(view,100,0).lng<view.lng);
+ const a=areaFromView(view,size);assert.ok(a&&a.radius>=1000&&a.radius<=50000);assert.equal(areaFromView({...view,zoom:2},size),null);assert.ok(visibleMapTiles(view,size).length<=20);assert.ok(visibleMapTiles({lat:0,lng:179.99,zoom:4},size).every(t=>t.x>=0&&t.x<16&&t.y>=0&&t.y<16));const fit=fitHotelMap([{lat:0,lng:179.9},{lat:0,lng:-179.9}],size);assert.ok(Math.abs(fit.lng)>179&&fit.zoom>=9);
+});

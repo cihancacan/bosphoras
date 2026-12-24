@@ -5,7 +5,7 @@ export function previewHotelEditHref(result:string,detailId:string,previousConte
  if(next.get('hotelId')!==detailId)return result;
  const previous=new URLSearchParams(previousContext);
  next.delete('hotelId');
- for(const key of ['placeId','name','kind','selectedHotelId','page','diagnostics']){
+ for(const key of ['placeId','name','kind','selectedHotelId','page','diagnostics','mapLat','mapLng','mapRadius']){
   const value=previous.get(key);if(value!==null)next.set(key,value);else if(key==='placeId')next.delete(key);
  }
  return '/travel/hotel/'+detailId+'?'+next.toString();

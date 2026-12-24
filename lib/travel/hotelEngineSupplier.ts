@@ -66,6 +66,7 @@ export async function cataloguePage(s:Stay,offset=0):Promise<CataloguePage>{
 }
 /** Selected hotel remains visible even when rates are unavailable. Alternatives are separate supplier catalogue results. */
 export async function hotelSearchPage(s:Stay,offset=0):Promise<CataloguePage&{selectedId:string;areaError:boolean}>{
+ if(s.mapArea){const a=s.mapArea;return {...await listHotels(s,offset,{latitude:String(a.lat),longitude:String(a.lng),radius:String(a.radius)}),selectedId:'',areaError:false};}
  if(!s.hotelId&&s.kind!=='hotel')return {...await cataloguePage(s,offset),selectedId:'',areaError:false};
  const match=await cataloguePage(s,0);
  const selected=s.hotelId?match.hotels[0]:exactHotel(match.hotels,s.name);

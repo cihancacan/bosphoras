@@ -38,8 +38,8 @@ const cities = [
 /** Official supplier search and hosted booking. No keys, guest data or payment API. */
 import { previewHotelEditHref } from '@/lib/travel/hotelEngineNavigation';
 
-export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial, previewCurrency='EUR', previewNationality='', previewDetailId='', previewDetailContext='' }: {
-  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial; previewCurrency?:string; previewNationality?:string; previewDetailId?:string; previewDetailContext?:string;
+export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial, previewCurrency='EUR', previewNationality='', previewDetailId='', previewDetailContext='', previewAreaContext='', previewAreaLabel='' }: {
+  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial; previewCurrency?:string; previewNationality?:string; previewDetailId?:string; previewDetailContext?:string; previewAreaContext?:string; previewAreaLabel?:string;
 }) {
   const fr = locale === 'fr';
   const copy = bookingSearchCopy[locale];
@@ -106,6 +106,13 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     finally { window.clearTimeout(timeout); if(!navigating)resetBusy(); else if(navigationTimer.current===undefined)navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); }
   }, [fr, locale, origin, copy, previewCurrency, previewNationality, previewDetailId, previewDetailContext, resetBusy]);
 
+  const submitAreaSearch=(checkin:string,checkout:string,rooms:SearchRoom[])=>{
+    if(submitting.current||!previewAreaContext)return;
+    const q=new URLSearchParams(previewAreaContext);q.set('checkin',checkin);q.set('checkout',checkout);q.set('occupancies',JSON.stringify(rooms));q.delete('page');q.delete('returnHotel');
+    submitting.current=true;setBusy(true);setError('');window.dispatchEvent(new Event('bosphoras:travel-search-start'));
+    navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000);
+    try{window.location.assign('/travel/search?'+q.toString());}catch{resetBusy();setError(copy.searchFailed);}
+  };
   const search = useCallback((data: SearchPayload) => {
     if (submitting.current) return;
     setError(''); setPending(null);
@@ -167,7 +174,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             <a href={engineUrl} rel="sponsored">{fr ? 'Ouvrir la recherche d’hôtels' : 'Open hotel search'} ↗</a>
           </p>}
           {!compact && !widgetReady && !sdkUnavailable && !error && <div className={s.widgetLoading} role="status"><Search size={20} />{fr ? 'Chargement de la recherche…' : 'Loading hotel search…'}</div>}
-          {compact ? <CompactHotelSearch locale={locale} initial={initial} busy={busy} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
+          {compact ? <CompactHotelSearch locale={locale} initial={initial} busy={busy} areaLabel={previewAreaContext?previewAreaLabel:''} onAreaSearch={previewAreaContext?submitAreaSearch:undefined} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
           {pending && <form className={s.allocation} onSubmit={event => { event.preventDefault(); if (allocated) void submitSearch(pending.data, allocated); }} aria-labelledby={`${widgetId}-allocation-title`}>
             <h2 id={`${widgetId}-allocation-title`}>{fr ? 'Qui séjourne dans chaque chambre ?' : 'Who is staying in each room?'}</h2>
             <p>{fr ? `${pending.plan.adults} adultes à répartir dans ${pending.plan.roomCount} chambres. Précisez la répartition pour rechercher les bons tarifs.` : `Assign ${pending.plan.adults} adults to ${pending.plan.roomCount} rooms to search the right rates.`}</p>
