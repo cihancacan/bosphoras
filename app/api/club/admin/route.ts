@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {randomBytes} from 'node:crypto';
 import {clubContext,clubCodeHash} from '@/lib/club/server';
+import {nuiteeSandboxKey,probeNuiteeSandbox} from '@/lib/club/nuiteeSandbox';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,7 +34,7 @@ export async function GET(request:Request){
  db.from('club_activation_codes').select('id',{count:'exact',head:true}).eq('status','redeemed')
  ]);
  if([profiles,active,ready,redeemed].some(x=>x.error))return json({error:'unavailable'},503);
- return json({distributors:d.data,batches:b.data,codes:c.data,memberships:m.data,profiles:p.data,audit:a.data,financial:financial.data,recentPayments:recentPayments.data,counts:{profiles:profiles.count,active:active.count,ready:ready.count,redeemed:redeemed.count}});
+ return json({nuiteeSandboxConfigured:!!nuiteeSandboxKey(),distributors:d.data,batches:b.data,codes:c.data,memberships:m.data,profiles:p.data,audit:a.data,financial:financial.data,recentPayments:recentPayments.data,counts:{profiles:profiles.count,active:active.count,ready:ready.count,redeemed:redeemed.count}});
  }catch{return json({error:'unavailable'},503);}
 }
 export async function POST(request:Request){
@@ -43,6 +44,9 @@ export async function POST(request:Request){
  const raw=await request.text();if(raw.length>2048)return json({error:'invalid'},400);
  const body=JSON.parse(raw);if(!body||typeof body!=='object')return json({error:'invalid'},400);
  const {db,user,hmac}=ctx;
+ if(body.action==='nuitee_probe'){
+  return json(await probeNuiteeSandbox());
+ }
  if(body.action==='issue'){
  const {distributor,label,count,mode,currency,unitPrice}=body;
  if(typeof distributor!=='string'||!uuid.test(distributor)||typeof label!=='string'||!label.trim()||label.length>100||!Number.isInteger(count)||count<1||count>10000||!['manual','wholesale'].includes(mode)||!(currency===null||typeof currency==='string'&&/^[A-Z]{3}$/.test(currency))||!(unitPrice===null||typeof unitPrice==='number'&&Number.isFinite(unitPrice)&&unitPrice>=0&&unitPrice<=100000000)||((currency===null)!==(unitPrice===null))||(mode==='wholesale'&&unitPrice===null))return json({error:'invalid'},400);

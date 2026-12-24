@@ -20,7 +20,7 @@
     "travel:hotel-links:audit": "node -r ./scripts/register-ts.cjs scripts/audit-travel-hotel-links.cjs",
     "travel:newsletter:check": "node -r ./scripts/register-ts.cjs scripts/check-travel-newsletter-boundary.cjs",
     "travel:member:check": "node -r ./scripts/register-ts.cjs --test scripts/check-travel-member-routing.cjs",
-    "club:check": "node scripts/check-club-benefits.cjs && node scripts/check-club-invariants.cjs"
+    "club:check": "node scripts/check-club-benefits.cjs && node scripts/check-club-invariants.cjs && node scripts/check-club-nuitee.cjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.6",
