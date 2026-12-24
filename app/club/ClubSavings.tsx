@@ -3,7 +3,7 @@ import {useState} from 'react';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {clubCopy} from './copy';
 
-export default function ClubSavings({amount,currency,locale}:{amount:number;currency:string;locale:TravelLocale}){
+export default function ClubSavings({amount,currency,locale,taxNote}:{amount:number;currency:string;locale:TravelLocale;taxNote?:string}){
  const t=clubCopy[locale];
  const money=new Intl.NumberFormat(locale,{style:'currency',currency,minimumFractionDigits:0});
  const digits=money.resolvedOptions().maximumFractionDigits ?? 2;
@@ -35,7 +35,7 @@ export default function ClubSavings({amount,currency,locale}:{amount:number;curr
      <div className="mt-5 space-y-3 border-t border-[#e2e9ee] pt-4"><div className="flex flex-wrap justify-between gap-2 text-sm"><span>{t.benefit1}</span><strong>{money.format(gross)}</strong></div><div className="flex flex-wrap justify-between gap-2 text-sm"><span>{t.annualFee}</span><span>−{money.format(amount)}</span></div></div>
     </div>
    </div>
-   <p className="mt-3 text-xs leading-5 text-[#637782]">{t.calcNote}</p>
+   <p className="mt-3 text-xs leading-5 text-[#637782]">{t.calcNote}{taxNote?' '+taxNote:''}</p>
   </div>
  </section>;
 }

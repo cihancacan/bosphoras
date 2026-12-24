@@ -4,6 +4,7 @@ import ClubShell,{resolveClubLocale} from '../ClubShell';
 import { clubPublicConfig } from '@/lib/club/server';
 import {clubCheckoutEnabled} from '@/lib/club/stripe';
 import {clubPrice,formatClubPrice} from '../pricing';
+import {clubPricingLabels} from '../pricingLabels';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:'Mon espace Club | Bosphoras',robots:{index:false,follow:false}};
-export default async function Page({searchParams}:{searchParams?:{lang?:string|string[]}}){const locale=resolveClubLocale(searchParams?.lang);const price=await clubPrice();return <ClubShell locale={locale} path="/club/dashboard"><ClubAccount config={await clubPublicConfig()} activate={false} locale={locale} checkout={(await clubCheckoutEnabled(price.currency))?{...price,label:formatClubPrice(price,locale)}:undefined}/></ClubShell>;}
+export default async function Page({searchParams}:{searchParams?:{lang?:string|string[]}}){const locale=resolveClubLocale(searchParams?.lang);const price=await clubPrice();return <ClubShell locale={locale} path="/club/dashboard"><ClubAccount config={await clubPublicConfig()} activate={false} locale={locale} checkout={(await clubCheckoutEnabled(price))?{...price,label:formatClubPrice(price,locale)+' '+clubPricingLabels(locale)[price.taxBehavior]}:undefined}/></ClubShell>;}

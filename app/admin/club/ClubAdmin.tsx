@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {clubPriceFromMinor} from '@/lib/club/marketPricing';
 import {createClient,type Session} from '@supabase/supabase-js';
 type Config={url:string;publishableKey:string;mode:'preview'|'production';salesOpen:boolean};
 type Distributor={id:string;name:string;slug:string;enabled:boolean};
@@ -7,7 +8,7 @@ type Code={id:string;batch_id:string|null;distributor_id:string;status:string;ex
 type Membership={id:string;user_id:string;status:string;starts_at:string;ends_at:string};
 type Financial={currency:string;confirmed_minor:number;refund_minor:number;net_minor:number;pending_minor:number;pending_count:number;review_count:number};
 type Payment={id:string;currency:string;amount_minor:number;refunded_minor:number;state:string;created_at:string};
-const money=(minor:number,currency:string)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:currency.toUpperCase()}).format(minor/100);
+const money=(minor:number,currency:string)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:currency.toUpperCase()}).format(clubPriceFromMinor(minor,currency));
 type Data={nuiteeSandboxConfigured:boolean;financial:Financial[];recentPayments:Payment[];distributors:Distributor[];codes:Code[];memberships:Membership[];profiles:{user_id:string;member_number:string;created_at:string}[];batches:{id:string;label:string;distributor_id:string;created_at:string;distribution_mode:string;negotiated_currency:string|null;negotiated_unit_price:number|null;released_at:string|null;revoked_at:string|null;total:number;pending:number;ready:number;redeemed:number;revoked:number;expired:number}[];audit:{id:number;event:string;subject_id:string|null;created_at:string}[];counts:{profiles:number;active:number;ready:number;redeemed:number}};
 const field='min-h-11 rounded-lg border border-[#dde6eb] bg-white px-3 py-2 text-sm';
 const btn='rounded-lg bg-[#BF0D51] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50';

@@ -7,6 +7,7 @@ import { clubPrice, formatClubPrice } from './pricing';
 import {clubCheckoutEnabled} from '@/lib/club/stripe';
 import ClubShell,{resolveClubLocale} from './ClubShell';
 import {clubCopy,clubHref} from './copy';
+import {clubPricingLabels} from './pricingLabels';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -24,7 +25,10 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
  const faq=[[t.q1,t.a1],[t.q2,t.a2],[t.q3,t.a3],[t.q4,t.a4],[t.q5,t.a5]];
  const price=await clubPrice();
  const priceLabel=formatClubPrice(price,locale);
- const checkoutEnabled=await clubCheckoutEnabled(price.currency);
+ const pricingLabels=clubPricingLabels(locale);
+ const taxLabel=pricingLabels[price.taxBehavior];
+ const displayedPrice=priceLabel+' '+taxLabel;
+ const checkoutEnabled=await clubCheckoutEnabled(price);
  const money=(amount:number)=>formatClubPrice({currency:price.currency,amount},locale);
  const unit=price.amount>=1000?1000:100;
  const example=Math.max(unit,Math.ceil(price.amount*4/unit)*unit);
@@ -41,8 +45,10 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
       <h1 className="text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-5xl">Bosphoras Club™</h1>
       <p className="mt-4 text-[clamp(29px,7vw,49px)] font-bold leading-[1.12] tracking-[-0.04em]">{t.headline}<br/><span className="text-[#BF0D51]">{t.discountHeadline}</span></p>
       <p className="mt-4 max-w-xl text-base leading-7 text-[#536575] md:text-lg">{t.intro}</p>
-      <div className="mt-5 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums">{priceLabel}</span><span className="text-sm text-[#637782]">{t.year}</span></div>
+      <div className="mt-5 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums">{priceLabel}</span><span className="text-sm text-[#637782]">{taxLabel} {t.year}</span></div>
       <p className="mt-1 text-sm text-[#637782]">{t.renewal}</p>
+      {price.taxBehavior==='exclusive'&&<p className="mt-1 text-xs text-[#637782]">{pricingLabels.taxNote}</p>}
+      {price.localEquivalent&&<p className="mt-1 text-xs text-[#637782]">{pricingLabels.estimate}: {formatClubPrice(price.localEquivalent,locale)}</p>}
       <div className="mt-5 grid gap-2 sm:flex">{checkoutEnabled?<Link href={clubHref("/club/dashboard",locale)} className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></Link>:<button disabled className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></button>}<Link href={clubHref("/club/activate",locale)} className={secondary}>{t.activate}</Link></div>
       {!checkoutEnabled&&<p className="mt-3 text-xs leading-5 text-[#637782]">{t.preview}</p>}
     </div>
@@ -84,13 +90,13 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
     </div>
    </div>
   </section>
-  <ClubSavings amount={price.amount} currency={price.currency} locale={locale}/>
+  <ClubSavings amount={price.amount} currency={price.currency} locale={locale} taxNote={price.taxBehavior==='exclusive'?pricingLabels.taxNote:undefined}/>
   <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-14">
    <h2 className="mb-5 text-2xl font-bold tracking-tight sm:text-3xl">{t.compare}</h2>
    <div className="overflow-hidden rounded-2xl border border-[#e2e9ee]">
     <table className="w-full table-fixed text-start text-xs sm:text-sm">
      <thead><tr className="bg-[#FAF8F9]"><th className="w-[46%] p-3 sm:p-5">{t.advantages}</th><th className="p-3 text-center sm:p-5">{t.standard}</th><th className="bg-[#FFF2F6] p-3 text-center text-[#BF0D51] sm:p-5">Club</th></tr></thead>
-     <tbody>{[[t.booking,true,true],[t.account,true,true],[t.extra,false,'10 %'],[t.savings,false,true]].map(([label,standard,club])=><tr key={String(label)} className="border-t border-[#e2e9ee]"><th scope="row" className="p-3 font-medium sm:p-5">{label}</th>{[standard,club].map((value,i)=><td key={i} className={'p-3 text-center sm:p-5 '+(i?'bg-[#FFF7FA] font-bold text-[#BF0D51]':'text-[#637782]')}>{value===true?<Check size={18} className="mx-auto" aria-label={t.yes}/>:value===false?<span aria-label={t.no}>—</span>:value}</td>)}</tr>)}<tr className="border-t border-[#e2e9ee]"><th className="p-3 font-bold sm:p-5">{t.annual}</th><td className="p-3 text-center font-semibold sm:p-5">{t.free}</td><td className="break-words bg-[#FFF2F6] p-3 text-center font-bold text-[#BF0D51] sm:p-5">{priceLabel}</td></tr></tbody>
+     <tbody>{[[t.booking,true,true],[t.account,true,true],[t.extra,false,'10 %'],[t.savings,false,true]].map(([label,standard,club])=><tr key={String(label)} className="border-t border-[#e2e9ee]"><th scope="row" className="p-3 font-medium sm:p-5">{label}</th>{[standard,club].map((value,i)=><td key={i} className={'p-3 text-center sm:p-5 '+(i?'bg-[#FFF7FA] font-bold text-[#BF0D51]':'text-[#637782]')}>{value===true?<Check size={18} className="mx-auto" aria-label={t.yes}/>:value===false?<span aria-label={t.no}>—</span>:value}</td>)}</tr>)}<tr className="border-t border-[#e2e9ee]"><th className="p-3 font-bold sm:p-5">{t.annual}</th><td className="p-3 text-center font-semibold sm:p-5">{t.free}</td><td className="break-words bg-[#FFF2F6] p-3 text-center font-bold text-[#BF0D51] sm:p-5">{displayedPrice}</td></tr></tbody>
     </table>
    </div>
   </section>
@@ -99,7 +105,7 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
    {faq.map(([q,a])=><details key={q} className="group border-b border-[#e2e9ee] py-4"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold sm:text-base">{q}<ChevronDown size={19} className="shrink-0 text-[#637782] transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="mt-3 max-w-3xl text-sm leading-6 text-[#637782]">{a}</p></details>)}
   </section>
   <section className="bg-[#FAF8F9] px-5 py-10 sm:px-8">
-   <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-2xl border border-[#e2e9ee] bg-white p-5 sm:p-7 md:flex-row md:items-center md:justify-between"><div><h2 className="text-xl font-bold">{t.closing}</h2><p className="mt-2 text-sm text-[#637782]">{priceLabel} {t.year} · {t.noRenew}</p></div><div className="flex shrink-0 flex-col gap-2 sm:flex-row">{checkoutEnabled?<Link href={clubHref("/club/dashboard",locale)} className={primary}>{t.join}</Link>:<button disabled className={primary}>{t.join}</button>}<Link href={clubHref("/club/activate",locale)} className={secondary}>{t.activate}</Link></div></div>
+   <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-2xl border border-[#e2e9ee] bg-white p-5 sm:p-7 md:flex-row md:items-center md:justify-between"><div><h2 className="text-xl font-bold">{t.closing}</h2><p className="mt-2 text-sm text-[#637782]">{displayedPrice} {t.year} · {t.noRenew}</p></div><div className="flex shrink-0 flex-col gap-2 sm:flex-row">{checkoutEnabled?<Link href={clubHref("/club/dashboard",locale)} className={primary}>{t.join}</Link>:<button disabled className={primary}>{t.join}</button>}<Link href={clubHref("/club/activate",locale)} className={secondary}>{t.activate}</Link></div></div>
    <p className="mx-auto mt-3 max-w-5xl text-xs leading-5 text-[#637782]">{t.terms}</p>
   </section>
  </main></ClubShell>;

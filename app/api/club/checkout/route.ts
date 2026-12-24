@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {clubContext} from '@/lib/club/server';
 import {clubStripe,clubAmountMinor} from '@/lib/club/stripe';
+import {clubFixedPrices} from '@/lib/club/marketPricing';
 import {clubPrice} from '@/app/club/pricing';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -15,6 +16,7 @@ export async function POST(request:Request){
  const quote=JSON.parse(raw);const price=await clubPrice();
  const locale=typeof quote?.locale==='string'&&['fr','en','tr','ar','ru','de','es','it','pt','zh'].includes(quote.locale)?quote.locale:'fr';
  if(quote?.amount!==price.amount||quote?.currency!==price.currency)return json({error:'price_changed'},409);
+ if(!pay.livemode&&!price.currencyVerified&&!Object.hasOwn(clubFixedPrices,price.currency))return json({error:'currency_unavailable'},409);
  const amount=clubAmountMinor(price.amount,price.currency);if(amount===null)return json({error:'currency_unavailable'},409);
  const {db,user}=ctx;const currency=price.currency.toLowerCase();
  // Owner-confirmed: EUR 89 is the final tax-inclusive price for a single 12-month pass.
@@ -22,7 +24,7 @@ export async function POST(request:Request){
  const taxCode=process.env.CLUB_PROD_STRIPE_TAX_CODE?.trim();
  const livePrice=process.env.CLUB_PROD_STRIPE_PRICE_EUR?.trim();
  if(pay.livemode){
-  if(currency!=='eur'||!taxCode||!/^txcd_[0-9]{8}$/.test(taxCode)||!livePrice||!/^price_[A-Za-z0-9]+$/.test(livePrice))return json({error:'tax_configuration_pending'},503);
+  if(price.country!=='FR'||currency!=='eur'||!taxCode||!/^txcd_[0-9]{8}$/.test(taxCode)||!livePrice||!/^price_[A-Za-z0-9]+$/.test(livePrice))return json({error:'tax_configuration_pending'},503);
   const approved=await pay.stripe.prices.retrieve(livePrice,{expand:['product']});
   const product=approved.product;
   if(!approved.livemode||!approved.active||approved.type!=='one_time'||approved.unit_amount!==amount||approved.currency!==currency||approved.tax_behavior!=='inclusive'||typeof product==='string'||'deleted' in product||!product.active||product.metadata.programme!=='bosphoras_club'||product.tax_code!==taxCode)return json({error:'catalog_configuration_pending'},503);

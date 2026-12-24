@@ -1,7 +1,7 @@
 import 'server-only';
 import Stripe from 'stripe';
 import {clubConfig,clubRuntime} from './server';
-const supported=new Set(['USD','EUR','GBP','TRY','AED','SAR','QAR','CAD','CHF']);
+import {clubStripeMinor,clubFixedPrices,type ClubMarketQuote} from './marketPricing';
 export function clubStripe(){
  const config=clubConfig();if(!config)return null;
  const live=config.mode==='production';
@@ -14,12 +14,12 @@ export function clubStripe(){
  if(!live&&(!host||!/^[-a-z0-9]+\.vercel\.app$/i.test(host)))return null;
  return {stripe:new Stripe(key,{maxNetworkRetries:2}),webhook,origin:live?'https://www.bosphoras.com':'https://'+host,livemode:live,mode:config.mode};
 }
-export async function clubCheckoutEnabled(currency:string){
- const c=clubConfig();if(!c||!supported.has(currency)||!clubStripe())return false;
+export async function clubCheckoutEnabled(price:ClubMarketQuote){
+ const c=clubConfig();if(!c||clubStripeMinor(price.amount,price.currency)===null||!clubStripe())return false;
+ // Live checkout still remains France-only until international tax reconciliation and supplier benefit are implemented.
+ if(c.mode==='production'&&price.country!=='FR')return false;
+ if(c.mode==='preview'&&!price.currencyVerified&&!Object.hasOwn(clubFixedPrices,price.currency))return false;
  return (await clubRuntime(c))?.salesOpen===true;
 }
-export function clubAmountMinor(amount:number,currency:string){
- if(!supported.has(currency)||!Number.isSafeInteger(amount)||amount<=0||amount>999999)return null;
- return amount*100;
-}
+export const clubAmountMinor=clubStripeMinor;
 export const clubOrderPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
