@@ -17,6 +17,10 @@ export async function POST(request:Request){
  if(quote?.amount!==price.amount||quote?.currency!==price.currency)return json({error:'price_changed'},409);
  const amount=clubAmountMinor(price.amount,price.currency);if(amount===null)return json({error:'currency_unavailable'},409);
  const {db,user}=ctx;const currency=price.currency.toLowerCase();
+ // Owner-confirmed: EUR 89 is the final tax-inclusive price for a single 12-month pass.
+ // Other currencies and the applicable tax classification require separate confirmation.
+ const taxCode=process.env.CLUB_PROD_STRIPE_TAX_CODE?.trim();
+ if(pay.livemode&&(currency!=='eur'||!taxCode||!/^txcd_[0-9]{8}$/.test(taxCode)))return json({error:'tax_configuration_pending'},503);
  const {data:order,error}=await db.rpc('club_begin_checkout',{p_user:user.id,p_amount:amount,p_currency:currency,p_locale:locale,p_origin:pay.origin});
  if(error||!order)return json({error:'unavailable'},503);
  if(order.error)return json({error:order.error},409);
@@ -29,7 +33,9 @@ export async function POST(request:Request){
   if(!Number.isFinite(created)||Date.now()/1000-created>=25*60)return json({error:'pending_review'},409);
   session=await pay.stripe.checkout.sessions.create({
    mode:'payment',client_reference_id:order.id,
-   line_items:[{quantity:1,price_data:{currency,unit_amount:amount,product_data:{name:'Bosphoras Club — 12 mois'}}}],
+   // No tax calculation or purchase is triggered by deploying this code; the production gate remains closed.
+   ...(pay.livemode?{automatic_tax:{enabled:true},billing_address_collection:'required' as const}:{}),
+   line_items:[{quantity:1,price_data:{currency,unit_amount:amount,...(pay.livemode?{tax_behavior:'inclusive' as const}:{}),product_data:{name:'Bosphoras Club — 12 mois',...(pay.livemode?{tax_code:taxCode}:{})}}}],
    metadata:{club_order_id:order.id,club_environment:pay.mode},
    payment_intent_data:{metadata:{club_order_id:order.id,club_environment:pay.mode}},
    success_url:order.return_origin+'/club/dashboard?payment=return&lang='+order.locale,cancel_url:order.return_origin+'/club/dashboard?payment=cancel&lang='+order.locale,
