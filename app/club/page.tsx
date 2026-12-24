@@ -24,7 +24,7 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
  const faq=[[t.q1,t.a1],[t.q2,t.a2],[t.q3,t.a3],[t.q4,t.a4],[t.q5,t.a5]];
  const price=await clubPrice();
  const priceLabel=formatClubPrice(price,locale);
- const checkoutEnabled=clubCheckoutEnabled(price.currency);
+ const checkoutEnabled=await clubCheckoutEnabled(price.currency);
  const money=(amount:number)=>formatClubPrice({currency:price.currency,amount},locale);
  const unit=price.amount>=1000?1000:100;
  const example=Math.max(unit,Math.ceil(price.amount*4/unit)*unit);
@@ -44,7 +44,7 @@ export default async function ClubPage({searchParams}:{searchParams?:{lang?:stri
       <div className="mt-5 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums">{priceLabel}</span><span className="text-sm text-[#637782]">{t.year}</span></div>
       <p className="mt-1 text-sm text-[#637782]">{t.renewal}</p>
       <div className="mt-5 grid gap-2 sm:flex">{checkoutEnabled?<Link href={clubHref("/club/dashboard",locale)} className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></Link>:<button disabled className={primary}>{t.join} <ArrowRight size={17} aria-hidden="true"/></button>}<Link href={clubHref("/club/activate",locale)} className={secondary}>{t.activate}</Link></div>
-      <p className="mt-3 text-xs leading-5 text-[#637782]">{t.preview}</p>
+      {!checkoutEnabled&&<p className="mt-3 text-xs leading-5 text-[#637782]">{t.preview}</p>}
     </div>
     <div className={metal.stage}>
       <div className={metal.card} dir="ltr" aria-label={t.cardAlt}>

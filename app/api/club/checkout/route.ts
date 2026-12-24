@@ -9,6 +9,7 @@ export async function POST(request:Request){
  try{
  const pay=clubStripe();if(!pay)return json({error:'disabled'},503);
  const ctx=await clubContext(request);if('error' in ctx)return json({error:ctx.error},ctx.error==='unauthorized'?401:503);
+ if(ctx.mode!==pay.mode||!ctx.salesOpen)return json({error:'disabled'},503);
  if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'invalid'},400);
  const raw=await request.text();if(raw.length>512)return json({error:'invalid'},400);
  const quote=JSON.parse(raw);const price=await clubPrice();
@@ -27,22 +28,22 @@ export async function POST(request:Request){
   // Retry only within the same fixed 60 minute expiry window and Stripe idempotency retention.
   if(!Number.isFinite(created)||Date.now()/1000-created>=25*60)return json({error:'pending_review'},409);
   session=await pay.stripe.checkout.sessions.create({
-   mode:'payment',payment_method_types:['card'],client_reference_id:order.id,
+   mode:'payment',client_reference_id:order.id,
    line_items:[{quantity:1,price_data:{currency,unit_amount:amount,product_data:{name:'Bosphoras Club — 12 mois'}}}],
-   metadata:{club_order_id:order.id,club_environment:'preview'},
-   payment_intent_data:{metadata:{club_order_id:order.id,club_environment:'preview'}},
+   metadata:{club_order_id:order.id,club_environment:pay.mode},
+   payment_intent_data:{metadata:{club_order_id:order.id,club_environment:pay.mode}},
    success_url:order.return_origin+'/club/dashboard?payment=return&lang='+order.locale,cancel_url:order.return_origin+'/club/dashboard?payment=cancel&lang='+order.locale,
    expires_at:created+3600,allow_promotion_codes:false
-  },{idempotencyKey:'club-preview-'+order.id});
+  },{idempotencyKey:'club-'+pay.mode+'-'+order.id});
  }
- if(session.livemode||session.mode!=='payment'||session.metadata?.club_order_id!==order.id||session.amount_total!==amount||session.currency!==currency)return json({error:'unavailable'},503);
+ if(session.livemode!==pay.livemode||session.mode!=='payment'||session.metadata?.club_environment!==pay.mode||session.metadata?.club_order_id!==order.id||session.amount_total!==amount||session.currency!==currency)return json({error:'unavailable'},503);
  const {data:state,error:attachError}=await db.rpc('club_payment_event',{p_order:order.id,p_kind:'attach',p_amount:amount,p_currency:currency,p_session:session.id,p_intent:null,p_refunded:0});
  if(attachError||state!=='pending')return json({error:'pending_review'},409);
  if(session.status==='expired'){
   const expired=await db.rpc('club_payment_event',{p_order:order.id,p_kind:'expired',p_amount:amount,p_currency:currency,p_session:session.id,p_intent:null,p_refunded:0});
   return json({error:expired.error?'unavailable':'checkout_expired'},409);
  }
- if(session.status!=='open'||!session.url||new URL(session.url).hostname!=='checkout.stripe.com')return json({error:'pending_review'},409);
+ if(session.status!=='open'||!session.url||new URL(session.url).origin!=='https://checkout.stripe.com')return json({error:'pending_review'},409);
  return json({url:session.url});
  }catch{return json({error:'unavailable'},503);}
 }

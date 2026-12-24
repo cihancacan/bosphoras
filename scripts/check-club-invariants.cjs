@@ -25,7 +25,7 @@ assert.ok(read('app/api/club/checkout/route.ts').includes('order.return_origin')
 assert.ok(read('lib/club/stripe.ts').includes("startsWith('sk_test_')"));
 assert.ok(read('app/api/club/stripe/webhook/route.ts').includes('constructEvent'));
 assert.ok(read('app/api/club/stripe/webhook/route.ts').includes('event.livemode'));
-assert.ok(read('lib/club/server.ts').includes("process.env.VERCEL_ENV!=='preview'"));
+assert.ok(read('lib/club/server.ts').includes("process.env.VERCEL_ENV==='preview'"));
 const codes=Array.from({length:10000},()=>crypto.randomBytes(16).toString('hex').toUpperCase());
 assert.equal(new Set(codes).size,10000);
 const secret=crypto.randomBytes(32);
@@ -38,3 +38,7 @@ console.log('Club static boundary checks and 10,000 random-code / CSV generation
 assert.ok(read('lib/club/server.ts').includes("CLUB_TEST_SHARED_PROPERTY_DESK!=='true'"));
 assert.ok(read('lib/club/server.ts').includes('!c.allowedIds.includes(data.user.id.toLowerCase())'));
 assert.ok(read('app/club/ClubAccount.tsx').includes('config.signupAllowed&&'));
+
+assert.ok(read('lib/club/server.ts').includes('productionCommerceImplemented=false'));
+assert.ok(read('lib/club/nuitee.ts').includes("clubConfig()?.mode!=='preview'"));
+assert.ok(read('docs/club-production-gate.sql').includes("values(1,'production')"));

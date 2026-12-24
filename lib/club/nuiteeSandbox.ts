@@ -10,8 +10,15 @@ export function nuiteeSandboxKey(env:NodeJS.ProcessEnv=process.env){
  return key;
 }
 
-export async function probeNuiteeSandbox(env:NodeJS.ProcessEnv=process.env,request:typeof fetch=fetch):Promise<{status:NuiteeProbeStatus;hotelResult?:boolean}>{
- const key=nuiteeSandboxKey(env);
+export function nuiteeProductionKey(env:NodeJS.ProcessEnv=process.env){
+ const key=env.CLUB_PROD_NUITEE_API_KEY?.trim();
+ if(env.VERCEL_ENV!=='production'||env.CLUB_PROD_ENABLED!=='true'||env.CLUB_PROD_NUITEE_API_ENABLED!=='true'||!key||!/^prod_[A-Za-z0-9_-]+$/.test(key))return null;
+ return key;
+}
+export function nuiteeCatalogueKey(env:NodeJS.ProcessEnv=process.env){
+ return env.VERCEL_ENV==='production'?nuiteeProductionKey(env):nuiteeSandboxKey(env);
+}
+export async function probeNuiteeCatalogue(key:string|null,request:typeof fetch=fetch):Promise<{status:NuiteeProbeStatus;hotelResult?:boolean}>{
  if(!key)return {status:'disabled'};
  try{
   const response=await request(PROBE_URL,{method:'GET',headers:{'Accept':'application/json','X-API-Key':key},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
@@ -25,3 +32,5 @@ export async function probeNuiteeSandbox(env:NodeJS.ProcessEnv=process.env,reque
   return {status:'connected',hotelResult:body.data.length===1};
  }catch{return {status:'supplier_unavailable'};}
 }
+
+export const probeNuiteeSandbox=(env:NodeJS.ProcessEnv=process.env,request:typeof fetch=fetch)=>probeNuiteeCatalogue(nuiteeSandboxKey(env),request);

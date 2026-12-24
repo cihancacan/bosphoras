@@ -3,7 +3,7 @@ import {createHmac} from 'node:crypto';
 import {clubConfig} from './server';
 
 export function clubNuiteeTestConfig(){
- if(!clubConfig()||process.env.CLUB_TEST_NUITEE_SSO_ENABLED!=='true'||process.env.CLUB_TEST_NUITEE_ISOLATED_VERIFIED!=='true')return null;
+ if(clubConfig()?.mode!=='preview'||process.env.CLUB_TEST_NUITEE_SSO_ENABLED!=='true'||process.env.CLUB_TEST_NUITEE_ISOLATED_VERIFIED!=='true')return null;
  const origin=process.env.CLUB_TEST_NUITEE_ORIGIN?.trim();
  const key=process.env.CLUB_TEST_NUITEE_KEY?.trim();
  const ids=(process.env.CLUB_TEST_NUITEE_USER_IDS||'').split(',').map(s=>s.trim()).filter(s=>/^[0-9a-f-]{36}$/i.test(s));

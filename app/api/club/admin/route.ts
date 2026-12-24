@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {randomBytes} from 'node:crypto';
 import {clubContext,clubCodeHash} from '@/lib/club/server';
-import {nuiteeSandboxKey,probeNuiteeSandbox} from '@/lib/club/nuiteeSandbox';
+import {nuiteeCatalogueKey,probeNuiteeCatalogue} from '@/lib/club/nuiteeSandbox';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -9,8 +9,7 @@ function json(data:unknown,status=200){return NextResponse.json(data,{status,hea
 async function admin(request:Request){
  const ctx=await clubContext(request);
  if('error' in ctx)return null;
- const ids=(process.env.CLUB_TEST_ADMIN_USER_IDS||'').split(',').map(s=>s.trim()).filter(s=>uuid.test(s));
- return ids.includes(ctx.user.id)?ctx:null;
+ return ctx.isAdmin?ctx:null;
 }
 export async function GET(request:Request){
  try{
@@ -34,7 +33,7 @@ export async function GET(request:Request){
  db.from('club_activation_codes').select('id',{count:'exact',head:true}).eq('status','redeemed')
  ]);
  if([profiles,active,ready,redeemed].some(x=>x.error))return json({error:'unavailable'},503);
- return json({nuiteeSandboxConfigured:!!nuiteeSandboxKey(),distributors:d.data,batches:b.data,codes:c.data,memberships:m.data,profiles:p.data,audit:a.data,financial:financial.data,recentPayments:recentPayments.data,counts:{profiles:profiles.count,active:active.count,ready:ready.count,redeemed:redeemed.count}});
+ return json({nuiteeSandboxConfigured:!!nuiteeCatalogueKey(),distributors:d.data,batches:b.data,codes:c.data,memberships:m.data,profiles:p.data,audit:a.data,financial:financial.data,recentPayments:recentPayments.data,counts:{profiles:profiles.count,active:active.count,ready:ready.count,redeemed:redeemed.count}});
  }catch{return json({error:'unavailable'},503);}
 }
 export async function POST(request:Request){
@@ -45,7 +44,7 @@ export async function POST(request:Request){
  const body=JSON.parse(raw);if(!body||typeof body!=='object')return json({error:'invalid'},400);
  const {db,user,hmac}=ctx;
  if(body.action==='nuitee_probe'){
-  return json(await probeNuiteeSandbox());
+  return json(await probeNuiteeCatalogue(nuiteeCatalogueKey()));
  }
  if(body.action==='issue'){
  const {distributor,label,count,mode,currency,unitPrice}=body;
@@ -61,6 +60,7 @@ export async function POST(request:Request){
  const {data,error}=await db.rpc('club_add_distributor',{p_actor:user.id,p_slug:slug,p_name:name.trim()});
  return error||!data?json({error:'conflict'},409):json({ok:true});
  }
+ if(ctx.mode==='production'&&!ctx.salesOpen&&['batch_release','code_ready'].includes(body.action))return json({error:'sales_closed'},409);
  if(!['batch_release','batch_revoke','code_ready','code_revoke','membership_suspend','distributor_enable','distributor_disable'].includes(body.action)||typeof body.id!=='string'||!uuid.test(body.id))return json({error:'invalid'},400);
  const {data,error}=await db.rpc('club_admin_action',{p_actor:user.id,p_action:body.action,p_id:body.id});
  if(error)return json({error:'unavailable'},503);

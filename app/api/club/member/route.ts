@@ -23,6 +23,7 @@ export async function POST(request:Request){
  try{
   const ctx=await clubContext(request);
   if('error' in ctx)return json({error:ctx.error},ctx.error==='unauthorized'?401:503);
+  if(ctx.mode==='production'&&!ctx.salesOpen)return json({error:'disabled'},503);
   // Restrict to a small JSON request. Code redemption is atomic and rate-limited in SQL.
   if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'invalid'},400);
   const body=await request.text();

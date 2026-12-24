@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {clubCopy,clubHref} from './copy';
 import {clubAccountCopy} from './accountCopy';
-type Config={url:string;publishableKey:string;signupAllowed:boolean};
+type Config={url:string;publishableKey:string;signupAllowed:boolean;mode:'preview'|'production';salesOpen:boolean};
 type Member={email:string;memberNumber:string;status:string;startsAt:string|null;endsAt:string|null};
 const button='inline-flex min-h-12 items-center justify-center rounded-xl bg-[#BF0D51] px-5 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43] disabled:opacity-50';
 const field='w-full rounded-xl border border-[#dde6eb] bg-white px-4 py-3 text-base focus-visible:outline-[#BF0D51]';
@@ -13,7 +13,7 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
  const t=clubAccountCopy[locale];const c=clubCopy[locale];
  const labels:Record<string,string>={free:c.free,active:t.active,expired:t.expired,suspended:t.suspended,refunded:t.refunded};
  const errors:Record<string,string>={invalid:t.invalid,rate_limited:t.rate,already_active:t.already,unauthorized:t.unauthorized,unavailable:t.unavailable,disabled:t.disabled};
- const client=useMemo(()=>config?createClient(config.url,config.publishableKey,{auth:{storageKey:'bosphoras-club-test-session',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null,[config]);
+ const client=useMemo(()=>config?createClient(config.url,config.publishableKey,{auth:{storageKey:'bosphoras-club-'+config.mode+'-session',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null,[config]);
  const [session,setSession]=useState<Session|null>(null);
  const [ready,setReady]=useState(!client);
  const [member,setMember]=useState<Member|null>(null);
@@ -41,36 +41,36 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
   e.preventDefault();if(!client)return;
   setBusy(true);setMessage('');
   try{
-   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref('/club/dashboard',locale)}});
+   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref('/club/dashboard',locale),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
     setMessage(error?t.signupError:t.confirmEmail);}
    else{const {error}=await client.auth.signInWithPassword({email:email.trim(),password});if(error)setMessage(t.loginError);}
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
  }
  async function redeem(e:FormEvent){
-  e.preventDefault();if(!session)return;setBusy(true);setMessage('');
+  e.preventDefault();if(!session||!config?.salesOpen)return;setBusy(true);setMessage('');
   try{const r=await fetch('/api/club/member',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({code})});
-   const d=await r.json();if(r.ok){setCode('');setMessage(t.activated);await refresh(session.access_token);}else setMessage(errors[d.error]||errors.unavailable);
+   const d=await r.json();if(r.ok){setCode('');setMessage(config?.mode==='production'?labels.active:t.activated);await refresh(session.access_token);}else setMessage(errors[d.error]||errors.unavailable);
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
  }
  async function buy(){
   if(!session||!checkout||busy)return;setBusy(true);setMessage('');
-  try{const r=await fetch('/api/club/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({amount:checkout.amount,currency:checkout.currency,locale})});const d=await r.json();if(r.ok&&typeof d.url==='string'&&new URL(d.url).hostname==='checkout.stripe.com'){window.location.assign(d.url);return;}setMessage(d.error==='price_changed'?t.priceChanged:d.error==='checkout_expired'?t.checkoutExpired:d.error==='pending_review'?t.pendingReview:errors[d.error]||errors.unavailable);}catch{setMessage(errors.unavailable);}finally{setBusy(false);}
+  try{const r=await fetch('/api/club/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({amount:checkout.amount,currency:checkout.currency,locale})});const d=await r.json();if(r.ok&&typeof d.url==='string'&&new URL(d.url).origin==='https://checkout.stripe.com'){window.location.assign(d.url);return;}setMessage(d.error==='price_changed'?t.priceChanged:d.error==='checkout_expired'?t.checkoutExpired:d.error==='pending_review'?t.pendingReview:errors[d.error]||errors.unavailable);}catch{setMessage(errors.unavailable);}finally{setBusy(false);}
  }
  const title=activate?c.activate:c.dashboard;
  return <main className="min-h-[65vh] bg-[#FAF8F9] px-5 py-10 text-[#172c3c] md:py-16"><div className="mx-auto max-w-lg rounded-2xl border border-[#e2e9ee] bg-white p-6 sm:p-8">
  <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
  {!config?<div className="mt-5 space-y-4"><p className="leading-relaxed text-[#637782]">{t.preparing}</p><Link href={clubHref("/club",locale)} className={button}>{t.back}</Link></div>:!ready?<p className="mt-5 text-[#637782]">{t.loading}</p>:!session?<form onSubmit={login} className="mt-6 space-y-4">
- <p className="text-sm text-[#637782]">{t.testOnly}</p>
+ <p className="text-sm text-[#637782]">{config.mode==='preview'?t.testOnly:'Bosphoras Club™'}</p>
  <label className="block text-sm font-semibold">{t.email}<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className={field+' mt-2'}/></label>
  <label className="block text-sm font-semibold">{t.password}<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={12} value={password} onChange={e=>setPassword(e.target.value)} className={field+' mt-2'}/></label>
  <button disabled={busy} className={button+' w-full'}>{signup?t.create:t.signIn}</button>{config.signupAllowed&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>}
  </form>:<div className="mt-6 space-y-5">
  {member&&<div className="rounded-xl bg-[#FAF8F9] p-4"><p className="text-xs text-[#637782]">{t.status}</p><p className="mt-1 text-xl font-bold text-[#BF0D51]">{labels[member.status]||t.unavailable}</p><p className="mt-3 break-words text-sm">{member.email}</p>{member.endsAt&&<p className="mt-2 text-sm text-[#637782]">{t.expires} : {new Date(member.endsAt).toLocaleDateString(locale)}</p>}{member.startsAt&&<p className="mt-1 text-sm text-[#637782]">{t.starts} : {new Date(member.startsAt).toLocaleDateString(locale)}</p>}<p className="mt-3 break-all text-xs text-[#637782]">{t.number} : {member.memberNumber}</p></div>}
- {!activate&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{t.payInfo}</p><button type="button" disabled={busy} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{t.pay}</button></div>}
+ {!activate&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{config.mode==='production'?c.renewal:t.payInfo}</p><button type="button" disabled={busy} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{config.mode==='production'?c.join:t.pay}</button></div>}
  {session&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>void refresh(session.access_token)}>{t.refresh}</button>}
- {activate&&member&&member.status!=='active'?<form onSubmit={redeem} className="space-y-3"><label className="block text-sm font-semibold">{t.code}<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false} className={field+' mt-2'}/></label><button disabled={busy} className={button+' w-full'}>{c.activate}</button><p className="text-xs text-[#637782]">{t.external}</p></form>:null}
+ {activate&&config.salesOpen&&member&&member.status!=='active'?<form onSubmit={redeem} className="space-y-3"><label className="block text-sm font-semibold">{t.code}<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false} className={field+' mt-2'}/></label><button disabled={busy} className={button+' w-full'}>{c.activate}</button><p className="text-xs text-[#637782]">{t.external}</p></form>:null}
  <div className="flex flex-wrap gap-3">{!activate&&member?.status!=='active'&&<Link href={clubHref("/club/activate",locale)} className={button}>{c.activate}</Link>}{activate&&<Link href={clubHref("/club/dashboard",locale)} className="text-sm font-semibold text-[#BF0D51]">{c.dashboard}</Link>}<Link href="/travel" className="text-sm font-semibold text-[#BF0D51]">{t.search}</Link></div>
- <p className="text-xs text-[#637782]">{t.noBooking}</p><button type="button" className="text-sm text-[#637782] underline" onClick={async()=>{await client?.auth.signOut();setMember(null);setMessage('');}}>{t.logout}</button>
+ <p className="text-xs text-[#637782]">{config.mode==='production'&&config.salesOpen?null:t.noBooking}</p><button type="button" className="text-sm text-[#637782] underline" onClick={async()=>{await client?.auth.signOut();setMember(null);setMessage('');}}>{t.logout}</button>
  </div>}
  {message&&<p role="status" className="mt-4 rounded-lg bg-[#FFF2F6] p-3 text-sm text-[#172c3c]">{message}</p>}
  </div></main>;
