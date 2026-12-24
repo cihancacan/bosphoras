@@ -28,3 +28,12 @@ test('invalid supplier rating or stars remain unknown',()=>{assert.equal(hotelSc
 
 const {matchingHotelRate}=require('../lib/travel/hotelEngineRateFilters.ts');
 test('rate filters and budget match one offer; never show cheaper unrelated meal plan',()=>{const basic={price:100,board:'RO',payments:['NUITEE_PAY'],refundable:false,verified:true,reference:false};const breakfast={price:150,board:'BI',payments:['PROPERTY_PAY'],refundable:true,verified:true,reference:false};const ref={price:120,board:'BI',payments:[],refundable:false,verified:false,reference:true};const all=[basic,breakfast,ref];const criteria={board:'BI',payment:'',refund:false,priced:false,budget:'',nightly:'',nights:2};assert.equal(matchingHotelRate(all,criteria),ref);assert.equal(matchingHotelRate(all,{...criteria,priced:true}),breakfast);assert.equal(matchingHotelRate(all,{...criteria,payment:'PROPERTY_PAY',budget:'130'}),undefined);assert.equal(matchingHotelRate(all,{...criteria,refund:true,nightly:'70'}),undefined);assert.equal(matchingHotelRate(all,{...criteria,payment:'NUITEE_PAY'}),undefined);});
+
+const {selectedHotelFirst}=require('../lib/travel/hotelEngineList.ts');
+test('exact hotel is first once, with other results in the same list and sorted order preserved',()=>{
+ const list=[{id:'lp2',price:70},{id:'lp3',price:80},{id:'lp1',price:100},{id:'lp1',price:200},{id:'lp4',price:300}];
+ assert.deepEqual(selectedHotelFirst(list,'lp1',h=>h.id).map(h=>h.id),['lp1','lp2','lp3','lp4']);
+ assert.equal(selectedHotelFirst(list,'lp1',h=>h.id)[0].price,100);
+ assert.deepEqual(selectedHotelFirst(list,'absent',h=>h.id).map(h=>h.id),['lp2','lp3','lp1','lp4']);
+ assert.deepEqual(selectedHotelFirst([], 'lp1', h=>h.id),[]);
+});
