@@ -37,3 +37,16 @@ test('exact hotel is first once, with other results in the same list and sorted 
  assert.deepEqual(selectedHotelFirst(list,'absent',h=>h.id).map(h=>h.id),['lp2','lp3','lp1','lp4']);
  assert.deepEqual(selectedHotelFirst([], 'lp1', h=>h.id),[]);
 });
+
+const {commonRoomBoard,filterRoomOfferGroups}=require('../lib/travel/hotelEngineRoomOffers.ts');
+test('room comparison filters the entire hotel and never combines conditions from different offers',()=>{
+ const choice=(key,boards,price,payments=[],refundable=false,complete=true)=>({key,boards,price,payments,refundable,complete});
+ const groups=[{key:'standard',choices:[choice('basic',['RO','RO'],150,['NUITEE_PAY']),choice('breakfast',['BI','BI'],240,['PROPERTY_PAY'],true),choice('mixed',['BI','RO'],190,['PROPERTY_PAY'],true)]},{key:'suite',choices:[choice('suite',['BI','BI'],350,['PROPERTY_PAY'],true),choice('unknown',['BI','BI'],null,[],false,false),choice('reference',['BI','BI'],100,[],false,false)]}];
+ const all={board:'',payment:'',refund:false,complete:false,sort:'asc'};
+ assert.equal(commonRoomBoard(['BI','RO']),'');assert.equal(commonRoomBoard(['BI','BI']),'BI');assert.equal(commonRoomBoard([]),'');
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,board:'BI',payment:'PROPERTY_PAY',refund:true}).map(g=>[g.key,g.choices.map(c=>c.key)]),[['standard',['breakfast']],['suite',['suite']]]);
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,board:'BI',payment:'NUITEE_PAY'}),[]);
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,complete:true}).flatMap(g=>g.choices.map(c=>c.key)),['basic','mixed','breakfast','suite']);
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,sort:'desc'})[0].choices.map(c=>c.key),['suite','reference','unknown']);
+ assert.equal(groups[1].choices[0].key,'suite');
+});
