@@ -5,11 +5,13 @@ import Link from 'next/link';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {clubCopy,clubHref} from './copy';
 import {clubAccountCopy} from './accountCopy';
+import {clubCountryCurrencies} from '@/lib/club/countryCurrencies';
 type Config={url:string;publishableKey:string;signupAllowed:boolean;mode:'preview'|'production';salesOpen:boolean};
 type Member={email:string;memberNumber:string;status:string;startsAt:string|null;endsAt:string|null};
 const button='inline-flex min-h-12 items-center justify-center rounded-xl bg-[#BF0D51] px-5 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43] disabled:opacity-50';
+const billingLabels:Record<string,string>={fr:'Je confirme mon pays de facturation :',en:'I confirm my billing country:',tr:'Fatura ülkemi onaylıyorum:',ar:'أؤكد بلد الفوترة:',ru:'Подтверждаю страну выставления счета:',de:'Ich bestätige mein Rechnungsland:',es:'Confirmo mi país de facturación:',it:'Confermo il paese di fatturazione:',pt:'Confirmo o meu país de faturação:',zh:'我确认账单所在国家或地区：'};
 const field='w-full rounded-xl border border-[#dde6eb] bg-white px-4 py-3 text-base focus-visible:outline-[#BF0D51]';
-export default function ClubAccount({config,activate,checkout,locale}:{config:Config|null;activate:boolean;checkout?:{amount:number;currency:string;label:string};locale:TravelLocale}){
+export default function ClubAccount({config,activate,checkout,locale,billingCountry}:{config:Config|null;activate:boolean;checkout?:{amount:number;currency:string;label:string;country?:string|null};locale:TravelLocale;billingCountry?:string|null}){
  const t=clubAccountCopy[locale];const c=clubCopy[locale];
  const labels:Record<string,string>={free:c.free,active:t.active,expired:t.expired,suspended:t.suspended,refunded:t.refunded};
  const errors:Record<string,string>={invalid:t.invalid,rate_limited:t.rate,already_active:t.already,unauthorized:t.unauthorized,unavailable:t.unavailable,disabled:t.disabled};
@@ -21,6 +23,7 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
  const [password,setPassword]=useState('');
  const [signup,setSignup]=useState(false);
  const [code,setCode]=useState('');
+ const [countryConfirmed,setCountryConfirmed]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  async function refresh(token:string){
@@ -53,9 +56,11 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
  }
  async function buy(){
-  if(!session||!checkout||busy)return;setBusy(true);setMessage('');
-  try{const r=await fetch('/api/club/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({amount:checkout.amount,currency:checkout.currency,locale})});const d=await r.json();if(r.ok&&typeof d.url==='string'&&new URL(d.url).origin==='https://checkout.stripe.com'){window.location.assign(d.url);return;}setMessage(d.error==='price_changed'?t.priceChanged:d.error==='checkout_expired'?t.checkoutExpired:d.error==='pending_review'?t.pendingReview:errors[d.error]||errors.unavailable);}catch{setMessage(errors.unavailable);}finally{setBusy(false);}
+  if(!session||!checkout||busy||(config?.mode==='production'&&!countryConfirmed))return;setBusy(true);setMessage('');
+  try{const r=await fetch('/api/club/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({amount:checkout.amount,currency:checkout.currency,country:checkout.country,confirmed:countryConfirmed,locale})});const d=await r.json();if(r.ok&&typeof d.url==='string'&&new URL(d.url).origin==='https://checkout.stripe.com'){window.location.assign(d.url);return;}setMessage(d.error==='price_changed'?t.priceChanged:d.error==='checkout_expired'?t.checkoutExpired:d.error==='pending_review'?t.pendingReview:errors[d.error]||errors.unavailable);}catch{setMessage(errors.unavailable);}finally{setBusy(false);}
  }
+ const names=new Intl.DisplayNames([locale],{type:'region'});
+ const countries=Object.keys(clubCountryCurrencies).map(code=>({code,name:names.of(code)??code})).sort((a,b)=>a.name.localeCompare(b.name,locale));
  const title=activate?c.activate:c.dashboard;
  return <main className="min-h-[65vh] bg-[#FAF8F9] px-5 py-10 text-[#172c3c] md:py-16"><div className="mx-auto max-w-lg rounded-2xl border border-[#e2e9ee] bg-white p-6 sm:p-8">
  <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
@@ -66,7 +71,8 @@ export default function ClubAccount({config,activate,checkout,locale}:{config:Co
  <button disabled={busy} className={button+' w-full'}>{signup?t.create:t.signIn}</button>{config.signupAllowed&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>}
  </form>:<div className="mt-6 space-y-5">
  {member&&<div className="rounded-xl bg-[#FAF8F9] p-4"><p className="text-xs text-[#637782]">{t.status}</p><p className="mt-1 text-xl font-bold text-[#BF0D51]">{labels[member.status]||t.unavailable}</p><p className="mt-3 break-words text-sm">{member.email}</p>{member.endsAt&&<p className="mt-2 text-sm text-[#637782]">{t.expires} : {new Date(member.endsAt).toLocaleDateString(locale)}</p>}{member.startsAt&&<p className="mt-1 text-sm text-[#637782]">{t.starts} : {new Date(member.startsAt).toLocaleDateString(locale)}</p>}<p className="mt-3 break-all text-xs text-[#637782]">{t.number} : {member.memberNumber}</p></div>}
- {!activate&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{config.mode==='production'?c.renewal:t.payInfo}</p><button type="button" disabled={busy} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{config.mode==='production'?c.join:t.pay}</button></div>}
+ {!activate&&config.mode==='production'&&config.salesOpen&&member&&['free','expired','refunded'].includes(member.status)&&<label className="block text-sm font-semibold">{billingLabels[locale]}<select className={field+' mt-2'} value={billingCountry??''} onChange={e=>{const url=new URL(window.location.href);url.searchParams.set('billingCountry',e.target.value);window.location.assign(url.toString());}}><option value="" disabled>—</option>{countries.map(country=><option key={country.code} value={country.code}>{country.name}</option>)}</select></label>}
+ {!activate&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{config.mode==='production'?c.renewal:t.payInfo}</p>{config.mode==='production'&&checkout.country&&<label className="mt-3 flex items-start gap-2 text-sm text-[#172c3c]"><input type="checkbox" checked={countryConfirmed} onChange={e=>setCountryConfirmed(e.target.checked)} className="mt-1"/><span>{billingLabels[locale]} {new Intl.DisplayNames([locale],{type:'region'}).of(checkout.country)}</span></label>}<button type="button" disabled={busy||(config.mode==='production'&&!countryConfirmed)} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{config.mode==='production'?c.join:t.pay}</button></div>}
  {session&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>void refresh(session.access_token)}>{t.refresh}</button>}
  {activate&&config.salesOpen&&member&&member.status!=='active'?<form onSubmit={redeem} className="space-y-3"><label className="block text-sm font-semibold">{t.code}<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false} className={field+' mt-2'}/></label><button disabled={busy} className={button+' w-full'}>{c.activate}</button><p className="text-xs text-[#637782]">{t.external}</p></form>:null}
  <div className="flex flex-wrap gap-3">{!activate&&member?.status!=='active'&&<Link href={clubHref("/club/activate",locale)} className={button}>{c.activate}</Link>}{activate&&<Link href={clubHref("/club/dashboard",locale)} className="text-sm font-semibold text-[#BF0D51]">{c.dashboard}</Link>}<Link href="/travel" className="text-sm font-semibold text-[#BF0D51]">{t.search}</Link></div>

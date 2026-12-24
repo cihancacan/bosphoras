@@ -17,7 +17,7 @@ export function clubStripe(){
 export async function clubCheckoutEnabled(price:ClubMarketQuote){
  const c=clubConfig();if(!c||clubStripeMinor(price.amount,price.currency)===null||!clubStripe())return false;
  // Live checkout still remains France-only until international tax reconciliation and supplier benefit are implemented.
- if(c.mode==='production'&&price.country!=='FR')return false;
+ if(c.mode==='production'&&(!price.country||!price.currencyVerified||(price.country!=='FR'&&process.env.CLUB_PROD_GLOBAL_CHECKOUT_ENABLED!=='true')))return false;
  if(c.mode==='preview'&&!price.currencyVerified&&!Object.hasOwn(clubFixedPrices,price.currency))return false;
  return (await clubRuntime(c))?.salesOpen===true;
 }

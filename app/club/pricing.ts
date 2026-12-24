@@ -2,7 +2,7 @@ import 'server-only';
 import {headers} from 'next/headers';
 import {unstable_cache} from 'next/cache';
 import {clubStripe} from '@/lib/club/stripe';
-import {clubLocalCurrency,clubFixedPrices,clubMarketQuote,type Money} from '@/lib/club/marketPricing';
+import {clubLocalCurrency,clubFixedPrices,clubMarketQuote,clubNormalizeCountry,type Money} from '@/lib/club/marketPricing';
 
 // Reference exchange API supports many more currencies than the Travel search currency selector.
 const readClubExchange=unstable_cache(async()=>{
@@ -29,8 +29,8 @@ const readClubStripeCurrencies=unstable_cache(async(mode:string)=>{
 },['club-stripe-fr-presentment-v1'],{revalidate:86400});
 
 export type ClubPrice=Money;
-export async function clubPrice(){
- const country=headers().get('x-vercel-ip-country');
+export async function clubPrice(billingCountry?:string){
+ const country=billingCountry!==undefined?clubNormalizeCountry(billingCountry):headers().get('x-vercel-ip-country');
  const local=clubLocalCurrency(country);
  const [exchange,supportedList]=await Promise.all([
   Object.hasOwn(clubFixedPrices,local)?Promise.resolve(null):readClubExchange(),

@@ -23,7 +23,7 @@ export async function GET(request:Request){
  db.from('club_profiles').select('user_id,member_number,created_at').order('created_at',{ascending:false}).limit(100),
  db.from('club_audit_logs').select('id,event,subject_id,created_at').order('id',{ascending:false}).limit(30),
  db.rpc('club_payment_summary'),
- db.from('club_payments').select('id,currency,amount_minor,refunded_minor,state,created_at').order('created_at',{ascending:false}).limit(100)
+ db.from('club_payments').select(ctx.mode==='production'?'id,currency,amount_minor,refunded_minor,state,created_at,quote_amount_minor,quote_country,billing_country,tax_behavior,tax_minor,paid_total_minor':'id,currency,amount_minor,refunded_minor,state,created_at').order('created_at',{ascending:false}).limit(100)
  ]);
  if([d,b,c,m,p,a,financial,recentPayments].some(x=>x.error))return json({error:'unavailable'},503);
  const [profiles,active,ready,redeemed]=await Promise.all([
