@@ -8,16 +8,18 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Check, Headphones, LockKeyhole, Search, SlidersHorizontal } from 'lucide-react';
 import { SearchMaskIndicator } from './SearchMaskIndicator';
+import { HotelSearchProgress } from './HotelSearchProgress';
+import { hotelLoadingCopy } from './hotelLoadingCopy';
 import { bookingSearchCopy } from '@/lib/travel/bookingSearchCopy';
 import { getNuiteeProviderLocale } from '@/lib/travel/nuiteeWhiteLabel';
 import { travelHref, type TravelLocale } from '@/lib/travel/i18n';
 import { readWidgetOccupancy, completeRoomAllocation, type RoomAllocation, type SearchRoom } from '@/lib/travel/nuiteeWidgetOccupancy';
 import s from './HotelReservation.module.css';
 import { findVerifiedHotelForPlace } from '@/lib/travel/verifiedHotelMatch';
-import { CompactHotelSearch } from './CompactHotelSearch';
+import { CompactHotelSearch, type HotelSearchInitial } from './CompactHotelSearch';
 
 type SearchPayload = {
-  place?: { place_id?: string; description?: string; types?: string[]; structured_formatting?: { main_text?: string } };
+  place?: { place_id?: string; description?: string; hotelId?:string; types?: string[]; structured_formatting?: { main_text?: string } };
   checkin?: string; checkout?: string;
   occupancies?: string;
   rooms?: number;
@@ -34,8 +36,10 @@ const cities = [
 ];
 
 /** Official supplier search and hosted booking. No keys, guest data or payment API. */
-export function HotelReservationSearch({ locale, origin, initialUrl, compact = false }: {
-  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean;
+import { previewHotelEditHref } from '@/lib/travel/hotelEngineNavigation';
+
+export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial, previewCurrency='EUR', previewNationality='', previewDetailId='', previewDetailContext='', previewAreaContext='', previewAreaLabel='' }: {
+  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial; previewCurrency?:string; previewNationality?:string; previewDetailId?:string; previewDetailContext?:string; previewAreaContext?:string; previewAreaLabel?:string;
 }) {
   const fr = locale === 'fr';
   const copy = bookingSearchCopy[locale];
@@ -43,11 +47,14 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   const widgetId = `booking-search-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const widget = useRef<HTMLDivElement>(null);
   const submitting = useRef(false);
+  const navigationTimer=useRef<number>();
+  const resetBusy=useCallback(()=>{window.clearTimeout(navigationTimer.current);navigationTimer.current=undefined;submitting.current=false;setBusy(false);window.dispatchEvent(new Event('bosphoras:travel-search-end'));},[]);
   const [sdkReady, setSdkReady] = useState(false);
   const [sdkUnavailable, setSdkUnavailable] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  useEffect(()=>{window.addEventListener('pageshow',resetBusy);return()=>{window.removeEventListener('pageshow',resetBusy);window.clearTimeout(navigationTimer.current);};},[resetBusy]);
   const [bookingUrl, setBookingUrl] = useState(initialUrl);
   const [summary, setSummary] = useState('');
   const [pending, setPending] = useState<{ data: SearchPayload; plan: RoomAllocation } | null>(null);
@@ -67,7 +74,8 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     const startedAt=performance.now();
     let navigating=false;
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
-    const hotel = findVerifiedHotelForPlace(data.place.description);
+    const exactPreviewId=(!!previewDetailId||process.env.NEXT_PUBLIC_VERCEL_ENV==='preview')&&typeof data.place.hotelId==='string'&&/^lp[a-zA-Z0-9]{1,40}$/.test(data.place.hotelId)?data.place.hotelId:null;
+    const hotel = exactPreviewId?{hotelId:exactPreviewId,name:data.place.description}:findVerifiedHotelForPlace(data.place.description);
     const isHotel = data.place.types?.some(type => type === 'lodging' || type === 'hotel_result')
       || (!data.place.types?.length && !!hotel);
     const hotelName = isHotel
@@ -77,14 +85,16 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch('/api/travel/booking/search', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
-        body: JSON.stringify({
-          placeId: data.place.place_id, displayName: data.place.description,
-          ...(hotelName && hotelName.length <= 160 ? { hotelName } : {}),
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bosphoras-Hotel-Kind': isHotel||exactPreviewId ? 'hotel' : 'place', 'X-Bosphoras-Place-Context': encodeURIComponent(JSON.stringify({placeId:data.place.place_id,name:data.place.description})), 'X-Bosphoras-Currency':previewCurrency,'X-Bosphoras-Nationality':previewNationality }, signal: controller.signal,
+        body: JSON.stringify({ ...(process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF==='preview-hotel-engine'&&hotel
+          ? { hotelId: hotel.hotelId }
+          : { placeId: data.place.place_id, displayName: data.place.description, ...(hotelName && hotelName.length <=160 ? {hotelName}: {}) }),
           checkin: data.checkin, checkout: data.checkout, rooms, locale }),
       });
       const body = await response.json();
-      if (!response.ok || typeof body.url !== 'string' || new URL(body.url).origin !== origin) throw new Error('invalid search');
+      if (!response.ok || typeof body.url !== 'string') throw new Error('invalid search');
+       if (body.url.startsWith('/travel/search?')) { navigating = true; navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); window.location.assign(previewHotelEditHref(body.url,previewDetailId,previewDetailContext)); return; }
+       if (new URL(body.url).origin !== origin) throw new Error('invalid search');
       // Navigate directly to the supplier-owned booking site; embedding a full
       // second app in an iframe prolonged the perceived loading experience.
       setBookingUrl(body.url); setPending(null);
@@ -98,9 +108,16 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       trackConversion('booking_engine_open', { service_id: 'hotels', language: locale });
       window.location.assign(await attributedBookingHref(body.url));
     } catch { navigating=false;setError(copy.searchFailed); }
-    finally { window.clearTimeout(timeout); submitting.current = false; setBusy(false); if(!navigating)window.dispatchEvent(new Event('bosphoras:travel-search-end')); }
-  }, [fr, locale, origin, copy]);
+    finally { window.clearTimeout(timeout); if(!navigating)resetBusy(); else if(navigationTimer.current===undefined)navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); }
+  }, [fr, locale, origin, copy, previewCurrency, previewNationality, previewDetailId, previewDetailContext, resetBusy]);
 
+  const submitAreaSearch=(checkin:string,checkout:string,rooms:SearchRoom[])=>{
+    if(submitting.current||!previewAreaContext)return;
+    const q=new URLSearchParams(previewAreaContext);q.set('checkin',checkin);q.set('checkout',checkout);q.set('occupancies',JSON.stringify(rooms));q.delete('page');q.delete('returnHotel');
+    submitting.current=true;setBusy(true);setError('');window.dispatchEvent(new Event('bosphoras:travel-search-start'));
+    navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000);
+    try{window.location.assign('/travel/search?'+q.toString());}catch{resetBusy();setError(copy.searchFailed);}
+  };
   const search = useCallback((data: SearchPayload) => {
     if (submitting.current) return;
     setError(''); setPending(null);
@@ -147,6 +164,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
   }, [sdkReady, fr, locale, origin, search, widgetId, bookingUrl, compact, copy, providerLocale]);
 
   return <>
+    {busy&&<HotelSearchProgress locale={locale}/>}
     {!compact && <Script src="https://components.liteapi.travel/v1.0/sdk.umd.js" strategy="afterInteractive" onReady={() => { setSdkUnavailable(false); setSdkReady(true); }} onError={() => setSdkUnavailable(true)} />}
     {!bookingUrl && <section className={compact ? undefined : s.searchHero} aria-labelledby={compact ? undefined : 'reservation-title'}>
       {!compact && <div className={s.heroPhotos} aria-hidden="true"><span className={s.heroSlide} /><span className={s.heroSlide} /><span className={s.heroSlide} /><span className={s.heroVeil} /></div>}
@@ -161,7 +179,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             <a href={engineUrl} rel="sponsored">{fr ? 'Ouvrir la recherche d’hôtels' : 'Open hotel search'} ↗</a>
           </p>}
           {!compact && !widgetReady && !sdkUnavailable && !error && <div className={s.widgetLoading} role="status"><Search size={20} />{fr ? 'Chargement de la recherche…' : 'Loading hotel search…'}</div>}
-          {compact ? <CompactHotelSearch locale={locale} busy={busy} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
+          {compact ? <CompactHotelSearch locale={locale} initial={initial} busy={busy} areaLabel={previewAreaContext?previewAreaLabel:''} onAreaSearch={previewAreaContext?submitAreaSearch:undefined} onSearch={(place, checkin, checkout, rooms)=>void submitSearch({place,checkin,checkout},rooms)}/> : <div ref={widget} id={widgetId} className={s.widget} />}
           {pending && <form className={s.allocation} onSubmit={event => { event.preventDefault(); if (allocated) void submitSearch(pending.data, allocated); }} aria-labelledby={`${widgetId}-allocation-title`}>
             <h2 id={`${widgetId}-allocation-title`}>{fr ? 'Qui séjourne dans chaque chambre ?' : 'Who is staying in each room?'}</h2>
             <p>{fr ? `${pending.plan.adults} adultes à répartir dans ${pending.plan.roomCount} chambres. Précisez la répartition pour rechercher les bons tarifs.` : `Assign ${pending.plan.adults} adults to ${pending.plan.roomCount} rooms to search the right rates.`}</p>
@@ -169,7 +187,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
             {pending.plan.children.map((age, index) => <label key={index} className={s.childAllocation}>{fr ? `Enfant ${index + 1} · ${age} ans` : `Child ${index + 1} · age ${age}`}<select required value={childRooms[index]} onChange={event => setChildRooms(current => current.map((value, i) => i === index ? event.target.value : value))}><option value="">{fr ? 'Choisir la chambre…' : 'Choose room…'}</option>{roomAdults.map((_, i) => <option key={i} value={i}>{fr ? 'Chambre' : 'Room'} {i + 1}</option>)}</select></label>)}
             <div className={s.allocationActions}><button type="submit" disabled={!allocated || busy}>{fr ? 'Afficher les hôtels' : 'Show hotels'} <ArrowRight size={16}/></button><button type="button" onClick={() => setPending(null)}>{fr ? 'Modifier la recherche' : 'Edit search'}</button></div>
           </form>}
-          {busy && <p className={s.formStatus} role="status"><SearchMaskIndicator/>{fr ? 'Recherche de votre séjour…' : 'Searching for your stay…'}</p>}
+          {busy && <p className={s.formStatus} role="status"><SearchMaskIndicator/>{hotelLoadingCopy[locale][1]}</p>}
           {error && <p className={s.error} role="alert">{error} <a href={engineUrl} target="_blank" rel="sponsored noopener noreferrer">{fr ? 'Ouvrir la réservation' : 'Open the booking engine'} ↗</a></p>}
           <noscript><a href={engineUrl} rel="sponsored">{fr ? 'Rechercher et réserver' : 'Search and book'} →</a></noscript>
         </div>
@@ -198,3 +216,4 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     </>}
   </>;
 }
+

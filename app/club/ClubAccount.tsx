@@ -5,6 +5,8 @@ import Link from 'next/link';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {clubCopy,clubHref} from './copy';
 import {clubAccountCopy} from './accountCopy';
+import {ClubStayReturn} from '@/components/travel/ClubStayReturn';
+import {clubTravelWords} from '@/components/travel/clubTravelWords';
 import {clubCountryCurrencies} from '@/lib/club/countryCurrencies';
 type Config={url:string;publishableKey:string;signupAllowed:boolean;mode:'preview'|'production';salesOpen:boolean};
 type Member={email:string;memberNumber:string;status:string;startsAt:string|null;endsAt:string|null};
@@ -12,7 +14,7 @@ const button='inline-flex min-h-12 items-center justify-center rounded-xl bg-[#B
 const billingLabels:Record<string,string>={fr:'Je confirme mon pays de facturation :',en:'I confirm my billing country:',tr:'Fatura ülkemi onaylıyorum:',ar:'أؤكد بلد الفوترة:',ru:'Подтверждаю страну выставления счета:',de:'Ich bestätige mein Rechnungsland:',es:'Confirmo mi país de facturación:',it:'Confermo il paese di fatturazione:',pt:'Confirmo o meu país de faturação:',zh:'我确认账单所在国家或地区：'};
 const field='w-full rounded-xl border border-[#dde6eb] bg-white px-4 py-3 text-base focus-visible:outline-[#BF0D51]';
 export default function ClubAccount({config,activate,checkout,locale,billingCountry}:{config:Config|null;activate:boolean;checkout?:{amount:number;currency:string;label:string;country?:string|null};locale:TravelLocale;billingCountry?:string|null}){
- const t=clubAccountCopy[locale];const c=clubCopy[locale];
+ const t=clubAccountCopy[locale];const w=clubTravelWords[locale];const c=clubCopy[locale];
  const labels:Record<string,string>={free:c.free,active:t.active,expired:t.expired,suspended:t.suspended,refunded:t.refunded};
  const errors:Record<string,string>={invalid:t.invalid,rate_limited:t.rate,already_active:t.already,unauthorized:t.unauthorized,unavailable:t.unavailable,disabled:t.disabled};
  const client=useMemo(()=>config?createClient(config.url,config.publishableKey,{auth:{storageKey:'bosphoras-club-'+config.mode+'-session',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null,[config]);
@@ -26,6 +28,8 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  const [countryConfirmed,setCountryConfirmed]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
+ const [payment,setPayment]=useState('');
+ useEffect(()=>{setPayment(new URLSearchParams(window.location.search).get('payment')||'');},[]);
  async function refresh(token:string){
   setMember(null);
   try{const r=await fetch('/api/club/member',{headers:{authorization:'Bearer '+token},cache:'no-store'});
@@ -44,7 +48,7 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
   e.preventDefault();if(!client)return;
   setBusy(true);setMessage('');
   try{
-   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref('/club/dashboard',locale),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
+   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref(activate?'/club/activate':'/club/dashboard',locale),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
     setMessage(error?t.signupError:t.confirmEmail);}
    else{const {error}=await client.auth.signInWithPassword({email:email.trim(),password});if(error)setMessage(t.loginError);}
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
@@ -65,19 +69,22 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  return <main className="min-h-[65vh] bg-[#FAF8F9] px-5 py-10 text-[#172c3c] md:py-16"><div className="mx-auto max-w-lg rounded-2xl border border-[#e2e9ee] bg-white p-6 sm:p-8">
  <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
  {!config?<div className="mt-5 space-y-4"><p className="leading-relaxed text-[#637782]">{t.preparing}</p><Link href={clubHref("/club",locale)} className={button}>{t.back}</Link></div>:!ready?<p className="mt-5 text-[#637782]">{t.loading}</p>:!session?<form onSubmit={login} className="mt-6 space-y-4">
- <p className="text-sm text-[#637782]">{config.mode==='preview'?t.testOnly:'Bosphoras Club™'}</p>
+ <p className="text-sm text-[#637782]">{activate?(config.salesOpen?w[5]:w[3]):config.mode==='preview'?t.testOnly:'Bosphoras Club™'}</p>
  <label className="block text-sm font-semibold">{t.email}<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className={field+' mt-2'}/></label>
  <label className="block text-sm font-semibold">{t.password}<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={12} value={password} onChange={e=>setPassword(e.target.value)} className={field+' mt-2'}/></label>
  <button disabled={busy} className={button+' w-full'}>{signup?t.create:t.signIn}</button>{config.signupAllowed&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>}
- </form>:<div className="mt-6 space-y-5">
+ <a href="mailto:contact@bosphoras.com" className="block text-sm font-semibold text-[#BF0D51]">{w[7]}</a><ClubStayReturn locale={locale} label={t.search} className="block text-sm font-semibold text-[#BF0D51]"/></form>:<div className="mt-6 space-y-5">
  {member&&<div className="rounded-xl bg-[#FAF8F9] p-4"><p className="text-xs text-[#637782]">{t.status}</p><p className="mt-1 text-xl font-bold text-[#BF0D51]">{labels[member.status]||t.unavailable}</p><p className="mt-3 break-words text-sm">{member.email}</p>{member.endsAt&&<p className="mt-2 text-sm text-[#637782]">{t.expires} : {new Date(member.endsAt).toLocaleDateString(locale)}</p>}{member.startsAt&&<p className="mt-1 text-sm text-[#637782]">{t.starts} : {new Date(member.startsAt).toLocaleDateString(locale)}</p>}<p className="mt-3 break-all text-xs text-[#637782]">{t.number} : {member.memberNumber}</p></div>}
  {!activate&&config.mode==='production'&&config.salesOpen&&member&&['free','expired','refunded'].includes(member.status)&&<label className="block text-sm font-semibold">{billingLabels[locale]}<select className={field+' mt-2'} value={billingCountry??''} onChange={e=>{const url=new URL(window.location.href);url.searchParams.set('billingCountry',e.target.value);window.location.assign(url.toString());}}><option value="" disabled>—</option>{countries.map(country=><option key={country.code} value={country.code}>{country.name}</option>)}</select></label>}
- {!activate&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{config.mode==='production'?c.renewal:t.payInfo}</p>{config.mode==='production'&&checkout.country&&<label className="mt-3 flex items-start gap-2 text-sm text-[#172c3c]"><input type="checkbox" checked={countryConfirmed} onChange={e=>setCountryConfirmed(e.target.checked)} className="mt-1"/><span>{billingLabels[locale]} {new Intl.DisplayNames([locale],{type:'region'}).of(checkout.country)}</span></label>}<button type="button" disabled={busy||(config.mode==='production'&&!countryConfirmed)} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{config.mode==='production'?c.join:t.pay}</button></div>}
+ {!activate&&payment!=='return'&&checkout&&member&&['free','expired','refunded'].includes(member.status)&&<div className="rounded-xl border border-[#e2e9ee] p-4"><p className="font-bold">{c.annualFee} · {checkout.label} {c.year}</p><p className="mt-2 text-sm text-[#637782]">{config.mode==='production'?c.renewal:t.payInfo}</p>{config.mode==='production'&&checkout.country&&<label className="mt-3 flex items-start gap-2 text-sm text-[#172c3c]"><input type="checkbox" checked={countryConfirmed} onChange={e=>setCountryConfirmed(e.target.checked)} className="mt-1"/><span>{billingLabels[locale]} {new Intl.DisplayNames([locale],{type:'region'}).of(checkout.country)}</span></label>}<button type="button" disabled={busy||(config.mode==='production'&&!countryConfirmed)} className={button+' mt-3 w-full'} onClick={()=>void buy()}>{config.mode==='production'?c.join:t.pay}</button></div>}
+ {payment==='return'&&member?.status!=='active'&&<p role="status" className="rounded-lg bg-[#FFF2F6] p-3 text-sm">{t.pendingReview}</p>}
  {session&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>void refresh(session.access_token)}>{t.refresh}</button>}
  {activate&&config.salesOpen&&member&&member.status!=='active'?<form onSubmit={redeem} className="space-y-3"><label className="block text-sm font-semibold">{t.code}<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false} className={field+' mt-2'}/></label><button disabled={busy} className={button+' w-full'}>{c.activate}</button><p className="text-xs text-[#637782]">{t.external}</p></form>:null}
- <div className="flex flex-wrap gap-3">{!activate&&member?.status!=='active'&&<Link href={clubHref("/club/activate",locale)} className={button}>{c.activate}</Link>}{activate&&<Link href={clubHref("/club/dashboard",locale)} className="text-sm font-semibold text-[#BF0D51]">{c.dashboard}</Link>}<Link href="/travel" className="text-sm font-semibold text-[#BF0D51]">{t.search}</Link></div>
+ <div className="flex flex-wrap gap-3">{!activate&&config.salesOpen&&member?.status!=='active'&&<Link href={clubHref("/club/activate",locale)} className={button}>{c.activate}</Link>}{activate&&<Link href={clubHref("/club/dashboard",locale)} className="text-sm font-semibold text-[#BF0D51]">{c.dashboard}</Link>}<ClubStayReturn locale={locale} label={t.search} className={member?.status==='active'?button:'text-sm font-semibold text-[#BF0D51]'}/></div>
+ {activate&&!config.salesOpen&&<p role="status" className="text-sm text-[#637782]">{w[3]} <a href="mailto:contact@bosphoras.com" className="font-semibold underline">{w[7]}</a></p>}
  <p className="text-xs text-[#637782]">{config.mode==='production'&&config.salesOpen?null:t.noBooking}</p><button type="button" className="text-sm text-[#637782] underline" onClick={async()=>{await client?.auth.signOut();setMember(null);setMessage('');}}>{t.logout}</button>
  </div>}
  {message&&<p role="status" className="mt-4 rounded-lg bg-[#FFF2F6] p-3 text-sm text-[#172c3c]">{message}</p>}
  </div></main>;
 }
+

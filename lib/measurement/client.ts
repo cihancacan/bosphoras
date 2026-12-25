@@ -8,6 +8,8 @@ let lastPage = '';
 let attribution: Record<string, string> = {};
 let oppref: string | undefined;
 const storageKey = 'bosphoras_attribution_v1';
+// Preview and local tests must not send production measurement or capture attribution.
+function isPreviewTest(){return process.env.NEXT_PUBLIC_VERCEL_ENV==='preview'||(typeof window!=='undefined'&&(/\.vercel\.app$/i.test(window.location.hostname)||['localhost','127.0.0.1'].includes(window.location.hostname)));}
 export function setAPIEnabled(enabled: boolean) { apiEnabled = enabled; }
 function captureAttribution() {
   const c = readConsent();
@@ -25,6 +27,7 @@ function captureAttribution() {
   } catch { attribution = {}; oppref = undefined; }
 }
 export function configureGoogle() {
+  if(isPreviewTest())return;
   const c = readConsent();
   // Google Ads is not in use; OpenAI uses our separate consented CAPI transport.
   if (!c.analytics) return;
@@ -49,7 +52,7 @@ export function configureGoogle() {
   }
 }
 export function trackEvent(name: string, parameters: Record<string, string> = {}) {
-  if (typeof window === 'undefined' || !/^[a-z][a-z0-9_]{0,63}$/.test(name)) return;
+  if (typeof window === 'undefined' || isPreviewTest() || !/^[a-z][a-z0-9_]{0,63}$/.test(name)) return;
   const c = readConsent();
   if (!c.analytics && !c.advertising) return;
   try {
@@ -70,6 +73,7 @@ export function trackEvent(name: string, parameters: Record<string, string> = {}
   } catch { /* Measurement must never block a search or a reservation link. */ }
 }
 export function trackPage(pathname: string) {
+  if(isPreviewTest())return;
   const c = readConsent();
   const key = pathname + ':' + c.analytics + ':' + c.advertising;
   if ((!c.analytics && !c.advertising) || key === lastPage) return;
@@ -78,3 +82,4 @@ export function trackPage(pathname: string) {
   trackEvent('bosphoras_page_view');
   if (/\/travel(?:\/|$)|\/voyages(?:\/|$)|\/trips(?:\/|$)|\/reisen(?:\/|$)|\/seyahat(?:\/|$)|\/viajes(?:\/|$)|\/viaggi(?:\/|$)|\/viagens(?:\/|$)|\/puteshestviya(?:\/|$)|\/rihlat(?:\/|$)/.test(pathname)) trackEvent('landing_view');
 }
+

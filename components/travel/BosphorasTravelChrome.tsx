@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { saveClubStay } from './ClubStayReturn';
 import { rememberTravelLanguage } from '@/lib/travel/languagePreference';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { ArrowRight, CalendarCheck, Cpu, BedDouble, BookOpenText, ChevronDown, Compass, Globe2, Headphones, Home, Menu, Plane, PlaneTakeoff, Search, UserRound, X } from 'lucide-react';
 import { travelLanguageInfo, type TravelLocale, travelHref, travelKeywordTitles, travelText } from '@/lib/travel/i18n';
 import { additionalBookingServicesPaused, bookingCollectionPath, hotelBookingLabels, privateTravelLabels } from '@/lib/travel/collectionPresentation';
@@ -68,6 +69,10 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  guideSlug?:string; allowedLanguages?:TravelLocale[]; bookingSupport?:boolean; serviceNavigation?:boolean;
 }){
  const router=useRouter();
+ const pathname=usePathname();
+ const onClub=activeService==='club'||pathname?.startsWith('/club');
+ const clubPath=(loc:TravelLocale)=>'/club?lang='+loc;
+ const accountPath='/club/dashboard?lang='+locale;
  const [menuOpen,setMenuOpen]=useState(false);
  const [languagesOpen,setLanguagesOpen]=useState(false);
  const [menuLanguagesOpen,setMenuLanguagesOpen]=useState(false);
@@ -76,7 +81,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  const memberAction=memberActions[locale];
  const hotelLabel=additionalBookingServicesPaused?hotelBookingLabels[locale]:label.stays;
  const currentService=activeService==='homes'?'villas':activeService;
- const languageHref=(loc:TravelLocale)=>guideSlug!==undefined?travelHref(loc,guideSlug):bookingPageHref(loc,currentService);
+ const languageHref=(loc:TravelLocale)=>onClub?((pathname?.startsWith('/club')?pathname:'/club')+'?lang='+loc):guideSlug!==undefined?travelHref(loc,guideSlug):bookingPageHref(loc,currentService);
  const exploreHref=travelHref(locale,'destinations');
  const helpHref=bookingSupport?(guideSlug!==undefined?bookingPageHref(locale)+`#${reservationSupportId}`:`#${reservationSupportId}`):'mailto:contact@bosphoras.com';
  const manageLabel=institutionalCopy[locale][0];
@@ -84,7 +89,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
  const helpLabel=bookingSupport?reservationSupportLabel(locale):label.support;
  const privateLabel=serviceNavigation?privateTravelLabels[locale]:label.private;
  const primaryServices=[
-   {id:'hotels',title:hotelLabel,Icon:BedDouble,active:['hotels','villas','chalets'].includes(activeService)},
+   {id:'hotels',title:hotelLabel,Icon:BedDouble,active:!onClub&&['hotels','villas','chalets'].includes(activeService)},
    {id:'flights',title:label.flights,Icon:PlaneTakeoff,active:activeService==='flights'},
  ];
  const privateClick=()=>{
@@ -123,13 +128,14 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
     <Link href={bookingPageHref(locale)} className="inline-flex w-fit shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:justify-self-start" aria-label="Bosphoras">
       <AnimatedTravelLogo className="w-[155px] sm:w-[200px] lg:w-[155px] xl:w-[184px] 2xl:w-[210px]"/>
     </Link>
-    <nav aria-label={label.book} className="hidden items-center justify-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
+    <nav aria-label={label.book} className="hidden items-center justify-center gap-3 whitespace-nowrap lg:flex xl:gap-5">
       {serviceNavigation?primaryServices.map(({id,title,active})=>
         <a key={id} href={bookingPageHref(locale,id)} aria-current={active?'page':undefined}
           className={'relative inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] transition-colors hover:text-black '+(active?'text-[#141414] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[#BF0D51]':'text-[#565656]')}>{title}</a>
       ):<button type="button" onClick={searchClick} className="min-h-11 text-[14px] font-medium tracking-[-0.015em] text-[#161616] hover:text-[#9E0B43]">{label.search}</button>}
       <Link href={exploreHref} className="inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] text-[#565656] transition-colors hover:text-black">{label.destinations}</Link>
       <Link href={travelHref(locale,'bosalgo')} aria-current={guideSlug==='bosalgo'?'page':undefined} className="inline-flex min-h-11 items-center text-[14px] font-semibold tracking-[-0.015em] text-[#9E0B43] transition-colors hover:text-[#BF0D51]">BosAlgo™</Link>
+      <Link href={clubPath(locale)} onClick={saveClubStay} aria-current={onClub?'page':undefined} className={'inline-flex min-h-11 items-center text-sm font-semibold '+(onClub?'border-b-2 border-[#BF0D51] text-[#BF0D51]':'text-[#183341]')}>Club</Link>
       {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} aria-label={manageLabel} className="inline-flex min-h-11 items-center text-[14px] font-medium tracking-[-0.015em] text-[#565656] transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]">{desktopBookings}</a>}
       {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="min-h-11 text-[14px] font-medium tracking-[-0.015em] text-[#565656] hover:text-black">{privateLabel}</button>}
     </nav>
@@ -144,12 +150,14 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
      </div>
      <a href={helpHref} aria-label={helpLabel} title={helpLabel} className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#161616] transition-colors hover:bg-[#f4f4f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:flex"><Headphones size={20} strokeWidth={1.65} aria-hidden="true"/></a>
      <span aria-hidden="true" className="hidden h-6 w-px bg-[#e6e6e6] lg:block"/>
-     <a href={loginHref || getNuiteeMemberHref(locale) || undefined} aria-label={loginHref?memberAction.login:memberLabels[locale]} title={loginHref?memberAction.login:memberLabels[locale]}
-       className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#203b4c] transition-colors hover:bg-[#FFF2F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] md:border md:border-[#e4eaee] md:px-3 lg:rounded-full lg:border-[#dedede] lg:px-3 lg:font-medium lg:text-[#161616] lg:hover:border-[#b5b5b5] lg:hover:bg-[#f8f8f8] xl:px-4">
-       <UserRound size={19} strokeWidth={1.65} className="shrink-0 text-[#BF0D51] lg:text-[#161616]" aria-hidden="true"/>
-       <span className="hidden whitespace-nowrap md:inline lg:hidden 2xl:inline">{loginHref?memberAction.login:memberLabels[locale]}</span>
-     </a>
-     {registerHref&&<a href={registerHref} className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-[#161616] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#373737] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51] xl:inline-flex">{memberAction.register}</a>}
+     <details className="relative"><summary aria-label={memberLabels[locale]} className="flex h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full border border-[#e4eaee] px-3 focus-visible:outline-[#BF0D51]"><UserRound size={20} aria-hidden="true"/></summary>
+      <div className="absolute end-0 top-full z-[70] mt-2 min-w-[220px] rounded-xl border bg-white p-2 shadow-lg">
+       <Link href={accountPath} onClick={saveClubStay} className="flex min-h-11 items-center rounded-lg px-3 font-semibold text-[#BF0D51]">Club</Link>
+       <a href={NUITEE_MANAGE_BOOKINGS_URL} className="flex min-h-11 items-center px-3 text-sm">{manageLabel}</a>
+       <a href={loginHref||getNuiteeMemberHref(locale)||undefined} className="flex min-h-11 items-center px-3 text-sm">{memberLabels[locale]}</a>
+       {registerHref&&<a href={registerHref} className="flex min-h-11 items-center px-3 text-sm">{memberAction.register}</a>}
+       <a href={helpHref} className="flex min-h-11 items-center px-3 text-sm">{helpLabel}</a>
+      </div></details>
      <button type="button" onClick={()=>{setMenuOpen(v=>!v);setLanguagesOpen(false);setMenuLanguagesOpen(false);}} aria-expanded={menuOpen} aria-controls="bosphoras-travel-mobile-menu" aria-label={menuOpen?label.close:label.menu}
       className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#203b4c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51] lg:hidden">
       {menuOpen?<X size={24}/>:<Menu size={24}/>}
@@ -162,6 +170,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
        <a key={id} href={bookingPageHref(locale,id)} aria-current={active?'page':undefined}
          className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold"><Icon size={19} aria-hidden="true" className="text-[#175d74]"/>{title}</a>
      ):<button type="button" onClick={searchClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Search size={19} className="text-[#BF0D51]"/>{label.search}</button>}
+     <Link href={clubPath(locale)} onClick={()=>{saveClubStay();setMenuOpen(false);}} aria-current={onClub?'page':undefined} className="flex min-h-12 items-center gap-3 border-b py-2 text-sm font-semibold text-[#BF0D51]"><UserRound size={19}/>Club</Link>
      <Link href={exploreHref} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-medium"><Compass size={19} className="text-[#BF0D51]"/>{label.destinations}</Link>
      <Link href={travelHref(locale,'bosalgo')} onClick={()=>setMenuOpen(false)} aria-current={guideSlug==='bosalgo'?'page':undefined} className="flex min-h-12 items-center gap-3 border-b border-[#e8edef] py-2 text-sm font-semibold text-[#9E0B43]"><Cpu size={19} className="text-[#BF0D51]" aria-hidden="true"/>BosAlgo™</Link>
      {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-12 w-full items-center gap-3 border-b border-[#e8edef] py-2 text-start text-sm font-medium"><Plane size={19} className="text-[#BF0D51]"/>{privateLabel}</button>}
@@ -176,10 +185,6 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
         <ChevronDown size={16} className={menuLanguagesOpen?'rotate-180':''} aria-hidden="true"/>
       </button>
       {menuLanguagesOpen&&<div id="bosphoras-travel-menu-languages" className="mt-1 rounded-lg border border-[#e8edef] bg-[#fafcfd]">{languages}</div>}
-      <div className="mt-4 border-t border-[#e8edef] pt-4">
-       <a href={loginHref || getNuiteeMemberHref(locale) || undefined} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#eadce4] bg-[#FFF2F6] px-4 py-2 text-sm font-semibold text-[#9E0B43] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><UserRound size={19} aria-hidden="true"/>{loginHref?memberAction.login:memberLabels[locale]}</a>
-       {registerHref&&<a href={registerHref} onClick={()=>setMenuOpen(false)} className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#BF0D51] px-4 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0D51]">{memberAction.register}</a>}
-      </div>
     </div>
    </div>}
   </header>
@@ -188,7 +193,7 @@ export function BosphorasTravelHeader({locale,activeService,onPrivate,guideSlug,
    style={{paddingBottom:'max(env(safe-area-inset-bottom), 5px)'}}>
    <div className={'mx-auto grid max-w-[550px] gap-0 '+(additionalBookingServicesPaused?(bookingSupport?'grid-cols-4':'grid-cols-3'):(bookingSupport?'grid-cols-5':'grid-cols-4'))}>
     <button type="button" onClick={searchClick} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#BF0D51]" aria-label={label.search}><Search size={22} strokeWidth={1.9}/><span className="text-[11px] font-semibold">{label.search}</span></button>
-    <Link href={exploreHref} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#526878]"><Compass size={22} strokeWidth={1.75}/><span className="text-[11px] font-medium">{label.explore}</span></Link>
+    <Link href={clubPath(locale)} onClick={saveClubStay} aria-current={onClub?'page':undefined} className={'flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 '+(onClub?'text-[#BF0D51]':'text-[#526878]')}><UserRound size={22}/><span className="text-[11px] font-semibold">Club</span></Link>
     {!additionalBookingServicesPaused&&<button type="button" onClick={privateClick} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#526878]" aria-label={label.private}><Plane size={22} strokeWidth={1.75}/><span className="text-[11px] font-medium">{label.private}</span></button>}
     {bookingSupport&&<a href={NUITEE_MANAGE_BOOKINGS_URL} aria-label={manageLabel} className="flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 px-1 text-[#526878] transition-colors hover:text-[#BF0D51] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#BF0D51]"><CalendarCheck size={22} strokeWidth={1.75} aria-hidden="true"/><span className="max-w-full break-words text-center text-[11px] font-medium leading-tight">{mobileBookings}</span></a>}
     <button type="button" onClick={()=>{setMenuOpen(v=>!v);setLanguagesOpen(false);setMenuLanguagesOpen(false);}} className="flex min-h-[62px] flex-col items-center justify-center gap-1 px-1 text-[#526878]" aria-label={label.menu}><Menu size={22} strokeWidth={1.75}/><span className="text-[11px] font-medium">{label.menu}</span></button>
@@ -257,6 +262,7 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
       <h2 className="text-sm font-bold text-[#203b4d]">{bookingHeading}</h2>
       <div className="mt-2">
        <Link className={linkClass} href={bookingPageHref(locale,'hotels')}>{additionalBookingServicesPaused?hotelBookingLabels[locale]:t.stays}</Link>
+       <Link className={linkClass} href={'/club?lang='+locale}>Bosphoras Club</Link>
        <Link className={linkClass} href={bookingPageHref(locale,'flights')}>{t.flights}</Link>
        {bookingSupport&&<a className={linkClass} href={NUITEE_MANAGE_BOOKINGS_URL}>{manageLabel}</a>}
        <a className={linkClass} href={getNuiteeMemberHref(locale) || undefined}>{memberLabels[locale]}</a>
@@ -318,11 +324,12 @@ export function BosphorasTravelFooter({locale,bookingSupport=additionalBookingSe
 
 /** Consistent travel-app chrome for destination pages; availability of individual guide
  * translations is determined by the server and passed in allowedLanguages. */
-export function BosphorasTravelGuideHeader({locale,slug,allowedLanguages}:{
- locale:TravelLocale;slug:string;allowedLanguages:TravelLocale[];
+export function BosphorasTravelGuideHeader({locale,slug,allowedLanguages,activeService='hotels'}:{
+ locale:TravelLocale;slug:string;allowedLanguages:TravelLocale[];activeService?:string;
 }){
  return <>
-   <BosphorasTravelHeader locale={locale} activeService="hotels" guideSlug={slug} allowedLanguages={allowedLanguages} serviceNavigation={additionalBookingServicesPaused}/>
+   <BosphorasTravelHeader locale={locale} activeService={activeService} guideSlug={slug} allowedLanguages={allowedLanguages} serviceNavigation={additionalBookingServicesPaused}/>
    <div aria-hidden="true" className="h-[66px] md:h-[74px]"/>
  </>;
 }
+

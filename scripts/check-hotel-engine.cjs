@@ -1,0 +1,65 @@
+// Offline regression tests. No network access, reservation or supplier credentials.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+process.env.NEXT_PUBLIC_VERCEL_ENV='preview';
+const {parseStay,stayQuery,validHotelId}=require('../lib/travel/hotelEngineStay.ts');
+const {hotelDetailFallback}=require('../lib/travel/hotelEngineHandoff.ts');
+const {hotelDistanceKm}=require('../lib/travel/hotelEngineDistance.ts');
+const {hotelEnginePreviewEnabled}=require('../lib/travel/hotelEnginePreviewGuard.ts');
+const {hotelCurrencies}=require('../lib/travel/hotelEngineCurrencies.ts');
+const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+function query(overrides={}){return new URLSearchParams({language:'fr',checkin:day(10),checkout:day(12),hotelId:'lp71a80',name:'Raffles Istanbul',kind:'hotel',currency:'EUR',occupancies:JSON.stringify([{adults:2,children:[4,0]},{adults:1,children:[]}]),...overrides});}
+test('round trip preserves exact hotel and multiroom ages',()=>{const s=parseStay(query());assert.ok(s);assert.deepEqual(parseStay(stayQuery(s)),s);assert.deepEqual(s.rooms,[{adults:2,children:[4,0]},{adults:1,children:[]}]);});
+test('all configured currencies and ten languages round trip',()=>{for(const language of ['fr','en','ru','ar','de','tr','es','pt','it','zh'])for(const currency of hotelCurrencies){const s=parseStay(query({language,currency}));assert.ok(s);assert.equal(s.currency,currency);assert.equal(s.locale,language);}});
+test('reject malformed dates, IDs, locale, currency, occupancy and redirects',()=>{for(const bad of [{checkin:day(-1)},{checkout:day(10)},{checkout:day(42)},{hotelId:'https://other.example'},{placeId:'../other'},{language:'xx'},{currency:'XXX'},{occupancies:'{}'},{occupancies:'[{"adults":0,"children":[]}]'},{occupancies:'[{"adults":2,"children":[18]}]'},{occupancies:'[{"adults":2,"children":[null]}]'},{occupancies:'[{"adults":13,"children":[]}]'}])assert.equal(parseStay(query(bad)),null,JSON.stringify(bad));assert.equal(validHotelId('../lp71a80'),false);});
+test('city search does not require an invented hotel ID',()=>{const s=parseStay(query({hotelId:'',kind:'place',placeId:'ChIJawhoAASnyhQR0LABvJj-zOE',name:'İstanbul'}));assert.ok(s);assert.equal(s.hotelId,'');assert.equal(s.name,'İstanbul');});
+test('fallback retains exact hotel, dates, currency, rooms and ages; no booking path',()=>{const s=parseStay(query({language:'zh',currency:'JPY'}));const u=new URL(hotelDetailFallback(s,s.hotelId,'TR',['BI','BI']));assert.equal(u.origin,'https://booking.bosphoras.com');assert.equal(u.pathname,'/hotels/lp71a80');assert.equal(u.searchParams.get('language'),'zh');assert.equal(u.searchParams.get('currency'),'JPY');assert.equal(u.searchParams.get('rooms'),'2');assert.equal(u.searchParams.get('adults'),'3');assert.deepEqual(JSON.parse(Buffer.from(u.searchParams.get('occupancies'),'base64').toString()),s.rooms);assert.equal(u.searchParams.get('needBreakfast'),'1');assert.equal(u.searchParams.get('clientReference'),'bosphoras_search');assert.equal(u.searchParams.has('offerId'),false);assert.equal(hotelDetailFallback(s,'../bad','TR'),null);const mixed=new URL(hotelDetailFallback(s,s.hotelId,'TR',['BI','HB']));assert.equal(mixed.searchParams.has('needBreakfast'),false);});
+test('distance is straight line and missing coordinates remain unknown',()=>{assert.equal(hotelDistanceKm({latitude:41,longitude:29},{latitude:41,longitude:29}),0);assert.ok(Math.abs(hotelDistanceKm({latitude:41,longitude:29},{latitude:42,longitude:29})-111.2)<0.2);assert.equal(hotelDistanceKm({latitude:null,longitude:29},{latitude:41,longitude:29}),null);assert.equal(hotelDistanceKm({latitude:0,longitude:0},{latitude:41,longitude:29}),null);});
+test('new engine cannot activate in production or on an unrelated branch',()=>{const vars=['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','HOTEL_ENGINE_PREVIEW_DISABLED'];const old=Object.fromEntries(vars.map(k=>[k,process.env[k]]));try{process.env.VERCEL_ENV='production';process.env.VERCEL_GIT_COMMIT_REF='preview-hotel-engine';assert.equal(hotelEnginePreviewEnabled(),false);process.env.VERCEL_ENV='preview';process.env.VERCEL_GIT_COMMIT_REF='main';assert.equal(hotelEnginePreviewEnabled(),false);process.env.VERCEL_GIT_COMMIT_REF='preview-hotel-engine';process.env.HOTEL_ENGINE_PREVIEW_DISABLED='true';assert.equal(hotelEnginePreviewEnabled(),false);process.env.HOTEL_ENGINE_PREVIEW_DISABLED='false';assert.equal(hotelEnginePreviewEnabled(),true);}finally{for(const k of vars){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}}});
+
+const {displayHotelPrice}=require('../lib/travel/hotelEnginePrice.ts');
+test('public reference respects SSP without exposing lower price or inventing markup',()=>{assert.deepEqual(displayHotelPrice(80,100),{amount:100,referenceOnly:true});assert.deepEqual(displayHotelPrice(100,100),{amount:100,referenceOnly:false});assert.deepEqual(displayHotelPrice(105,100),{amount:105,referenceOnly:false});assert.deepEqual(displayHotelPrice(99.999,100),{amount:100,referenceOnly:true});assert.equal(displayHotelPrice(0,100),null);assert.equal(displayHotelPrice(100,NaN),null);});
+
+const {previewHotelEditHref}=require('../lib/travel/hotelEngineNavigation.ts');
+test('editing exact hotel retains detail and original destination context; new hotel goes to results',()=>{const result='/travel/search?'+query({placeId:'lp71a80',hotelId:'lp71a80'}).toString();const old='placeId=ChIJawhoAASnyhQR0LABvJj-zOE&name=Istanbul&kind=place&page=2&diagnostics=1';const path=previewHotelEditHref(result,'lp71a80',old);const u=new URL(path,'https://example.test');assert.equal(u.pathname,'/travel/hotel/lp71a80');assert.equal(u.searchParams.get('placeId'),'ChIJawhoAASnyhQR0LABvJj-zOE');assert.equal(u.searchParams.get('name'),'Istanbul');assert.equal(u.searchParams.get('kind'),'place');assert.equal(u.searchParams.get('page'),'2');assert.equal(u.searchParams.get('hotelId'),null);assert.equal(u.searchParams.get('occupancies'),query().get('occupancies'));assert.equal(previewHotelEditHref(result,'lp123',old),result);assert.equal(previewHotelEditHref(result,'../bad',old),result);});
+
+const {hotelScore}=require('../lib/travel/hotelEngineScores.ts');
+test('invalid supplier rating or stars remain unknown',()=>{assert.equal(hotelScore(4.5,5),4.5);assert.equal(hotelScore(9.2,10),9.2);for(const v of [null,undefined,'9',NaN,Infinity,-1,0,11])assert.equal(hotelScore(v,10),null);assert.equal(hotelScore(6,5),null);});
+
+const {matchingHotelRate}=require('../lib/travel/hotelEngineRateFilters.ts');
+test('rate filters and budget match one offer; never show cheaper unrelated meal plan',()=>{const basic={price:100,board:'RO',payments:['NUITEE_PAY'],refundable:false,verified:true,reference:false};const breakfast={price:150,board:'BI',payments:['PROPERTY_PAY'],refundable:true,verified:true,reference:false};const ref={price:120,board:'BI',payments:[],refundable:false,verified:false,reference:true};const all=[basic,breakfast,ref];const criteria={board:'BI',payment:'',refund:false,priced:false,budget:'',nightly:'',nights:2};assert.equal(matchingHotelRate(all,criteria),ref);assert.equal(matchingHotelRate(all,{...criteria,priced:true}),breakfast);assert.equal(matchingHotelRate(all,{...criteria,payment:'PROPERTY_PAY',budget:'130'}),undefined);assert.equal(matchingHotelRate(all,{...criteria,refund:true,nightly:'70'}),undefined);assert.equal(matchingHotelRate(all,{...criteria,payment:'NUITEE_PAY'}),undefined);});
+
+const {selectedHotelFirst}=require('../lib/travel/hotelEngineList.ts');
+test('exact hotel is first once, with other results in the same list and sorted order preserved',()=>{
+ const list=[{id:'lp2',price:70},{id:'lp3',price:80},{id:'lp1',price:100},{id:'lp1',price:200},{id:'lp4',price:300}];
+ assert.deepEqual(selectedHotelFirst(list,'lp1',h=>h.id).map(h=>h.id),['lp1','lp2','lp3','lp4']);
+ assert.equal(selectedHotelFirst(list,'lp1',h=>h.id)[0].price,100);
+ assert.deepEqual(selectedHotelFirst(list,'absent',h=>h.id).map(h=>h.id),['lp2','lp3','lp1','lp4']);
+ assert.deepEqual(selectedHotelFirst([], 'lp1', h=>h.id),[]);
+});
+
+const {commonRoomBoard,filterRoomOfferGroups}=require('../lib/travel/hotelEngineRoomOffers.ts');
+test('room comparison filters the entire hotel and never combines conditions from different offers',()=>{
+ const choice=(key,boards,price,payments=[],refundable=false,complete=true)=>({key,boards,price,payments,refundable,complete});
+ const groups=[{key:'standard',choices:[choice('basic',['RO','RO'],150,['NUITEE_PAY']),choice('breakfast',['BI','BI'],240,['PROPERTY_PAY'],true),choice('mixed',['BI','RO'],190,['PROPERTY_PAY'],true)]},{key:'suite',choices:[choice('suite',['BI','BI'],350,['PROPERTY_PAY'],true),choice('unknown',['BI','BI'],null,[],false,false),choice('reference',['BI','BI'],100,[],false,false)]}];
+ const all={board:'',payment:'',refund:false,complete:false,sort:'asc'};
+ assert.equal(commonRoomBoard(['BI','RO']),'');assert.equal(commonRoomBoard(['BI','BI']),'BI');assert.equal(commonRoomBoard([]),'');
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,board:'BI',payment:'PROPERTY_PAY',refund:true}).map(g=>[g.key,g.choices.map(c=>c.key)]),[['standard',['breakfast']],['suite',['suite']]]);
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,board:'BI',payment:'NUITEE_PAY'}),[]);
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,complete:true}).flatMap(g=>g.choices.map(c=>c.key)),['basic','mixed','breakfast','suite']);
+ assert.deepEqual(filterRoomOfferGroups(groups,{...all,sort:'desc'})[0].choices.map(c=>c.key),['suite','reference','unknown']);
+ assert.equal(groups[1].choices[0].key,'suite');
+});
+
+const {parseHotelMapArea,hotelMapSearchHref,project,unproject,mapScreenPoint,panMap,fitHotelMap,areaFromView,visibleMapTiles,hasHotelCoordinates}=require('../lib/travel/hotelEngineMap.ts');
+test('area search retains stay, clears exact hotel and destination, and accepts only bounded coordinates and radius',()=>{
+ const s=parseStay(query());const start=stayQuery(s);start.set('page','3');start.set('selectedHotelId',s.hotelId);start.set('nationality','FR');
+ const u=new URL(hotelMapSearchHref(start.toString(),{lat:41.05,lng:29,radius:5000},'Zone de la carte'),'https://example.test');
+ const a=parseStay(u.searchParams);assert.ok(a);assert.equal(a.hotelId,'');assert.equal(a.placeId,'');assert.equal(a.name,'Zone de la carte');assert.deepEqual(a.rooms,s.rooms);assert.equal(a.currency,s.currency);assert.equal(a.checkin,s.checkin);assert.equal(u.searchParams.get('page'),null);assert.equal(u.searchParams.get('nationality'),'FR');assert.deepEqual(a.mapArea,{lat:41.05,lng:29,radius:5000});assert.deepEqual(parseStay(stayQuery(a)),a);
+ assert.equal(parseStay(new URLSearchParams({...Object.fromEntries(u.searchParams),mapRadius:'99999999'})),null);assert.equal(parseHotelMapArea(new URLSearchParams('mapLat=NaN&mapLng=29&mapRadius=5000')),null);assert.equal(parseHotelMapArea(new URLSearchParams('mapLat=41&mapRadius=5000')),null);assert.equal(parseHotelMapArea(new URLSearchParams()),undefined);assert.equal(hasHotelCoordinates(0,0),false);assert.equal(hasHotelCoordinates(null,29),false);
+});
+test('map projection handles zoom, viewport radius, wrap at date line and bounded visible tiles',()=>{
+ const point={lat:41.05,lng:29},view={...point,zoom:13},size={width:800,height:450};const pixel=project(point,13),back=unproject(pixel,13);assert.ok(Math.abs(back.lat-point.lat)<1e-8);assert.ok(Math.abs(back.lng-point.lng)<1e-8);assert.deepEqual(mapScreenPoint(point,view,size),{x:400,y:225});assert.ok(panMap(view,100,0).lng<view.lng);
+ const a=areaFromView(view,size);assert.ok(a&&a.radius>=1000&&a.radius<=50000);assert.equal(areaFromView({...view,zoom:2},size),null);assert.ok(visibleMapTiles(view,size).length<=20);assert.ok(visibleMapTiles({lat:0,lng:179.99,zoom:4},size).every(t=>t.x>=0&&t.x<16&&t.y>=0&&t.y<16));const fit=fitHotelMap([{lat:0,lng:179.9},{lat:0,lng:-179.9}],size);assert.ok(Math.abs(fit.lng)>179&&fit.zoom>=9);
+});
+
