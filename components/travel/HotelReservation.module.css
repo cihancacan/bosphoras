@@ -380,7 +380,7 @@
 .nativePlaceField { position:relative; min-width:0; cursor:text; }
 .nativeLabel { display:flex; align-items:center; gap:6px; min-height:20px; margin:0 0 6px; color:#536575; font-size:12px; font-weight:650; }
 .nativeLabel svg { flex-shrink:0; }
-.nativeField { display:flex; align-items:center; justify-content:space-between; gap:6px; box-sizing:border-box; width:100%; min-width:0; min-height:56px; padding:0 12px; border:1px solid #dde5eb; border-radius:11px; background:white; color:#172c3c; font-family:inherit; font-size:14px; font-weight:550; text-align:start; }
+.nativeField { display:flex; align-items:center; justify-content:space-between; gap:6px; box-sizing:border-box; width:100%; min-width:0; min-height:56px; padding:0 12px; border:1px solid #dde5eb; border-radius:11px; background:white; color:#172c3c; font-family:inherit; font-size:16px; font-weight:550; text-align:start; }
 .nativeField:focus { outline:2px solid #BF0D51; outline-offset:-1px; }
 .nativeGuestButton { display:block; text-align:start; width:100%; min-width:0; cursor:pointer; }
 .nativeGuestButton .nativeField > span { min-width:0; }
@@ -402,7 +402,7 @@
 .nativeRoomHeading,.nativeCounter,.nativeCounter>div,.nativeAge { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .nativeRoomHeading button { color:#9E0B43; font-size:12px; text-decoration:underline; }
 .nativeCounter { min-height:58px; font-size:14px; font-weight:550; }
-.nativeCounter button { display:grid; place-items:center; width:42px; height:42px; border:1px solid #e9d5de; border-radius:50%; color:#BF0D51; }
+.nativeCounter button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #e9d5de; border-radius:50%; color:#BF0D51; }
 .nativeCounter button:disabled { opacity:.35; }
 .nativeCounter output { min-width:24px; text-align:center; }
 .nativeAge { margin:8px 0; font-size:13px; }
@@ -415,7 +415,7 @@
  .nativePlaceField[data-travel-search-focus] .nativeField { min-height:40px; border:0; padding:0 3px; outline:none; }
  .nativePlaceField[data-travel-search-focus] .nativeLabel { margin-bottom:0; }
  .nativeSuggestionRow { padding:12px 4px; }
- .nativeSuggestionKind { display:none; }
+ .nativeSuggestionKind { display:block; flex:0 0 auto; max-width:23%; font-size:10px; overflow-wrap:anywhere; }
 }
 
 /* Immediate, accessible search feedback while the next server-rendered page loads. */

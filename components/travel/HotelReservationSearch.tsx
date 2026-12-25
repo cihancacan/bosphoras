@@ -75,7 +75,8 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     let navigating=false;
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
     const exactPreviewId=(!!previewDetailId||process.env.NEXT_PUBLIC_VERCEL_ENV==='preview')&&typeof data.place.hotelId==='string'&&/^lp[a-zA-Z0-9]{1,40}$/.test(data.place.hotelId)?data.place.hotelId:null;
-    const hotel = exactPreviewId?{hotelId:exactPreviewId,name:data.place.description}:findVerifiedHotelForPlace(data.place.description);
+    const isHotelPrediction=!!data.place.hotelId||data.place.types?.includes('lodging');
+    const hotel = exactPreviewId?{hotelId:exactPreviewId,name:data.place.description}:isHotelPrediction?findVerifiedHotelForPlace(data.place.description):null;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {

@@ -62,3 +62,24 @@ test('map projection handles zoom, viewport radius, wrap at date line and bounde
  const point={lat:41.05,lng:29},view={...point,zoom:13},size={width:800,height:450};const pixel=project(point,13),back=unproject(pixel,13);assert.ok(Math.abs(back.lat-point.lat)<1e-8);assert.ok(Math.abs(back.lng-point.lng)<1e-8);assert.deepEqual(mapScreenPoint(point,view,size),{x:400,y:225});assert.ok(panMap(view,100,0).lng<view.lng);
  const a=areaFromView(view,size);assert.ok(a&&a.radius>=1000&&a.radius<=50000);assert.equal(areaFromView({...view,zoom:2},size),null);assert.ok(visibleMapTiles(view,size).length<=20);assert.ok(visibleMapTiles({lat:0,lng:179.99,zoom:4},size).every(t=>t.x>=0&&t.x<16&&t.y>=0&&t.y<16));const fit=fitHotelMap([{lat:0,lng:179.9},{lat:0,lng:-179.9}],size);assert.ok(Math.abs(fit.lng)>179&&fit.zoom>=9);
 });
+
+const {hotelFilterKey,hotelViewKey,filtersForNewArea,filterCount}=require('../lib/travel/hotelEngineView.ts');
+test('filters persist by full stay across pagination and return, while map viewport is scoped to the page',()=>{
+ const ctx='hotelId=lp71a80&checkin=2027-02-12&currency=TRY&language=ar';
+ assert.equal(hotelFilterKey(ctx+'&page=2&returnHotel=lp71a80&diagnostics=1'),hotelFilterKey(ctx));
+ assert.notEqual(hotelViewKey(ctx+'&page=2'),hotelViewKey(ctx));
+ assert.notEqual(hotelFilterKey(ctx),hotelFilterKey(ctx.replace('TRY','EUR')));
+});
+test('new geographic zone preserves compatible filters, clearing incompatible hotel and distance filters',()=>{
+ const original={name:'Raffles',budget:'2400',stars:'4',refund:true,priced:false,sort:'5',nightly:'',minRating:'8',amenities:['Pool'],maxDistance:'2',board:'BI',payment:'PROPERTY_PAY'};
+ const next=filtersForNewArea(original);
+ assert.deepEqual(next,{...original,name:'',maxDistance:'',sort:'0'});
+ assert.equal(original.name,'Raffles');assert.equal(filterCount(next),7);
+});
+const {hotelUxWords}=require('../components/travel/hotelUxWords.ts');
+test('all ten hotel UI languages have complete localized strings',()=>{
+ for(const locale of ['fr','en','tr','de','es','it','pt','ru','ar','zh']){
+  const copy=hotelUxWords(locale);assert.equal(Object.keys(copy).length,29);
+  assert.ok(Object.values(copy).every(v=>typeof v==='string'&&v.trim()));
+ }
+});
