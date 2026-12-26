@@ -75,20 +75,19 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
     let navigating=false;
     window.dispatchEvent(new Event('bosphoras:travel-search-start'));
     const exactPreviewId=(!!previewDetailId||process.env.NEXT_PUBLIC_VERCEL_ENV==='preview')&&typeof data.place.hotelId==='string'&&/^lp[a-zA-Z0-9]{1,40}$/.test(data.place.hotelId)?data.place.hotelId:null;
-    const hotel = exactPreviewId?{hotelId:exactPreviewId,name:data.place.description}:findVerifiedHotelForPlace(data.place.description);
-    const isHotel = data.place.types?.some(type => type === 'lodging' || type === 'hotel_result')
-      || (!data.place.types?.length && !!hotel);
-    const hotelName = isHotel
-      ? (data.place.structured_formatting?.main_text || data.place.description.split(',')[0]).trim()
-      : '';
+    const isHotelPrediction=!!data.place.hotelId||data.place.types?.some(type=>type==='lodging'||type==='hotel_result');
+    const hotel = exactPreviewId?{hotelId:exactPreviewId,name:data.place.description}:isHotelPrediction||!data.place.types?.length?findVerifiedHotelForPlace(data.place.description):null;
+    const isHotel=!!isHotelPrediction||(!data.place.types?.length&&!!hotel);
+    const hotelName=isHotel?(data.place.structured_formatting?.main_text||data.place.description.split(',')[0]).trim():'';
+    const preview=process.env.NEXT_PUBLIC_VERCEL_ENV==='preview'&&['preview-hotel-engine','preview-club-ux-20261225'].includes(process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF||'');
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch('/api/travel/booking/search', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bosphoras-Hotel-Kind': isHotel||exactPreviewId ? 'hotel' : 'place', 'X-Bosphoras-Place-Context': encodeURIComponent(JSON.stringify({placeId:data.place.place_id,name:data.place.description})), 'X-Bosphoras-Currency':previewCurrency,'X-Bosphoras-Nationality':previewNationality }, signal: controller.signal,
-        body: JSON.stringify({ ...(process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF==='preview-hotel-engine'&&hotel
+        body: JSON.stringify({ ...(preview&&hotel
           ? { hotelId: hotel.hotelId }
-          : { placeId: data.place.place_id, displayName: data.place.description, ...(hotelName && hotelName.length <=160 ? {hotelName}: {}) }),
+          : { placeId: data.place.place_id, displayName: data.place.description, ...(hotelName&&hotelName.length<=160?{hotelName}:{}) }),
           checkin: data.checkin, checkout: data.checkout, rooms, locale }),
       });
       const body = await response.json();

@@ -1,5 +1,7 @@
 'use client';
 
+import { hotelUxWords } from './hotelUxWords';
+import type {TravelLocale} from '@/lib/travel/i18n';
 import { useState } from 'react';
 import { MobileFlightPicker, useMobileFlightPicker } from './MobileFlightPicker';
 import * as Popover from '@radix-ui/react-popover';
@@ -34,6 +36,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
   const minimum = min ? parseISO(min) : undefined;
   const dayFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const direction = locale === 'ar' ? 'rtl' : 'ltr';
+  const nights = minimumNights&&start&&end ? (Date.parse(end)-Date.parse(start))/86400000 : 0;
 
   function choose(day: Date) {
     const value = format(day, 'yyyy-MM-dd');
@@ -87,12 +90,12 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
     <div className={isRange && !minimumNights ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
       <Popover.Root open={open} onOpenChange={value => { setOpen(value); setChoosingReturn(Boolean(from && !to)); }}>
         <Popover.Trigger asChild>
-          <button type="button" className="block w-full min-w-0 text-start">
+          <button type="button" className="block min-h-11 w-full min-w-0 text-start">
             <span className={labelClass}><CalendarDays size={15} aria-hidden="true"/>{label}</span>
             <span className={fieldClass + ' flex items-center justify-between gap-1'}>
               <span className="truncate">
                 {from ? dayFormat.format(from) : departureLabel}
-                {isRange && (' – ' + (to ? dayFormat.format(to) : returnLabel))}
+                {isRange && (' – ' + (to ? dayFormat.format(to) : returnLabel))}{nights>0&&' · '+nights+' '+hotelUxWords(locale as TravelLocale).nights}
               </span>
               <ChevronDown size={15} className="shrink-0" aria-hidden="true"/>
             </span>
@@ -107,3 +110,4 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
     </div>
   );
 }
+

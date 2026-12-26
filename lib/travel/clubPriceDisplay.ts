@@ -24,3 +24,20 @@ export function clubTargetAmount(amount:number,currency:string):number|null{
  const scale=10**digits;const minor=Math.round(amount*scale);if(!Number.isSafeInteger(minor)||minor<=0)return null;
  const target=Math.round(minor*0.9);return target>0&&target<minor?target/scale:null;
 }
+
+
+/** Publicly displayable estimate only. Do not reveal prices below the verified public
+ * floor, or imply a discount that exceeds the commission on the same offer.
+ * Fixed property charges are retained, not discounted by the supplier. */
+export function publicClubTarget({retail,fees,floor,commission,currency}:{retail:number;fees:number;floor:number;commission:number;currency:string}):number|null{
+ if(![retail,fees,floor,commission].every(Number.isFinite)||retail<=0||fees<0||floor<=0||commission<=0||commission>retail)return null;
+ const total=retail+fees, target=clubTargetAmount(total,currency);
+ if(target===null)return null;
+ const digits=new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits??2;
+ const scale=10**digits;
+ // Compare integer minor units; round requirements up rather than leak a below-floor quote.
+ const targetMinor=Math.round(target*scale), feeMinor=Math.ceil(fees*scale-1e-7);
+ const minRetail=Math.ceil(floor*scale-1e-7),discountMinor=Math.round(total*scale)-targetMinor;
+ if(targetMinor-feeMinor<minRetail||discountMinor>Math.floor(commission*scale+1e-7))return null;
+ return target;
+}
