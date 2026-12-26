@@ -215,3 +215,35 @@
 .resultCard[data-compact] .offerHighlights {padding-top:6px;gap:4px;}
 .resultCard[data-compact] .offerFact {font-size:11px;}
 @media(max-width:480px){.offerHighlights{gap:4px;padding-top:7px}.offerFact{font-size:11px;gap:5px}.offerFact>svg{width:14px;height:14px}.ratingRemark{font-size:11px}}
+
+/* Map mode only: a slimmer list leaves more room for the map.
+   Reuse the same card data, but separate the media/review and price rows. */
+.mediaRating {display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:5px 2px 0;min-width:0;line-height:1.3;}
+.mediaRating>span:first-child {gap:4px;align-items:center;}
+.mediaRating .ratingRemark {font-size:11px;}
+.compactOfferHighlights {padding:4px 0 0;border-top:0;margin:0;gap:3px;}
+.compactOfferHighlights .offerFact {font-size:11px;line-height:1.3;gap:5px;}
+.compactOfferHighlights .offerFact>svg {width:13px;height:13px;}
+.compactPriceStack {gap:5px 6px;grid-template-columns:minmax(0,1fr);}
+.compactPriceStack[data-has-club] {grid-template-columns:repeat(2,minmax(0,1fr));}
+.compactPriceStack .publicPrice,.compactPriceStack .clubPrice {grid-template-columns:minmax(0,1fr);align-content:start;gap:2px;padding:6px 7px;border-radius:8px;}
+.compactPriceStack .publicPrice {background:#f5f7f8;border:1px solid #e7ecef;}
+.compactPriceStack .publicPrice>strong,.compactPriceStack .clubPrice>strong {font-size:clamp(13px,1.2vw,17px);line-height:1.15;text-align:start;overflow-wrap:anywhere;}
+.compactPriceStack .publicPrice>small,.compactPriceStack .clubPrice>small {text-align:start;font-size:10px;line-height:1.3;}
+.compactPriceStack .publicPrice>span,.compactPriceStack .clubPrice>span {font-size:10px;}
+.compactPriceStack .priceCondition,.compactPriceStack>.condition {grid-column:1/-1;}
+@media(min-width:1024px){
+ .mapFullscreen .resultColumns,.mapFullscreen.filtersHidden .resultColumns {grid-template-columns:clamp(292px,34%,376px) minmax(0,1fr);}
+ .mapFullscreen .resultList {padding:8px;gap:8px;}
+ .mapFullscreen .resultCard[data-compact] {grid-template-columns:minmax(0,34%) minmax(0,1fr);align-items:start;gap:8px;padding:9px;border-radius:12px;}
+ .mapFullscreen .resultCard[data-compact]>.compactMedia {grid-row:auto;grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:auto;}
+ .mapFullscreen .compactMedia .resultPhoto {height:auto;aspect-ratio:1/1;min-height:0;max-height:125px;border-radius:8px;}
+ .mapFullscreen .resultCard[data-compact] .resultDetails {grid-column:2;gap:4px;padding:0;}
+ .mapFullscreen .resultCard[data-compact] .hotelName h2 {font-size:14px;line-height:1.2;}
+ .mapFullscreen .resultCard[data-compact] .address {font-size:11px;line-height:1.3;}
+ .mapFullscreen .resultCard[data-compact] .address>span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+ .mapFullscreen .resultCard[data-compact] .offerHighlights {padding-top:3px;gap:3px;}
+ .mapFullscreen .resultCard[data-compact] .resultPrice {grid-column:1/-1;gap:5px;padding-top:6px;}
+ .mapFullscreen .resultCard[data-compact] .roomButton {min-height:35px;font-size:12px;padding:6px 9px;}
+ .mapFullscreen .resultCard[data-compact] .compactPriceStack .publicPrice>strong,.mapFullscreen .resultCard[data-compact] .compactPriceStack .clubPrice>strong {font-size:16px;}
+}
