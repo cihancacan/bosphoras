@@ -47,6 +47,12 @@ export function mapScreenPoint(point:MapCoord,view:MapView,size:MapSize):Pixel{
 export function panMap(view:MapView,dx:number,dy:number):MapView{
  const p=project(view,view.zoom);return {...unproject({x:p.x-dx,y:p.y-dy},view.zoom),zoom:view.zoom};
 }
+/** Zoom around a screen coordinate, preserving the geographic point under a gesture. */
+export function zoomMapAt(view:MapView,zoom:number,anchor:Pixel,size:MapSize):MapView{
+ const center=project(view,view.zoom),offset={x:anchor.x-size.width/2,y:anchor.y-size.height/2};
+ const point=unproject({x:center.x+offset.x,y:center.y+offset.y},view.zoom),target=project(point,zoom);
+ return {...unproject({x:target.x-offset.x,y:target.y-offset.y},zoom),zoom};
+}
 export function fitHotelMap(points:MapCoord[],size:MapSize,area?:HotelMapArea):MapView{
  if(area){const metresPerPixel=40075016.686*Math.cos(area.lat*Math.PI/180)/TILE;
   const z=Math.ceil(Math.log2(metresPerPixel*Math.hypot(size.width,size.height)/(2*area.radius)));
@@ -81,3 +87,4 @@ export function visibleMapTiles(view:MapView,size:MapSize){
  }
  return tiles;
 }
+
