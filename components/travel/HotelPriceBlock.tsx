@@ -4,12 +4,12 @@ import styles from './HotelResultLayout.module.css';
 import {clubTravelWords} from './clubTravelWords';
 const confirmation:Record<TravelLocale,string>={fr:'À confirmer avant réservation',en:'To be confirmed before booking',tr:'Rezervasyon öncesi doğrulanır',de:'Vor Buchung zu bestätigen',es:'Por confirmar antes de reservar',it:'Da confermare prima di prenotare',pt:'A confirmar antes da reserva',ru:'Уточняется перед бронированием',ar:'يُؤكد قبل الحجز',zh:'预订前确认'};
  // Only pass a Club amount that has already been approved for this audience server-side.
-export function HotelPriceBlock({locale,currency,publicAmount,clubAmount=null,indicative=false,nights=1}:{locale:TravelLocale;currency:string;publicAmount:number;clubAmount?:number|null;indicative?:boolean;nights?:number}){
+export function HotelPriceBlock({locale,currency,publicAmount,clubAmount=null,indicative=false,nights}:{locale:TravelLocale;currency:string;publicAmount:number;clubAmount?:number|null;indicative?:boolean;nights?:number}){
  const w=clubTravelWords[locale];
  const money=(amount:number)=>new Intl.NumberFormat(locale,{style:'currency',currency}).format(amount);
  const showClub=clubAmount!==null&&Number.isFinite(clubAmount)&&clubAmount>0&&clubAmount<publicAmount;
  return <div data-hotel-price-block className={styles.priceStack}>
- <div className={styles.publicPrice}><span>{w[0]}</span><strong>{money(publicAmount)}</strong><small>{money(publicAmount/nights)} {listingStatusWords[locale][6]}</small></div>
- {showClub&&<div data-club-price className={styles.clubPrice}><span>{w[1]}</span><strong>{money(clubAmount!)}</strong><small>{money(clubAmount!/nights)} {listingStatusWords[locale][6]}</small>{indicative&&<small>{confirmation[locale]}</small>}</div>}
+ <div className={styles.publicPrice}><span>{w[0]}</span><strong>{money(publicAmount)}</strong>{nights&&nights>0&&<small>{money(publicAmount/nights)} {listingStatusWords[locale][6]}</small>}</div>
+ {showClub&&<div data-club-price className={styles.clubPrice}><span>{w[1]}</span><strong>{money(clubAmount!)}</strong>{nights&&nights>0&&<small>{money(clubAmount!/nights)} {listingStatusWords[locale][6]}</small>}{indicative&&<small>{confirmation[locale]}</small>}</div>}
  </div>;
 }

@@ -25,6 +25,12 @@ import {HotelClubPanel} from './HotelClubPanel';
 
 type RateChoice=ListingRate;
 export type FilterItem=ListingHotel&{href:string;distance:number|null;rates:RateChoice[];status?:string};
+/** Preserve the separate, fictional Club design fixture; live results use HotelListingCard. */
+type LegacyRateChoice=RateFilterOption&{node:ReactNode};
+type LegacyFilterItem={id:string;name:string;latitude:number|null;longitude:number|null;href:string;photo?:string;photos?:string[];address?:string;reviewCount?:number|null;stars:number|null;rating:number|null;rates:LegacyRateChoice[];amenities:string[];distance:number|null;node:ReactNode;empty:ReactNode;link:ReactNode};
+export function HotelResultCard({item,rate,compact=false,highlighted=false,notice}:{item:LegacyFilterItem;rate?:LegacyRateChoice;compact?:boolean;highlighted?:boolean;notice?:ReactNode}){
+ return <article className={layout.resultCard+(highlighted?' '+layout.highlighted:'')} data-hotel-result-card data-compact={compact||undefined}>{item.node}<div className={layout.resultPrice}>{notice}{rate?.node??item.empty}{item.link}</div></article>;
+}
 const words:Record<TravelLocale,readonly string[]>={
 fr:['Filtres','Nom de l’hôtel','Budget total maximum','Étoiles minimum','Annulation gratuite','Avec tarif disponible','Recommandés','Prix croissant','Prix décroissant','Meilleures notes','Réinitialiser','affichés sur','Aucun résultat pour ces filtres.','Trier','Tous'],
 en:['Filters','Hotel name','Maximum stay budget','Minimum stars','Free cancellation','With available rate','Recommended','Lowest price','Highest price','Top rated','Reset','shown out of','No matching hotels.','Sort','All'],
