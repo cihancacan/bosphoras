@@ -41,3 +41,9 @@ export function publicClubTarget({retail,fees,floor,commission,currency}:{retail
  if(targetMinor-feeMinor<minRetail||discountMinor>Math.floor(commission*scale+1e-7))return null;
  return target;
 }
+
+/** Internal UX calculation from the already displayed public amount only.
+ * This does not authorize a rate or a booking and is unavailable outside this preview branch. */
+export function internalClubPreviewTarget(env:Record<string,string|undefined>,requested:boolean,publicAmount:number|null,currency:string):number|null{
+ return requested&&clubUiFixtureEnabled(env)&&publicAmount!==null?clubTargetAmount(publicAmount,currency):null;
+}

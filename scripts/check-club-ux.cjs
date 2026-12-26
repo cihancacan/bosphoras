@@ -29,3 +29,12 @@ test('real API response normalization preserves displayed retail and emits only 
   assert.equal('commission' in by.ok,false);assert.equal('floor' in by.ok,false);
  }finally{global.fetch=oldFetch;for(const [k,v] of [['NUITEE_API_KEY',oldKey],['VERCEL_GIT_COMMIT_REF',oldRef]]){if(v===undefined)delete process.env[k];else process.env[k]=v;}}
 });
+
+const {internalClubPreviewTarget}=require('../lib/travel/clubPriceDisplay.ts');
+test('actual-price internal design simulation never activates for production, other branches, or normal search',()=>{
+ const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'preview-club-ux-20261225'};
+ assert.equal(internalClubPreviewTarget(env,true,500,'EUR'),450);
+ assert.equal(internalClubPreviewTarget(env,false,500,'EUR'),null);
+ for(const patch of [{VERCEL_ENV:'production'},{VERCEL_GIT_COMMIT_REF:'main'},{HOTEL_ENGINE_PREVIEW_DISABLED:'true'}])assert.equal(internalClubPreviewTarget({...env,...patch},true,500,'EUR'),null);
+ assert.equal(internalClubPreviewTarget(env,true,null,'EUR'),null);
+});

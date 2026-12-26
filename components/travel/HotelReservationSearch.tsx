@@ -38,8 +38,8 @@ const cities = [
 /** Official supplier search and hosted booking. No keys, guest data or payment API. */
 import { previewHotelEditHref } from '@/lib/travel/hotelEngineNavigation';
 
-export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial, previewCurrency='EUR', previewNationality='', previewDetailId='', previewDetailContext='', previewAreaContext='', previewAreaLabel='' }: {
-  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial; previewCurrency?:string; previewNationality?:string; previewDetailId?:string; previewDetailContext?:string; previewAreaContext?:string; previewAreaLabel?:string;
+export function HotelReservationSearch({ locale, origin, initialUrl, compact = false, initial, previewCurrency='EUR', previewNationality='', previewDetailId='', previewDetailContext='', previewAreaContext='', previewAreaLabel='', previewClubSimulation=false }: {
+  locale: TravelLocale; origin: string; initialUrl: string | null; compact?: boolean; initial?:HotelSearchInitial; previewCurrency?:string; previewNationality?:string; previewDetailId?:string; previewDetailContext?:string; previewAreaContext?:string; previewAreaLabel?:string; previewClubSimulation?:boolean;
 }) {
   const fr = locale === 'fr';
   const copy = bookingSearchCopy[locale];
@@ -92,7 +92,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       });
       const body = await response.json();
       if (!response.ok || typeof body.url !== 'string') throw new Error('invalid search');
-       if (body.url.startsWith('/travel/search?')) { navigating = true; navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); window.location.assign(previewHotelEditHref(body.url,previewDetailId,previewDetailContext)); return; }
+       if (body.url.startsWith('/travel/search?')) { navigating = true; navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); window.location.assign(previewHotelEditHref(body.url+(previewClubSimulation?'&clubPreview=1':''),previewDetailId,previewDetailContext)); return; }
        if (new URL(body.url).origin !== origin) throw new Error('invalid search');
       // Navigate directly to the supplier-owned booking site; embedding a full
       // second app in an iframe prolonged the perceived loading experience.
@@ -108,7 +108,7 @@ export function HotelReservationSearch({ locale, origin, initialUrl, compact = f
       window.location.assign(await attributedBookingHref(body.url));
     } catch { navigating=false;setError(copy.searchFailed); }
     finally { window.clearTimeout(timeout); if(!navigating)resetBusy(); else if(navigationTimer.current===undefined)navigationTimer.current=window.setTimeout(()=>{resetBusy();setError(copy.searchFailed);},35000); }
-  }, [fr, locale, origin, copy, previewCurrency, previewNationality, previewDetailId, previewDetailContext, resetBusy]);
+  }, [fr, locale, origin, copy, previewCurrency, previewNationality, previewDetailId, previewDetailContext, previewClubSimulation, resetBusy]);
 
   const submitAreaSearch=(checkin:string,checkout:string,rooms:SearchRoom[])=>{
     if(submitting.current||!previewAreaContext)return;

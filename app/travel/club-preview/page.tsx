@@ -7,6 +7,8 @@ export const metadata:Metadata={title:'Bosphoras Club | Prévisualisation UX',ro
 export default function Page({searchParams}:{searchParams:{demo?:string;language?:string}}){
  if(!clubUiFixtureEnabled(process.env))notFound();
  if(searchParams.demo==='1')return <ClubHotelPreview/>;
- redirect('/travel/search?language='+encodeURIComponent(searchParams.language||'fr'));
+ const day=(n:number)=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+ const q=new URLSearchParams({language:searchParams.language||'fr',clubPreview:'1',checkin:day(8),checkout:day(11),occupancies:JSON.stringify([{adults:2,children:[]}]),currency:'EUR',placeId:'ChIJawhoAASnyhQR0LABvJj-zOE',name:'Istanbul',kind:'place'});
+ redirect('/travel/search?'+q.toString());
 }
 
