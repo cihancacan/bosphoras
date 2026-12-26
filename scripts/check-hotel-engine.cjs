@@ -153,3 +153,26 @@ test('native property filters are sent to the same supplier catalogue for both d
   assert.equal(urls.filter(u=>u.pathname.endsWith('/data/hotels')).length,2);assert.equal(urls[0].searchParams.get('facilityIds'),null);
  }finally{global.fetch=savedFetch;if(oldKey===undefined)delete process.env.NUITEE_API_KEY;else process.env.NUITEE_API_KEY=oldKey;}
 });
+
+
+const {hotelCardFacts,hotelCardHeading,hotelRatingRemark}=require('../components/travel/hotelCardFacts.ts');
+test('result card facts reflect only the displayed offer, never imply free cancellation for refundable tags',()=>{
+ const rate={board:'BI',boardName:'Breakfast',reference:false,refund:false,refundable:true,nonRefundable:false,payments:['PROPERTY_PAY','NUITEE_PAY','PROPERTY_PAY']};
+ const notes=hotelCardFacts(rate,'fr');
+ assert.deepEqual(notes.map(n=>n.kind),['board','cancellation','payment']);
+ assert.equal(notes[0].text,'Petit-déjeuner inclus');
+ assert.equal(notes[1].text,'Remboursable selon conditions');
+ assert.equal(notes[1].tone,'positive');
+ assert.equal(notes[2].text,'Sur place · Paiement en ligne');
+ assert.equal(hotelCardFacts({...rate,nonRefundable:true},'fr')[1].text,'Non remboursable');
+ assert.deepEqual(hotelCardFacts({...rate,reference:true},'fr').map(n=>n.kind),['unknown']);
+ assert.deepEqual(hotelCardFacts(undefined,'fr').map(n=>n.kind),['unknown']);
+ assert.equal(hotelRatingRemark(9.8,'fr'),'Merveilleux');
+ assert.equal(hotelRatingRemark(8.1,'fr'),'Très bien');
+ assert.equal(hotelRatingRemark(6.5,'fr'),'');
+ assert.equal(hotelRatingRemark(null,'fr'),'');
+ for(const locale of ['fr','en','ru','ar','de','tr','es','pt','it','zh']){
+  assert.ok(hotelCardHeading(locale).trim());assert.ok(hotelRatingRemark(9,locale).trim());
+  assert.ok(hotelCardFacts(rate,locale).every(f=>f.text.trim()));
+ }
+});
