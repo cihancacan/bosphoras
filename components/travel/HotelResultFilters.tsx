@@ -51,7 +51,7 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  const hasDistances=initialDistances||!!anchor;
  const items:FilterItem[]=useMemo(()=>listing.hotels.map(h=>({...h,href:'/travel/hotel/'+h.id+'?'+context.toString(),distance:h.id===pinnedId?null:hotelDistanceKm(anchor,h),rates:listing.rates[h.id]||[],status:listing.statuses[h.id]})),[listing.hotels,listing.rates,listing.statuses,mapContext,pinnedId]);
  const sw=listingStatusWords[locale];
- const viewKey=hotelViewKey(mapContext),viewStorage='bosphoras-hotel-view:'+viewKey,scrollRef=useRef(0),listScroll=useRef(0),mapListRef=useRef<HTMLElement>(null),layoutRef=useRef<HTMLDivElement>(null),filterRef=useRef<HTMLElement>(null);
+ const viewKey=hotelViewKey(mapContext),viewStorage='bosphoras-hotel-view:'+viewKey,scrollRef=useRef(0),listScroll=useRef(0),mapListRef=useRef<HTMLElement>(null),layoutRef=useRef<HTMLDivElement>(null),filterRef=useRef<HTMLElement>(null),restoredReturn=useRef('');
  useEffect(()=>{const summary=document.querySelector<HTMLElement>('[data-hotel-stay-summary]'),root=layoutRef.current;if(!summary||!root)return;const measure=()=>root.style.setProperty('--results-top',`${getComputedStyle(summary).position==='sticky'?Math.ceil(summary.getBoundingClientRect().height)+12:12}px`);measure();const observer=new ResizeObserver(measure);observer.observe(summary);return()=>observer.disconnect();},[]);
  const update=<K extends keyof HotelFilterState>(key:K,value:HotelFilterState[K])=>setFilters(old=>({...old,[key]:value}));
  const {name,budget,stars,refund,priced,sort,nightly,minRating,amenities,maxDistance,board,payment}=filters;
@@ -70,8 +70,9 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
   return()=>{window.removeEventListener('pagehide',save);document.removeEventListener('click',onClick,true);};
  },[viewStorage,cacheKey,restoredKey,mapOpen,highlight]);
  useEffect(()=>{
-  if(restoredKey!==cacheKey||!returnHotel||!items.some(i=>i.id===returnHotel)&&listing.nextOffset!==null)return;
+  if(restoredKey!==cacheKey||!returnHotel||restoredReturn.current===returnHotel||(!items.some(i=>i.id===returnHotel)&&listing.nextOffset!==null))return;
   const frame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   restoredReturn.current=returnHotel;
    if(scrollRef.current>0)window.scrollTo(0,scrollRef.current);
    else if(!mapOpen)document.getElementById('result-'+returnHotel)?.scrollIntoView({block:'start'});
    const url=new URL(window.location.href);url.searchParams.delete('returnHotel');window.history.replaceState(window.history.state,'',url.toString());

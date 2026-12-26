@@ -16,16 +16,16 @@ export async function GET(req:NextRequest){
    const ids=[...new Set((q.get('ids')||'').split(',').filter(Boolean))];
    if(!ids.length||ids.length>HOTEL_PAGE_SIZE+1||ids.some(id=>!validHotelId(id)))return reply({error:'invalid-ids'},400);
    const result=new Map<string,Offer[]>(),failed=new Set<string>();
-   async function lookup(batch:string[]){try{const found=await rates(s!,batch,nationality,false);for(const id of batch){const offers=found.get(id)||[];if(offers.length)result.set(id,offers);failed.delete(id);}}catch{for(const id of batch)failed.add(id);}}
+   const lookup=async(batch:string[],depth=8)=>{try{const found=await rates(s!,batch,nationality,false,depth);for(const id of batch){const offers=found.get(id)||[];if(offers.length){const prior=result.get(id)||[];const next=new Map(prior.map(o=>[o.id,o]));for(const offer of offers)next.set(offer.id,offer);result.set(id,[...next.values()].sort((a,b)=>a.amount-b.amount));}failed.delete(id);}}catch{for(const id of batch)failed.add(id);}}
    // Smaller independent requests avoid losing a full page when one supplier is slow.
    await Promise.all(Array.from({length:Math.ceil(ids.length/20)},(_,i)=>lookup(ids.slice(i*20,i*20+20))));
-   const missing=ids.filter(id=>!result.has(id));
+   const missing=ids.filter(id=>!result.has(id)||result.get(id)!.every(o=>o.referenceOnly));
    // One recovery attempt, with at most five parallel small supplier requests.
-   await Promise.all(Array.from({length:Math.ceil(missing.length/10)},(_,i)=>lookup(missing.slice(i*10,i*10+10))));
+   await Promise.all(Array.from({length:Math.ceil(missing.length/10)},(_,i)=>lookup(missing.slice(i*10,i*10+10),30)));
    const output:ListingRates={};
    const simulation=clubUiFixtureEnabled(process.env)&&q.get('clubPreview')==='1';
    for(const id of ids)output[id]=(result.get(id)||[]).map(o=>listingRate(o,simulation?internalClubPreviewTarget(process.env,true,o.amount+o.fees.filter(f=>f.currency===o.currency&&Number.isFinite(f.amount)).reduce((n,f)=>n+f.amount,0),o.currency):o.clubTarget,!simulation));
-   return reply({rates:output,failed:[...failed]});
+   return reply({rates:output,failed:[...failed].filter(id=>!result.has(id))});
   }
   const offset=Number(q.get('offset')||'0');
   if(!Number.isSafeInteger(offset)||offset<0||offset%HOTEL_PAGE_SIZE!==0)return reply({error:'invalid-offset'},400);
