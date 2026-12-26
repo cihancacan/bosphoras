@@ -88,3 +88,9 @@ export function visibleMapTiles(view:MapView,size:MapSize){
  return tiles;
 }
 
+
+/** Render integer-resolution raster tiles at a continuous camera zoom. */
+export function scaledMapTiles(view:MapView,size:MapSize){
+ const zoom=Math.floor(view.zoom),scale=2**(view.zoom-zoom);
+ return visibleMapTiles({...view,zoom},{width:size.width/scale,height:size.height/scale}).map(t=>({...t,zoom,left:t.left*scale,top:t.top*scale,length:TILE*scale}));
+}

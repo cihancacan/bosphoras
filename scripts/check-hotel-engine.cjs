@@ -51,7 +51,7 @@ test('room comparison filters the entire hotel and never combines conditions fro
  assert.equal(groups[1].choices[0].key,'suite');
 });
 
-const {parseHotelMapArea,hotelMapSearchHref,project,unproject,mapScreenPoint,panMap,zoomMapAt,fitHotelMap,areaFromView,visibleMapTiles,hasHotelCoordinates}=require('../lib/travel/hotelEngineMap.ts');
+const {parseHotelMapArea,hotelMapSearchHref,project,unproject,mapScreenPoint,panMap,zoomMapAt,fitHotelMap,areaFromView,visibleMapTiles,scaledMapTiles,hasHotelCoordinates}=require('../lib/travel/hotelEngineMap.ts');
 test('area search retains stay, clears exact hotel and destination, and accepts only bounded coordinates and radius',()=>{
  const s=parseStay(query());const start=stayQuery(s);start.set('page','3');start.set('selectedHotelId',s.hotelId);start.set('nationality','FR');
  const u=new URL(hotelMapSearchHref(start.toString(),{lat:41.05,lng:29,radius:5000},'Zone de la carte'),'https://example.test');
@@ -86,3 +86,5 @@ test('all ten hotel UI languages have complete localized strings',()=>{
 
 
 test('pinch zoom preserves the geography beneath its screen anchor',()=>{const view={lat:41.05,lng:29,zoom:12},size={width:900,height:700},point={lat:41.08,lng:29.04};const anchor=mapScreenPoint(point,view,size);const zoomed=zoomMapAt(view,14,anchor,size);const after=mapScreenPoint(point,zoomed,size);assert.ok(Math.abs(after.x-anchor.x)<1e-6);assert.ok(Math.abs(after.y-anchor.y)<1e-6);assert.equal(zoomed.zoom,14);});
+
+test('raster fallback scales tiles continuously at fractional pinch zoom',()=>{const size={width:900,height:700},v={lat:41.05,lng:29,zoom:13.5};const tiles=scaledMapTiles(v,size);assert.ok(tiles.length>0);assert.ok(tiles.every(t=>Number.isInteger(t.zoom)&&t.zoom===13&&Math.abs(t.length-256*Math.sqrt(2))<1e-8));assert.ok(tiles.some(t=>t.left<=450&&t.left+t.length>=450&&t.top<=350&&t.top+t.length>=350));});

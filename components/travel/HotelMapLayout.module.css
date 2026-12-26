@@ -26,3 +26,7 @@
 .cardPhotoControls button {display:grid; place-items:center; border-radius:50%; background:white; color:#183341; width:28px; height:32px; box-shadow:0 1px 5px #0003; flex-shrink:0;}
 .cardPhotoControls span {font-size:10px; color:white; background:#183341c9; border-radius:10px; white-space:nowrap; padding:2px 4px;}
 .selectedPanel {touch-action:pan-y; overscroll-behavior:contain;}
+
+/* Neutralize the busy raster palette while keeping streets, water and labels legible. */
+.rasterTile {position:absolute; pointer-events:none; max-width:none; filter:saturate(.68) contrast(.94) brightness(1.045);}
+.selectedPanel {max-height:50%;}

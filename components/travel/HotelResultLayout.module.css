@@ -91,3 +91,12 @@
  .mapFullscreen .resultPrice {grid-column:2; text-align:start; padding:8px 0 0; border-inline-start:0; border-top:1px solid #dce6e9;}
  .mapFullscreen .mapPane {height:100%; align-self:stretch;}
 }
+
+@media(min-width:1024px){
+ .mapFullscreen .resultCard > :first-child {min-height:155px; max-height:235px; align-self:start;}
+ .mapFullscreen .resultCard [data-map-distance],.mapFullscreen .resultCard [data-map-amenities] {display:none;}
+ .mapFullscreen .resultDetails h2 {font-size:15px;}
+ .mapFullscreen .resultDetails p {margin-top:2px;}
+ .mapFullscreen .resultPrice {gap:4px;padding-top:6px;}
+ .mapFullscreen .resultPrice>a {min-height:40px;padding-block:8px;}
+}

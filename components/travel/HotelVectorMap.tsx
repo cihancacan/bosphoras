@@ -5,13 +5,13 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type {MapView} from '@/lib/travel/hotelEngineMap';
 
 /** Native WebGL gestures; keep the existing 256px search projection by offsetting MapLibre's 512px zoom. */
-export function HotelVectorMap({initialView,mapRef,onView,onReady,onFailure}:{initialView:MapView;mapRef:MutableRefObject<LibreMap|null>;onView:(v:MapView,manual:boolean)=>void;onReady:()=>void;onFailure:()=>void}){
+export function HotelVectorMap({initialView,mapRef,onView,onReady,onFailure}:{initialView:MapView;mapRef:MutableRefObject<LibreMap|null>;onView:(v:MapView,manual:boolean)=>void;onReady:()=>void;onFailure:(reason:string)=>void}){
  const host=useRef<HTMLDivElement>(null),callbacks=useRef({onView,onReady,onFailure}),initial=useRef(initialView);
  callbacks.current={onView,onReady,onFailure};
  useEffect(()=>{
   let disposed=false,map:LibreMap|null=null,observer:ResizeObserver|null=null,loaded=false,manual=false;
-  const fail=()=>{if(!disposed&&!loaded){disposed=true;observer?.disconnect();map?.remove();mapRef.current=null;callbacks.current.onFailure();}};
-  const timeout=window.setTimeout(fail,18000);
+  const fail=(reason:string)=>{if(!disposed&&!loaded){disposed=true;observer?.disconnect();map?.remove();mapRef.current=null;callbacks.current.onFailure(reason);}};
+  const timeout=window.setTimeout(()=>fail("style-timeout"),18000);
   (async()=>{
    try{
     const {Map,AttributionControl}=await import('maplibre-gl');
@@ -27,9 +27,9 @@ export function HotelVectorMap({initialView,mapRef,onView,onReady,onFailure}:{in
     map.on('moveend',()=>{read();manual=false;});
     map.on('load',()=>{if(disposed)return;loaded=true;window.clearTimeout(timeout);read();callbacks.current.onReady();});
     // A failed style or unavailable WebGL gets the independent raster fallback.
-    map.on('error',()=>{if(!loaded&&map&&!map.isStyleLoaded()){/* timeout allows transient tiles to recover */}});
+    map.on('error',e=>{if(!loaded)console.warn("[Bosphoras map] Vector style or tile unavailable",e.error?.message||"map error");});
     observer=new ResizeObserver(()=>map?.resize());observer.observe(host.current);
-   }catch{fail();}
+   }catch(error){console.warn("[Bosphoras map] Vector initialization unavailable",error);fail("initialization");}
   })();
   return()=>{disposed=true;window.clearTimeout(timeout);observer?.disconnect();if(mapRef.current===map){mapRef.current=null;try{map?.remove();}catch{}};};
  // Map lifetime equals the opened map surface; viewport updates are emitted by the SDK.
