@@ -1,0 +1,61 @@
+.detailArticle { min-width:0; --detail-top:0px; --detail-offset:130px; }
+.detailArticle :is([id="hotel-gallery"],[id="rooms"],[id="hotel-amenities"],[id="hotel-about"],[id="hotel-ratings"],[id="hotel-location"]){scroll-margin-top:var(--detail-offset);}
+.detailIntro {display:grid; min-width:0; gap:14px;}
+.stayCard {min-width:0; display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:12px; padding:16px; border:1px solid #dce6e9; border-radius:14px; background:white; overflow-wrap:anywhere;}
+.gallery {min-width:0;}
+.desktopGallery {display:none;}
+.mobileGallery {position:relative; overflow:hidden; border-radius:14px; touch-action:pan-y;}
+.mobilePhoto {display:block; border:0; width:100%; aspect-ratio:4/3; background:#eef2f3;}
+.mobileAllPhotos,.allPhotos {position:absolute; z-index:1; display:flex; align-items:center; gap:8px; min-height:44px; background:white; border:1px solid #dce6e9; color:#183341; box-shadow:0 2px 6px #0002; border-radius:9px; font-size:13px; font-weight:700; padding:8px 12px;}
+.mobileAllPhotos {inset-inline-end:12px; top:12px;}
+.allPhotos {inset-inline-end:12px; bottom:12px;}
+.galleryControls {position:absolute; bottom:12px; inset-inline:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none;}
+.galleryArrow {display:grid; place-items:center; flex-shrink:0; width:44px; height:44px; border:1px solid #dce6e9; border-radius:50%; color:#183341; background:white; box-shadow:0 2px 8px #0002; pointer-events:auto;}
+.photoCounter {background:#14232cdd; border-radius:30px; padding:5px 12px; color:white; font-size:12px; font-variant-numeric:tabular-nums;}
+.galleryTile {min-width:0; min-height:0; display:block; border:0; background:#eef2f3; overflow:hidden; border-radius:6px;}
+.galleryTile:first-child {grid-row:1 / -1;}
+.galleryTile>div {transition:filter .15s ease;}
+.galleryTile:hover>div {filter:brightness(.94);}
+.photoDialog {border:none; position:fixed; margin:auto; padding:16px; width:min(100%,1180px); max-width:calc(100% - 20px); height:min(90dvh,800px); max-height:calc(100dvh - 20px); border-radius:16px; background:#13252f; color:white; overflow:hidden;}
+.photoDialog[open] {display:flex; flex-direction:column; gap:12px;}
+.photoDialog::backdrop {background:#07161de0;}
+.dialogHeader {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; overflow-wrap:anywhere;}
+.dialogImage {position:relative; flex:1; min-height:0; width:100%; overflow:hidden; touch-action:pan-y;}
+.dialogRail {display:flex; flex-shrink:0; gap:8px; max-width:100%; overflow-x:auto; padding:3px;}
+.dialogThumb {width:80px;height:59px;flex:0 0 80px; border:2px solid transparent; border-radius:6px; overflow:hidden;}
+.dialogThumb[aria-current="true"] {border-color:#fff;}
+.detailNav {position:sticky; top:var(--detail-top); z-index:15; display:flex; align-items:center; gap:6px; margin-top:16px; padding:5px 7px; overflow-x:auto; overscroll-behavior-inline:contain; background:white; border:1px solid #dce6e9; border-radius:10px; box-shadow:0 2px 5px #18334108; scrollbar-width:thin;}
+.detailNav a {min-height:44px; flex-shrink:0; display:flex; align-items:center; padding:8px 12px; border-bottom:2px solid transparent; color:#183341; font-size:14px; font-weight:600; white-space:nowrap;}
+.detailNav a[aria-current="location"] {color:#BF0D51;border-bottom-color:#BF0D51;}
+.offerRow {display:grid; gap:12px; padding:14px; min-width:0;}
+.offerPrice {display:flex; flex-direction:column; justify-content:flex-end; min-width:0; gap:8px; border-top:1px solid #dce6e9; padding-top:12px; overflow-wrap:anywhere;}
+.filterChip,.mobileMore {display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:6px; border:1px solid #b6c7cd; border-radius:25px; color:#183341; background:white; padding:8px 13px; font-size:13px; font-weight:600;}
+.filterChip[aria-pressed="true"] {background:#fff0f5; color:#BF0D51; border-color:#BF0D51;}
+.roomFilters {display:grid; min-width:0; gap:12px; align-items:end;}
+.extraFilter {display:none; min-width:0; font-size:12px; font-weight:500;}
+.roomFilters[data-expanded="true"] .extraFilter {display:block;}
+.extraOptions {display:none;}
+.extraOptions[data-expanded="true"] {display:block;}
+@media(min-width:768px) {
+ .desktopGallery {position:relative; display:grid; height:clamp(250px,34vw,390px); gap:5px; grid-template-columns:2fr 1fr 1fr; grid-template-rows:1fr 1fr; border-radius:14px; overflow:hidden;}
+ .desktopGallery[data-count="1"] {grid-template-columns:1fr; grid-template-rows:1fr;}
+ .desktopGallery[data-count="2"] {grid-template-columns:2fr 1fr; grid-template-rows:1fr;}
+ .desktopGallery[data-count="3"] {grid-template-columns:2fr 1fr;}
+ .desktopGallery[data-count="4"] {grid-template-columns:2fr 1fr 1fr;}
+ .desktopGallery[data-count="4"] .galleryTile:nth-child(2) {grid-row:1 / -1;}
+ .mobileGallery {display:none;}
+ .offerRow {grid-template-columns:minmax(0,1fr) minmax(0,210px); padding:16px;}
+ .offerPrice {border-top:none; border-inline-start:1px solid #dce6e9; padding-top:0; padding-inline-start:14px;}
+ .roomFilters {grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+ .extraFilter,.extraOptions {display:block;}
+ .mobileMore {display:none;}
+}
+@media(min-width:1024px) {
+ .detailIntro {grid-template-columns:minmax(0,1fr) minmax(270px,30%); align-items:stretch;}
+ .desktopGallery {height:100%; min-height:330px;}
+ .stayCard {padding:20px;}
+}
+@media(min-width:1280px) {
+ .offerRow {grid-template-columns:minmax(0,1fr) minmax(0,245px);}
+}
+@media(prefers-reduced-motion:reduce) {.galleryTile>div {transition:none;}}
