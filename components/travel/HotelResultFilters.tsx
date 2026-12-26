@@ -10,16 +10,21 @@ import {selectedHotelFirst} from '@/lib/travel/hotelEngineList';
 import {HotelResultsMap} from './HotelResultsMap';
 import {hotelMapWords} from './hotelMapWords';
 import {hasHotelCoordinates,fitHotelMap,project,TILE,type HotelMapArea} from '@/lib/travel/hotelEngineMap';
-import {SlidersHorizontal,MapPin,List,Map as MapIcon,Search,ChevronDown,X} from 'lucide-react';
+import {SlidersHorizontal,MapPin,List,Map as MapIcon,Search,ChevronDown,X,ArrowDownUp,LoaderCircle,Plus,Star,Wallet,Check,ShieldCheck,Coffee} from 'lucide-react';
 import {hotelUxWords} from './hotelUxWords';
 import {filtersForNewArea,filterCount,hotelFilterKey,hotelViewKey,type HotelFilterState} from '@/lib/travel/hotelEngineView';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import layout from './HotelResultLayout.module.css';
-type RateChoice=RateFilterOption&{node:ReactNode};
-export type FilterItem={id:string;name:string;latitude:number|null;longitude:number|null;href:string;photo?:string;photos?:string[];address?:string;reviewCount?:number|null;stars:number|null;rating:number|null;rates:RateChoice[];amenities:string[];distance:number|null;node:ReactNode;empty:ReactNode;link:ReactNode};
-export function HotelResultCard({item,rate,compact=false,highlighted=false,notice}:{item:FilterItem;rate?:RateChoice;compact?:boolean;highlighted?:boolean;notice?:ReactNode}){
- return <article className={layout.resultCard+(highlighted?' '+layout.highlighted:'')} data-hotel-result-card data-compact={compact||undefined}>{item.node}<div className={layout.resultPrice}>{notice}{rate?.node??item.empty}{item.link}</div></article>;
-}
+import {useHotelListing} from './useHotelListing';
+import {type ListingHotel,type ListingRate} from '@/lib/travel/hotelEngineListing';
+import {hotelDistanceKm} from '@/lib/travel/hotelEngineDistance';
+import {HotelListingCard} from './HotelListingCard';
+import {listingStatusWords} from './hotelListingWords';
+import {HotelSelect} from './HotelVisuals';
+import {HotelClubPanel} from './HotelClubPanel';
+
+type RateChoice=ListingRate;
+export type FilterItem=ListingHotel&{href:string;distance:number|null;rates:RateChoice[];status?:string};
 const words:Record<TravelLocale,readonly string[]>={
 fr:['Filtres','Nom de l’hôtel','Budget total maximum','Étoiles minimum','Annulation gratuite','Avec tarif disponible','Recommandés','Prix croissant','Prix décroissant','Meilleures notes','Réinitialiser','affichés sur','Aucun résultat pour ces filtres.','Trier','Tous'],
 en:['Filters','Hotel name','Maximum stay budget','Minimum stars','Free cancellation','With available rate','Recommended','Lowest price','Highest price','Top rated','Reset','shown out of','No matching hotels.','Sort','All'],
@@ -36,9 +41,16 @@ const blank:HotelFilterState={name:'',budget:'',stars:'0',refund:false,priced:fa
 function readState(key:string):HotelFilterState{
  try{const v=JSON.parse(sessionStorage.getItem('bosphoras-preview-filters:'+key)||'null');if(!v)return {...blank};return Object.fromEntries(Object.entries(blank).map(([k,d])=>[k,Array.isArray(d)?(Array.isArray(v[k])?v[k].filter((a:unknown)=>typeof a==='string').slice(0,40):[]):typeof v[k]===typeof d?v[k]:d])) as HotelFilterState;}catch{return {...blank};}
 }
-export function HotelResultFilters({items,locale,currency,cacheKey,pinnedId='',nights,hasDistances=false,returnHotel='',mapContext='',mapArea,initialMapOpen=false}:{items:FilterItem[];locale:TravelLocale;currency:string;cacheKey:string;pinnedId?:string;nights:number;hasDistances?:boolean;returnHotel?:string;mapContext?:string;mapArea?:HotelMapArea;initialMapOpen?:boolean}){
+export function HotelResultFilters({initialHotels,initialNextOffset,locale,currency,cacheKey,pinnedId='',nights,hasDistances:initialDistances=false,returnHotel='',mapContext='',mapArea,initialMapOpen=false}:{initialHotels:ListingHotel[];initialNextOffset:number|null;locale:TravelLocale;currency:string;cacheKey:string;pinnedId?:string;nights:number;hasDistances?:boolean;returnHotel?:string;mapContext?:string;mapArea?:HotelMapArea;initialMapOpen?:boolean}){
  const w=words[locale],ux=hotelUxWords(locale),extra=advancedHotelWords[locale],geo=hotelDistanceWords[locale],ow=offerWords[locale];
  const [filters,setFilters]=useState<HotelFilterState>(blank),[open,setOpen]=useState(false),[filtersHidden,setFiltersHidden]=useState(false),[mapOpen,setMapOpen]=useState(!!mapArea||initialMapOpen),[highlight,setHighlight]=useState(''),[restoredKey,setRestoredKey]=useState('');
+ const listing=useHotelListing(initialHotels,initialNextOffset,mapContext);
+ const [limit,setLimit]=useState(40);
+ const anchor=listing.hotels.find(h=>h.id===pinnedId);
+ const context=new URLSearchParams(mapContext);context.delete('hotelId');context.delete('page');context.delete('mapView');
+ const hasDistances=initialDistances||!!anchor;
+ const items:FilterItem[]=useMemo(()=>listing.hotels.map(h=>({...h,href:'/travel/hotel/'+h.id+'?'+context.toString(),distance:h.id===pinnedId?null:hotelDistanceKm(anchor,h),rates:listing.rates[h.id]||[],status:listing.statuses[h.id]})),[listing.hotels,listing.rates,listing.statuses,mapContext,pinnedId]);
+ const sw=listingStatusWords[locale];
  const viewKey=hotelViewKey(mapContext),viewStorage='bosphoras-hotel-view:'+viewKey,scrollRef=useRef(0),listScroll=useRef(0),mapListRef=useRef<HTMLElement>(null),layoutRef=useRef<HTMLDivElement>(null),filterRef=useRef<HTMLElement>(null);
  useEffect(()=>{const summary=document.querySelector<HTMLElement>('[data-hotel-stay-summary]'),root=layoutRef.current;if(!summary||!root)return;const measure=()=>root.style.setProperty('--results-top',`${getComputedStyle(summary).position==='sticky'?Math.ceil(summary.getBoundingClientRect().height)+12:12}px`);measure();const observer=new ResizeObserver(measure);observer.observe(summary);return()=>observer.disconnect();},[]);
  const update=<K extends keyof HotelFilterState>(key:K,value:HotelFilterState[K])=>setFilters(old=>({...old,[key]:value}));
@@ -58,13 +70,13 @@ export function HotelResultFilters({items,locale,currency,cacheKey,pinnedId='',n
   return()=>{window.removeEventListener('pagehide',save);document.removeEventListener('click',onClick,true);};
  },[viewStorage,cacheKey,restoredKey,mapOpen,highlight]);
  useEffect(()=>{
-  if(restoredKey!==cacheKey||!returnHotel)return;
+  if(restoredKey!==cacheKey||!returnHotel||!items.some(i=>i.id===returnHotel)&&listing.nextOffset!==null)return;
   const frame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(scrollRef.current>0)window.scrollTo(0,scrollRef.current);
    else if(!mapOpen)document.getElementById('result-'+returnHotel)?.scrollIntoView({block:'start'});
    const url=new URL(window.location.href);url.searchParams.delete('returnHotel');window.history.replaceState(window.history.state,'',url.toString());
   }));return()=>cancelAnimationFrame(frame);
- },[restoredKey,cacheKey,returnHotel]); // restore on arrival, not on filter edits
+ },[restoredKey,cacheKey,returnHotel,items.length,listing.nextOffset]); // restore on arrival, not on filter edits
  const options=useMemo(()=>[...new Set([...amenities,...[...new Set(items.flatMap(i=>i.amenities))].sort((a,b)=>a.localeCompare(b,locale)).slice(0,40)])],[items,locale,amenities]);
  const boardOptions=[...new Set([board,...items.flatMap(i=>i.rates.map(o=>o.board))].filter(Boolean))];const paymentOptions=[...new Set([payment,...items.flatMap(i=>i.rates.flatMap(o=>o.payments))].filter(Boolean))];
  const normalize=(s:string)=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -78,9 +90,16 @@ export function HotelResultFilters({items,locale,currency,cacheKey,pinnedId='',n
  const visible=selectedHotelFirst(pinned?[...results,{item:pinned,rate:excluded?matchingHotelRate(pinned.rates,{board:'',payment:'',refund:false,priced:false,budget:'',nightly:'',nights}):pinnedRate,excluded}]:results,pinnedId,r=>r.item.id);
  const mapAvailable=!!mapArea||items.some(i=>hasHotelCoordinates(i.latitude,i.longitude));
  const count=filterCount(filters),mapWords=hotelMapWords[locale],mapTitle=new URLSearchParams(mapContext).get('name')||mapWords[3];
+ // The map and active filters/sort progressively exhaust the supplier catalogue, not just page 1.
+ useEffect(()=>{if(restoredKey===cacheKey&&(mapOpen||count>0||sort!=='0'||(returnHotel&&!items.some(i=>i.id===returnHotel)))&&listing.nextOffset!==null&&!listing.pageError&&!listing.loadingPage)void listing.loadMore();},[mapOpen,count,sort,restoredKey,cacheKey,listing.nextOffset,listing.pageError,listing.loadingPage,returnHotel,items.length,listing.loadMore]);
+ useEffect(()=>{if(returnHotel){const index=visible.findIndex(v=>v.item.id===returnHotel);if(index>=limit)setLimit(index+1);}},[returnHotel,visible.length,limit]);
+ const loadingRates=items.some(i=>!i.status||i.status==='loading');
+ const listVisible=visible.slice(0,limit);
+ const more=visible.length>limit||listing.nextOffset!==null;
+ function moreHotels(){setLimit(n=>n+40);if(visible.length<=limit&&listing.nextOffset!==null)void listing.loadMore();}
  function reset(){setFilters({...blank,sort:filters.sort});}
  function toggleMap(next:boolean){if(next)listScroll.current=window.scrollY;setMapOpen(next);setOpen(false);try{sessionStorage.setItem(viewStorage,JSON.stringify({mapOpen:next,highlight,scroll:next?listScroll.current:window.scrollY,listScroll:listScroll.current}));}catch{}if(!next)requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,listScroll.current)));}
- function selectMapHotel(id:string){setHighlight(id);if(!id)return;const el=document.getElementById('result-'+id),list=mapListRef.current;if(el&&list&&window.matchMedia('(min-width: 1024px)').matches){list.scrollTo({top:list.scrollTop+el.getBoundingClientRect().top-list.getBoundingClientRect().top,behavior:'smooth'});}}
+ function selectMapHotel(id:string){setHighlight(id);if(!id)return;const index=visible.findIndex(v=>v.item.id===id);if(index>=limit)setLimit(index+1);requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById('result-'+id),list=mapListRef.current;if(el&&list&&window.matchMedia('(min-width: 1024px)').matches){list.scrollTo({top:list.scrollTop+el.getBoundingClientRect().top-list.getBoundingClientRect().top,behavior:'smooth'});}}));}
  useEffect(()=>{if(!mapOpen||!mapAvailable)return;const before=document.body.style.overflow,previous=document.activeElement as HTMLElement|null;document.body.style.overflow='hidden';layoutRef.current?.querySelector<HTMLElement>('header button')?.focus({preventScroll:true});return()=>{document.body.style.overflow=before;previous?.focus({preventScroll:true});};},[mapOpen,mapAvailable]);
  useEffect(()=>{if(!mapOpen||!mapAvailable)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();if(open)setOpen(false);else toggleMap(false);}else if(e.key==='Tab'){const els=[...layoutRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),[tabindex="0"]')||[]].filter(el=>el.getClientRects().length>0);const first=els[0],last=els[els.length-1];if(first&&last&&e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(first&&last&&!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[mapOpen,mapAvailable,open]);
  function openFilter(target?:string){setOpen(v=>target?true:!v);if(target)requestAnimationFrame(()=>{const el=filterRef.current?.querySelector<HTMLElement>(`[data-filter-group="${target}"]`);if(el){const details=el.closest('details');if(details)details.open=true;el.scrollIntoView({block:'nearest'});el.querySelector<HTMLElement>('input,select')?.focus({preventScroll:true});}});}
@@ -89,9 +108,9 @@ export function HotelResultFilters({items,locale,currency,cacheKey,pinnedId='',n
   const ctx=href.split('?')[1]||'';
   try{sessionStorage.setItem('bosphoras-preview-filters:'+hotelFilterKey(ctx),JSON.stringify(filtersForNewArea(filters)));sessionStorage.setItem('bosphoras-hotel-view:'+hotelViewKey(ctx),JSON.stringify({mapOpen:true,highlight:'',scroll:0,listScroll:0}));}catch{}
  }
- const field='mt-1 min-h-11 w-full min-w-0 rounded-lg border border-[#dce6e9] bg-white px-3 py-2 text-base';
- const check='flex min-h-11 items-center gap-2 text-sm font-medium [&>input]:h-4 [&>input]:w-4 [&>input]:shrink-0 [&>input]:accent-[#BF0D51]';
- const points=visible.map(({item,rate})=>({id:item.id,name:item.name,latitude:item.latitude,longitude:item.longitude,price:rate?.price??null,reference:rate?.reference??false,href:item.href,photo:item.photo,photos:item.photos,address:item.address,stars:item.stars,reviewCount:item.reviewCount,amenities:item.amenities.slice(0,2),rating:item.rating,priceNode:rate?.node}));
+ const field=layout.field;
+ const check=layout.check;
+ const points=visible.filter(v=>!v.excluded).map(({item,rate,excluded})=>({id:item.id,name:item.name,latitude:item.latitude,longitude:item.longitude,price:rate?.amount??null,reference:!!(rate&&(rate.reference||rate.feesUnknown)),href:item.href,photo:item.photos[0],photos:item.photos,address:[item.address,item.city].filter(Boolean).join(' · '),stars:item.stars,reviewCount:item.reviewCount,amenities:item.amenities.slice(0,2),rating:item.rating,rate,status:item.status,excluded}));
  const coords=items.flatMap(i=>hasHotelCoordinates(i.latitude,i.longitude)?[{lat:i.latitude!,lng:i.longitude!}]:[]);
  const previewView=fitHotelMap(coords,{width:420,height:300},mapArea),previewPoint=project(previewView,previewView.zoom),tileX=Math.floor(previewPoint.x/TILE),tileY=Math.floor(previewPoint.y/TILE);
  const tileUrl=(process.env.NEXT_PUBLIC_HOTEL_MAP_TILE_URL||'https://tile.openstreetmap.org/{z}/{x}/{y}.png').replace('{z}',String(previewView.zoom)).replace('{x}',String(tileX%(2**previewView.zoom))).replace('{y}',String(Math.min(2**previewView.zoom-1,tileY)));
@@ -101,37 +120,39 @@ export function HotelResultFilters({items,locale,currency,cacheKey,pinnedId='',n
   {mapAvailable&&!mapOpen&&<div className={layout.mapPreview}><button type="button" aria-pressed={mapOpen} onClick={()=>toggleMap(!mapOpen)}>{!mapOpen&&<span aria-hidden="true" className={layout.mapPreviewArt} style={{backgroundImage:`url("${tileUrl}")`}}><span className={layout.mapPreviewIcon}><MapPin size={24}/></span></span>}<span className="flex min-h-11 items-center justify-center gap-2 px-2 py-2">{mapOpen?<List size={18}/>:<MapIcon size={18}/>} {mapOpen?ux.list:mapWords[0]}</span></button>{!mapOpen&&<a className={layout.mapPreviewCredit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap{process.env.NEXT_PUBLIC_HOTEL_MAP_ATTRIBUTION?' · '+process.env.NEXT_PUBLIC_HOTEL_MAP_ATTRIBUTION:''}</a>}</div>}
   <div className={layout.mobileControls} aria-label={w[0]}><button type="button" aria-expanded={open} aria-controls="hotel-filter-panel" onClick={()=>openFilter()}><SlidersHorizontal size={17}/>{w[0]}{count>0&&<span className="rounded-full bg-[#183341] px-2 py-0.5 text-xs text-white">{count}</span>}</button><button type="button" aria-expanded={open} onClick={()=>openFilter('budget')}>{w[2]}<ChevronDown size={14}/></button><button type="button" aria-expanded={open} onClick={()=>openFilter('rating')}>{extra[1]}<ChevronDown size={14}/></button>{options.length>0&&<button type="button" aria-expanded={open} onClick={()=>openFilter('amenities')}>{extra[2]}<ChevronDown size={14}/></button>}</div>
   <section ref={filterRef} id="hotel-filter-panel" aria-label={w[0]} className={layout.filterPanel+(open?' '+layout.filterPanelOpen:'')} data-hotel-filter-scroll tabIndex={0}>
-  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold">{w[0]}{count>0?` (${count})`:""}</h2><button type="button" onClick={reset} className="min-h-11 text-sm font-semibold text-[#BF0D51] underline">{ux.clear}</button></div>
+  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-bold"><SlidersHorizontal size={17}/>{w[0]}{count>0?` (${count})`:""}</h2><button type="button" onClick={reset} className={layout.resetButton}>{ux.clear}</button></div>
   <div className={layout.filterBody}>
-   <label className="block text-sm font-semibold">{w[1]}<span className="relative mt-1 block"><Search size={17} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#576b77]"/><input value={name} onChange={e=>update('name',e.target.value)} className="min-h-11 w-full min-w-0 rounded-lg border border-[#dce6e9] bg-white pe-3 ps-9 text-base"/></span></label>
+   <label className="block text-sm font-semibold">{w[1]}<span className="relative mt-1 block"><Search size={17} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#576b77]"/><input value={name} onChange={e=>update('name',e.target.value)} className={layout.field+' '+layout.searchField}/></span></label>
    <label data-filter-group="budget" className={layout.filterGroup+" block text-sm font-semibold"}>{w[2]} ({currency})<input type="number" min="0" value={budget} onChange={e=>update('budget',e.target.value)} className={field}/></label>
-   <label className="block text-sm font-semibold">{w[3]}<select value={stars} onChange={e=>update('stars',e.target.value)} className={field}><option value="0">{w[14]}</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} ★</option>)}</select></label>
-   <label data-filter-group="rating" className="block text-sm font-semibold">{extra[1]}<select value={minRating} onChange={e=>update('minRating',e.target.value)} className={field}><option value="0">{w[14]}</option>{[7,8,9].map(n=><option value={n} key={n}>{n}+</option>)}</select></label>
+   <label className="block text-sm font-semibold">{w[3]}<HotelSelect value={stars} onChange={e=>update('stars',e.target.value)} className={field}><option value="0">{w[14]}</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} ★</option>)}</HotelSelect></label>
+   <label data-filter-group="rating" className="block text-sm font-semibold">{extra[1]}<HotelSelect value={minRating} onChange={e=>update('minRating',e.target.value)} className={field}><option value="0">{w[14]}</option>{[7,8,9].map(n=><option value={n} key={n}>{n}+</option>)}</HotelSelect></label>
   </div>
   <div className={layout.filterGroup+" "+layout.filterChecks}><label className={check}><input type="checkbox" checked={refund} onChange={e=>update('refund',e.target.checked)}/>{extra[5]}</label><label className={check}><input type="checkbox" checked={board==='BI'} onChange={e=>update('board',e.target.checked?'BI':'')}/>{boardLabel(locale,'BI','Breakfast')}</label></div>
   <details className="mt-2 border-t pt-2"><summary className="min-h-11 cursor-pointer py-2 font-semibold">{ux.more}</summary><div className="mt-2 grid gap-3">
    <label className="block text-sm font-semibold">{extra[0]} ({currency})<input type="number" min="0" value={nightly} onChange={e=>update('nightly',e.target.value)} className={field}/></label>
-   {hasDistances&&<label className="block text-sm font-semibold">{geo[1]}<select value={maxDistance} onChange={e=>update('maxDistance',e.target.value)} className={field}><option value="">{w[14]}</option>{[1,2,3,5,10].map(n=><option key={n} value={n}>{n} km</option>)}</select></label>}
-   {boardOptions.length>0&&<label className="block text-sm font-semibold">{ow[0]}<select value={board} onChange={e=>update('board',e.target.value)} className={field}><option value="">{w[14]}</option>{boardOptions.map(b=><option value={b} key={b}>{boardLabel(locale,b,b)}</option>)}</select></label>}
-   {paymentOptions.length>0&&<label className="block text-sm font-semibold">{ow[1]}<select value={payment} onChange={e=>update('payment',e.target.value)} className={field}><option value="">{w[14]}</option>{paymentOptions.map(p=><option value={p} key={p}>{paymentLabel(locale,p)}</option>)}</select></label>}
+   {hasDistances&&<label className="block text-sm font-semibold">{geo[1]}<HotelSelect value={maxDistance} onChange={e=>update('maxDistance',e.target.value)} className={field}><option value="">{w[14]}</option>{[1,2,3,5,10].map(n=><option key={n} value={n}>{n} km</option>)}</HotelSelect></label>}
+   {boardOptions.length>0&&<label className="block text-sm font-semibold">{ow[0]}<HotelSelect value={board} onChange={e=>update('board',e.target.value)} className={field}><option value="">{w[14]}</option>{boardOptions.map(b=><option value={b} key={b}>{boardLabel(locale,b,b)}</option>)}</HotelSelect></label>}
+   {paymentOptions.length>0&&<label className="block text-sm font-semibold">{ow[1]}<HotelSelect value={payment} onChange={e=>update('payment',e.target.value)} className={field}><option value="">{w[14]}</option>{paymentOptions.map(p=><option value={p} key={p}>{paymentLabel(locale,p)}</option>)}</HotelSelect></label>}
    <label className={check}><input type="checkbox" checked={priced} onChange={e=>update('priced',e.target.checked)}/>{hotelCatalogueWords[locale][7]}</label>
    {options.length>0&&<fieldset data-filter-group="amenities" className="min-w-0 space-y-2"><legend className="text-sm font-semibold">{extra[2]}</legend><div className="grid gap-1">{options.map(a=><label key={a} className={check+' min-w-0 break-words'}><input type="checkbox" className="shrink-0" checked={amenities.includes(a)} onChange={e=>update('amenities',e.target.checked?[...amenities,a]:amenities.filter(x=>x!==a))}/><span className="min-w-0">{a}</span></label>)}</div></fieldset>}
   </div></details>
-  <button type="button" className={layout.mobileClose+" mt-2 min-h-11 w-full rounded-lg bg-[#183341] px-4 text-sm font-semibold text-white"} onClick={()=>setOpen(false)}>{ux.close}</button>
+  <button type="button" className={layout.mobileClose+" "+layout.closeFilters} onClick={()=>setOpen(false)}>{ux.close}</button>
  </section>
  </div>
  <div className={layout.results}>
- <div className={layout.resultToolbar}><p role="status" className="text-sm font-semibold">{visible.length} {w[11]} {items.length} · {ux.page}</p><label className="flex min-w-0 flex-wrap items-center gap-1 text-sm">{w[13]}<select value={sort==='5'&&!hasDistances?'0':sort} onChange={e=>update('sort',e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-[#cbd8dc] bg-white px-2 text-sm">{[w[6],w[7],w[8],w[9],extra[4]].map((n,i)=><option key={i} value={i}>{n}</option>)}{hasDistances&&<option value="5">{geo[0]}</option>}</select></label></div>
- {items.some(i=>i.rates.some(o=>o.reference))&&<p className="mb-3 text-xs text-[#576b77]">{hotelReferencePriceWords[locale][2]}</p>}
+ <div className={layout.resultToolbar}><div className="min-w-0"><p role="status" className="text-sm font-semibold">{new Intl.NumberFormat(locale).format(visible.length)} {sw[0]}{listing.nextOffset!==null?' +':''}</p>{(listing.loadingPage||loadingRates)&&<p className={layout.progress}><LoaderCircle size={14} className="motion-safe:animate-spin"/>{listing.loadingPage?sw[1]:sw[2]}</p>}</div><label className={layout.sortControl}><ArrowDownUp size={17} aria-hidden="true"/><span className="sr-only">{w[13]}</span><HotelSelect value={sort==='5'&&!hasDistances?'0':sort} onChange={e=>update('sort',e.target.value)} className={layout.sortSelect}>{[w[6],w[7],w[8],w[9],extra[4]].map((n,i)=><option key={i} value={i}>{n}</option>)}{hasDistances&&<option value="5">{geo[0]}</option>}</HotelSelect></label></div>
+
  <div className={layout.resultColumns+(mapAvailable&&mapOpen?' '+layout.mapColumns:'')}>
   <section ref={mapListRef} className={layout.resultList+(mapAvailable&&mapOpen?' '+layout.mobileHidden:'')}>
-   {visible.map(({item,rate,excluded})=><div id={'result-'+item.id} className="scroll-mt-36" key={item.id} onPointerEnter={()=>setHighlight(item.id)} onPointerLeave={()=>{if(!mapOpen)setHighlight('');}} onFocus={()=>setHighlight(item.id)}><HotelResultCard item={item} rate={rate} compact={mapOpen} highlighted={highlight===item.id&&mapOpen} notice={excluded?<div className="rounded-lg bg-[#f5f7f8] p-2 text-xs">{ux.pinnedExcluded} <button type="button" onClick={reset} className="font-semibold text-[#BF0D51] underline">{ux.clear}</button></div>:mapOpen&&!hasHotelCoordinates(item.latitude,item.longitude)?<p className="text-xs text-[#576b77]">{ux.missingLocation}</p>:undefined}/></div>)}
-   {!visible.length&&<div className="rounded-lg border bg-white p-4"><p>{w[12]}</p><button type="button" onClick={reset} className="mt-2 min-h-11 font-semibold text-[#BF0D51] underline">{ux.clear}</button></div>}
+   {listVisible.map(({item,rate,excluded})=><div id={'result-'+item.id} className="scroll-mt-36" key={item.id} onPointerEnter={()=>setHighlight(item.id)} onPointerLeave={()=>{if(!mapOpen)setHighlight('');}} onFocus={()=>setHighlight(item.id)}><HotelListingCard item={item} rate={rate} locale={locale} currency={currency} nights={nights} pinned={item.id===pinnedId} retry={()=>listing.retryRates(item.id)} compact={mapOpen} highlighted={highlight===item.id&&mapOpen} clubPanel={<HotelClubPanel locale={locale} hotel={item.name} stay={(context.get('checkin')||'')+' – '+(context.get('checkout')||'')}/>} notice={excluded?<div className="rounded-lg bg-[#f5f7f8] p-2 text-xs">{ux.pinnedExcluded} <button type="button" onClick={reset} className="font-semibold text-[#BF0D51] underline">{ux.clear}</button></div>:mapOpen&&!hasHotelCoordinates(item.latitude,item.longitude)?<p className="text-xs text-[#576b77]">{ux.missingLocation}</p>:undefined}/></div>)}
+   {!visible.length&&!listing.loadingPage&&!loadingRates&&<div className="rounded-lg border bg-white p-4"><p>{w[12]}</p><button type="button" onClick={reset} className="mt-2 min-h-11 font-semibold text-[#BF0D51] underline">{ux.clear}</button></div>}
+   {(more||listing.pageError)&&<div className={layout.moreArea}><button type="button" className={layout.moreButton} disabled={listing.loadingPage} onClick={listing.pageError?listing.loadMore:moreHotels}>{listing.loadingPage?<LoaderCircle size={19} className="motion-safe:animate-spin"/>:<Plus size={19}/>} {listing.pageError?ux.retry:hotelCatalogueWords[locale][6]}</button>{listing.pageError&&<p className="text-xs text-[#576b77]">{sw[3]}</p>}</div>}
   </section>
-  {mapAvailable&&<div className={mapOpen?layout.mapPane:'hidden'}><HotelResultsMap key={viewKey} enabled={mapOpen} fullscreen={mapOpen} points={points} anchorPoints={items.map(item=>({id:item.id,name:item.name,latitude:item.latitude,longitude:item.longitude,price:null,reference:false,href:item.href}))} locale={locale} currency={currency} context={mapContext} area={mapArea} pinnedId={pinnedId} highlightedId={highlight} onSelect={selectMapHotel} onAreaSearch={preserveArea}/></div>}
+  {mapAvailable&&<div className={mapOpen?layout.mapPane:'hidden'}><HotelResultsMap key={viewKey} enabled={mapOpen} fullscreen={mapOpen} points={points} anchorPoints={items.map(item=>({id:item.id,name:item.name,latitude:item.latitude,longitude:item.longitude,price:null,reference:false,href:item.href}))} locale={locale} currency={currency} nights={nights} loadingCatalogue={listing.loadingPage||listing.nextOffset!==null&&!listing.pageError} catalogueError={listing.pageError} onRetryCatalogue={listing.loadMore} loadingRates={loadingRates} context={mapContext} area={mapArea} pinnedId={pinnedId} highlightedId={highlight} onSelect={selectMapHotel} onAreaSearch={preserveArea}/></div>}
  </div>
  </div>
  {mapAvailable&&!mapOpen&&<button type="button" aria-pressed={mapOpen} className={layout.mobileMapButton} onClick={()=>toggleMap(!mapOpen)}>{mapOpen?<List size={20}/>:<MapIcon size={20}/>} {mapOpen?ux.list:ux.map}</button>}
  </div>;
 }
+
 
