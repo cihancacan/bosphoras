@@ -54,3 +54,14 @@
 .legend {display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 9px;padding:7px 12px;font-weight:500;line-height:1.35;border-top:1px solid #e6ecee;}
 .loadStatus {display:inline-flex;align-items:center;gap:5px;color:#a20d45;font-weight:650;font-size:11px;}
 @media(max-width:767px){.fullMap .selectedPanel{max-height:55%;bottom:20px}.selectedCard {grid-template-columns:minmax(94px,33%) minmax(0,1fr);gap:10px;}.selectedInfo h3{font-size:14px;}.cardPhoto {min-height:140px;}.legend{font-size:10px;}}
+
+/* Map popover: one fixed media column, no float that can intrude on the content. */
+.selectedPanel {padding:12px;isolation:isolate;overflow:auto;max-height:min(58%,390px);}
+.selectedClose {position:absolute;inset-inline-end:8px;top:8px;float:none;z-index:4;}
+.selectedCard {grid-template-columns:minmax(0,33%) minmax(0,1fr);align-items:start;gap:12px;padding-inline-end:0;min-width:0;}
+.cardPhoto {width:100%;height:136px;min-height:0;max-height:158px;aspect-ratio:auto;align-self:start;position:relative;isolation:isolate;overflow:hidden;}
+.cardPhoto>div:first-child {position:absolute;inset:0;width:100%;height:100%;min-height:0;}
+.selectedInfo {min-width:0;max-width:100%;padding-inline-end:0;overflow:hidden;}
+.selectedInfo h3 {padding-inline-end:27px;overflow-wrap:anywhere;}
+.cardPrice {min-width:0;max-width:100%;width:100%;}
+@media(max-width:767px){.fullMap .selectedPanel{bottom:15px;max-height:60%;}.cardPhoto{height:120px;}.selectedCard{grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:9px;}}
