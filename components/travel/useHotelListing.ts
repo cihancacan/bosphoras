@@ -2,75 +2,112 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {mergeListingHotels,type ListingHotel,type ListingRates} from '@/lib/travel/hotelEngineListing';
 import {setHotelMapArea,type HotelMapArea} from '@/lib/travel/hotelEngineMap';
+import type {SupplierFacility} from '@/lib/travel/hotelEngineFacets';
 type RatesState=Record<string,'loading'|'ready'|'unavailable'|'error'>;
-export function useHotelListing(initialHotels:ListingHotel[],initialNextOffset:number|null,context:string){
- const [hotels,setHotels]=useState(initialHotels),[nextOffset,setNextOffset]=useState(initialNextOffset),[loadingPage,setLoadingPage]=useState(false),[pageError,setPageError]=useState(false),[rates,setRates]=useState<ListingRates>({}),[statuses,setStatuses]=useState<RatesState>({});
- const [areaHotels,setAreaHotels]=useState<ListingHotel[]>([]),[areaLoading,setAreaLoading]=useState(false),[areaError,setAreaError]=useState(false);
- const catalogue=useRef(initialHotels),offset=useRef(initialNextOffset),pending=useRef(false),rateStatus=useRef<RatesState>({}),rateBusy=useRef(false),priorityBusy=useRef(new Set<string>()),priorityAttempt=useRef(''),alive=useRef(true),controllers=useRef(new Set<AbortController>());
+type PageState={key:string;hotels:ListingHotel[];next:number|null;loading:boolean;error:boolean};
+type AreaState={key:string;hotels:ListingHotel[];loading:boolean;error:boolean};
+export function useHotelListing(initialHotels:ListingHotel[],initialNextOffset:number|null,context:string,propertyQuery='',rateQuery=''){
+ const [page,setPage]=useState<PageState>({key:'',hotels:initialHotels,next:initialNextOffset,loading:false,error:false});
+ const pageRef=useRef(page),pageAbort=useRef<AbortController|null>(null);
+ const [area,setArea]=useState<AreaState>({key:'',hotels:[],loading:false,error:false});
  const currentArea=useRef<AbortController|null>(null),areaCache=useRef(new Map<string,ListingHotel[]>());
+ const [facilities,setFacilities]=useState<SupplierFacility[]>([]),[facetsLoading,setFacetsLoading]=useState(true),[facetsError,setFacetsError]=useState(false);
+ const alive=useRef(true),controllers=useRef(new Set<AbortController>());
+ const [rateState,setRateState]=useState<{key:string;rates:ListingRates;statuses:RatesState}>({key:rateQuery,rates:{},statuses:{}});
+ const rateRef=useRef(rateState),rateBusy=useRef<AbortController|null>(null),priorityBusy=useRef<AbortController|null>(null),priorityAttempt=useRef('');
  const [wanted,setWanted]=useState({ids:'',fast:false}),[priority,setPriority]=useState('');
- useEffect(()=>{alive.current=true;return()=>{alive.current=false;controllers.current.forEach(c=>c.abort());controllers.current.clear();currentArea.current?.abort();};},[]);
- const request=useCallback(async(extra:Record<string,string>,area?:HotelMapArea,signal?:AbortSignal)=>{
-  const q=new URLSearchParams(context);for(const [k,v] of Object.entries(extra))q.set(k,v);
+ const propertyKey=useRef(propertyQuery),rateKey=useRef(rateQuery);
+ propertyKey.current=propertyQuery;rateKey.current=rateQuery;
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;controllers.current.forEach(c=>c.abort());controllers.current.clear();};},[]);
+ const request=useCallback(async(extra:Record<string,string>,area?:HotelMapArea,signal?:AbortSignal,query='')=>{
+  const q=new URLSearchParams(context);
+  for(const [k,v] of new URLSearchParams(query))q.set(k,v);
+  for(const [k,v] of Object.entries(extra))q.set(k,v);
   if(area){for(const k of ['hotelId','selectedHotelId','placeId','page','returnHotel'])q.delete(k);q.set('kind','place');q.set('name','Map');setHotelMapArea(q,area);}
   const controller=new AbortController();controllers.current.add(controller);
   const abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
   try{const r=await fetch('/api/travel/hotel-preview/page?'+q.toString(),{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('supplier');return await r.json();}finally{signal?.removeEventListener('abort',abort);controllers.current.delete(controller);}
  },[context]);
- const loadMore=useCallback(async()=>{
-  if(pending.current||offset.current===null)return;
-  pending.current=true;setLoadingPage(true);setPageError(false);
-  try{const data=await request({offset:String(offset.current)});if(!alive.current)return;
-   const merged=mergeListingHotels(catalogue.current,data.hotels);
-   if(data.nextOffset!==null&&merged.length===catalogue.current.length)throw Error('supplier-repeat');
-   catalogue.current=merged;offset.current=data.nextOffset;setHotels(merged);setNextOffset(data.nextOffset);
-  }catch{if(alive.current)setPageError(true);}finally{pending.current=false;if(alive.current)setLoadingPage(false);}
+ const loadFacets=useCallback(async()=>{
+  setFacetsLoading(true);setFacetsError(false);
+  try{const data=await request({mode:'facets'});if(alive.current)setFacilities(data.facilities||[]);}
+  catch{if(alive.current)setFacetsError(true);}
+  finally{if(alive.current)setFacetsLoading(false);}
  },[request]);
- // Fetch a small slice of the current geographic zone after a settled gesture, never the whole city.
- const loadArea=useCallback(async(area:HotelMapArea|null)=>{
+ useEffect(()=>{void loadFacets();},[loadFacets]);
+ const publishPage=(v:PageState)=>{pageRef.current=v;setPage(v);};
+ const loadPage=useCallback(async(first=false)=>{
+  const prev=pageRef.current,key=propertyQuery;
+  if(!first&&(prev.key!==key||prev.loading||prev.next===null))return;
+  pageAbort.current?.abort();const controller=new AbortController();pageAbort.current=controller;
+  const offset=first?0:prev.next!;
+  publishPage({key,hotels:first?[]:prev.hotels,next:offset,loading:true,error:false});
+  try{
+   const data=await request({offset:String(offset)},undefined,controller.signal,key);
+   if(controller.signal.aborted||!alive.current||propertyKey.current!==key)return;
+   const merged=mergeListingHotels(first?[]:prev.hotels,data.hotels);
+   if(!first&&data.nextOffset!==null&&merged.length===prev.hotels.length)throw Error('supplier-repeat');
+   publishPage({key,hotels:merged,next:data.nextOffset,loading:false,error:false});
+  }catch{if(!controller.signal.aborted&&alive.current&&propertyKey.current===key)publishPage({key,hotels:first?[]:prev.hotels,next:offset,loading:false,error:true});}
+ },[propertyQuery,request]);
+ useEffect(()=>{
+  pageAbort.current?.abort();
+  if(!propertyQuery){publishPage({key:'',hotels:initialHotels,next:initialNextOffset,loading:false,error:false});return;}
+  publishPage({key:propertyQuery,hotels:[],next:0,loading:true,error:false});
+  const timer=setTimeout(()=>void loadPage(true),260);
+  return()=>{clearTimeout(timer);pageAbort.current?.abort();};
+ },[propertyQuery,loadPage,initialHotels,initialNextOffset]);
+ const loadMore=useCallback(()=>loadPage(pageRef.current.next===0&&pageRef.current.hotels.length===0),[loadPage]);
+ const loadArea=useCallback(async(view:HotelMapArea|null)=>{
   currentArea.current?.abort();
-  if(!area){setAreaLoading(false);return;}
-  const key=[area.lat.toFixed(3),area.lng.toFixed(3),area.radius].join(':');
-  const cached=areaCache.current.get(key);
-  if(cached){setAreaHotels(cached);setAreaLoading(false);setAreaError(false);return;}
-  const controller=new AbortController();currentArea.current=controller;setAreaLoading(true);setAreaError(false);
+  const key=propertyQuery;
+  if(!view){setArea({key,hotels:[],loading:false,error:false});return;}
+  const cacheKey=[key,view.lat.toFixed(3),view.lng.toFixed(3),view.radius].join(':');
+  const cached=areaCache.current.get(cacheKey);
+  if(cached){setArea({key,hotels:cached,loading:false,error:false});return;}
+  const controller=new AbortController();currentArea.current=controller;setArea({key,hotels:[],loading:true,error:false});
   let collected:ListingHotel[]=[],next:number|null=0;
   try{
-   // Three 40-hotel pages at most per visited viewport; stream each page rather than wait for all.
+   // Keep the 100-marker cap; only fetch a bounded set of catalogue pages for the current zone.
    for(let i=0;i<3&&next!==null;i++){
-    const data=await request({offset:String(next)},area,controller.signal);
-    if(controller.signal.aborted||!alive.current)return;
+    const data=await request({offset:String(next)},view,controller.signal,key);
+    if(controller.signal.aborted||!alive.current||propertyKey.current!==key)return;
     const merged=mergeListingHotels(collected,data.hotels);if(collected.length&&merged.length===collected.length)break;
-    collected=merged;next=data.nextOffset;setAreaHotels(collected);
+    collected=merged;next=data.nextOffset;setArea({key,hotels:collected,loading:true,error:false});
    }
    if(areaCache.current.size>=12)areaCache.current.delete(areaCache.current.keys().next().value!);
-   areaCache.current.set(key,collected);
-  }catch{if(!controller.signal.aborted&&alive.current)setAreaError(true);}
-  finally{if(!controller.signal.aborted&&alive.current)setAreaLoading(false);}
- },[request]);
- const requestRates=useCallback(async(ids:string[],fast:boolean)=>{
-  for(const id of ids)rateStatus.current[id]='loading';setStatuses({...rateStatus.current});
-  try{const data=await request({mode:'rates',ids:ids.join(','),...(fast?{fast:'1'}:{})});if(!alive.current)return;
-   setRates(old=>({...old,...data.rates}));
-   for(const id of ids)rateStatus.current[id]=data.failed.includes(id)?'error':data.rates[id]?.length?'ready':'unavailable';
-  }catch{for(const id of ids)rateStatus.current[id]='error';}
-  finally{if(alive.current)setStatuses({...rateStatus.current});}
- },[request]);
- // Work only on the displayed list/viewport. The next batch follows the most recent viewport.
+   areaCache.current.set(cacheKey,collected);
+   if(!controller.signal.aborted&&alive.current&&propertyKey.current===key)setArea({key,hotels:collected,loading:false,error:false});
+  }catch{if(!controller.signal.aborted&&alive.current&&propertyKey.current===key)setArea({key,hotels:collected,loading:false,error:true});}
+ },[request,propertyQuery]);
+ // A changed rate condition invalidates previous quotes and cancels unfinished work.
  useEffect(()=>{
-  if(rateBusy.current)return;
-  const ids=wanted.ids.split(',').filter(id=>id&&!rateStatus.current[id]&&id!==priority).slice(0,12);
-  if(!ids.length)return;rateBusy.current=true;
-  void requestRates(ids,wanted.fast).finally(()=>{rateBusy.current=false;if(alive.current)setStatuses({...rateStatus.current});});
- },[wanted,statuses,priority,requestRates]);
- // A clicked pin gets its own small priority request, independent of the background batch.
+  rateBusy.current?.abort();priorityBusy.current?.abort();rateBusy.current=null;priorityBusy.current=null;priorityAttempt.current='';
+  rateRef.current={key:rateQuery,rates:{},statuses:{}};setRateState(rateRef.current);
+ },[rateQuery]);
+ const requestRates=useCallback(async(ids:string[],fast:boolean,controller:AbortController)=>{
+  const key=rateQuery;
+  if(rateRef.current.key!==key||rateKey.current!==key)return;
+  const publish=(rates:ListingRates,statuses:RatesState)=>{if(!controller.signal.aborted&&alive.current&&rateKey.current===key){rateRef.current={key,rates,statuses};setRateState(rateRef.current);}};
+  publish(rateRef.current.rates,{...rateRef.current.statuses,...Object.fromEntries(ids.map(id=>[id,'loading' as const]))});
+  try{const data=await request({mode:'rates',ids:ids.join(','),...(fast?{fast:'1'}:{})},undefined,controller.signal,key);if(controller.signal.aborted||!alive.current||rateKey.current!==key)return;
+   const statuses={...rateRef.current.statuses};for(const id of ids)statuses[id]=data.failed.includes(id)?'error':data.rates[id]?.length?'ready':'unavailable';
+   publish({...rateRef.current.rates,...data.rates},statuses);
+  }catch{if(!controller.signal.aborted&&rateKey.current===key)publish(rateRef.current.rates,{...rateRef.current.statuses,...Object.fromEntries(ids.map(id=>[id,'error' as const]))});}
+ },[request,rateQuery]);
  useEffect(()=>{
-  if(!priority){priorityAttempt.current='';return;}if(priorityAttempt.current===priority||priorityBusy.current.has(priority)||rateStatus.current[priority]==='loading'||(rateStatus.current[priority]==='ready'&&rates[priority]?.some(r=>r.verified)))return;
-  priorityAttempt.current=priority;
-  priorityBusy.current.add(priority);void requestRates([priority],false).finally(()=>{priorityBusy.current.delete(priority);});
- // Retry once per selection, not every failed response.
- },[priority,requestRates,statuses,rates]);
+  if(rateBusy.current||rateRef.current.key!==rateQuery)return;
+  const ids=wanted.ids.split(',').filter(id=>id&&!rateRef.current.statuses[id]&&id!==priority).slice(0,12);
+  if(!ids.length)return;const controller=new AbortController();rateBusy.current=controller;
+  void requestRates(ids,wanted.fast,controller).finally(()=>{if(rateBusy.current===controller){rateBusy.current=null;if(alive.current&&rateKey.current===rateQuery)setRateState({...rateRef.current});}});
+ },[wanted,rateState,priority,requestRates,rateQuery]);
+ useEffect(()=>{
+  if(!priority){priorityAttempt.current='';return;}
+  if(priorityAttempt.current===priority||priorityBusy.current||rateRef.current.key!==rateQuery||rateRef.current.statuses[priority]==='loading'||(rateRef.current.statuses[priority]==='ready'&&rateRef.current.rates[priority]?.some(r=>r.verified)))return;
+  priorityAttempt.current=priority;const controller=new AbortController();priorityBusy.current=controller;
+  void requestRates([priority],false,controller).finally(()=>{if(priorityBusy.current===controller){priorityBusy.current=null;if(alive.current&&rateKey.current===rateQuery)setRateState({...rateRef.current});}});
+ },[priority,requestRates,rateState,rateQuery]);
  const wantRates=useCallback((ids:string[],fast:boolean)=>{const key=ids.join(',');setWanted(old=>old.ids===key&&old.fast===fast?old:{ids:key,fast});},[]);
- const retryRates=useCallback((id:string)=>{if(rateStatus.current[id]!=='loading'){delete rateStatus.current[id];setStatuses({...rateStatus.current});void requestRates([id],false);}},[requestRates]);
- return {hotels,nextOffset,loadingPage,pageError,loadMore,areaHotels,areaLoading,areaError,loadArea,rates,statuses,wantRates,setPriority,retryRates};
+ const retryRates=useCallback((id:string)=>{if(rateRef.current.statuses[id]!=='loading'&&!priorityBusy.current){const controller=new AbortController();priorityBusy.current=controller;void requestRates([id],false,controller).finally(()=>{if(priorityBusy.current===controller)priorityBusy.current=null;});}},[requestRates]);
+ return {hotels:page.key===propertyQuery?page.hotels:[],nextOffset:page.key===propertyQuery?page.next:0,loadingPage:page.key!==propertyQuery||page.loading,pageError:page.key===propertyQuery&&page.error,loadMore,areaHotels:area.key===propertyQuery?area.hotels:[],areaLoading:area.key!==propertyQuery||area.loading,areaError:area.key===propertyQuery&&area.error,loadArea,rates:rateState.key===rateQuery?rateState.rates:{},statuses:rateState.key===rateQuery?rateState.statuses:{},wantRates,setPriority,retryRates,facilities,facetsLoading,facetsError,loadFacets};
 }
