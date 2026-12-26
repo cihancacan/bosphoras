@@ -119,3 +119,39 @@ test('viewport limits rendering to 100 ranked hotels, retains selected visible h
  const shifted=viewportHotels(hotels,{...window,view:{lat:40,lng:28,zoom:14}});assert.deepEqual(shifted.map(h=>h.id),['outside']);
  assert.ok(viewportHotels(hotels,{...window,view:{...window.view,zoom:18}}).length<visible.length);
 });
+
+const {catalogueCriteria,rateSupplierCriteria,curateFacilities,starValues,MEAL_GROUPS,PROPERTY_TYPES}=require('../lib/travel/hotelEngineFacets.ts');
+test('native supplier filters are bounded, combine equipment with AND and property types with OR',()=>{
+ const q=new URLSearchParams({facilityIds:'12,45,12,abc,-3',hotelTypeIds:'204,219,999',starRating:'4.0,4.5,5.0,9.0',minRating:'9',accessible:'1',filterName:' Hilton '});
+ assert.deepEqual(catalogueCriteria(q),{facilityIds:'12,45',strictFacilitiesFiltering:'true',hotelTypeIds:'204,219',starRating:'4.0,4.5,5.0',minRating:'9',advancedAccessibilityOnly:'true',hotelName:'Hilton'});
+ assert.deepEqual(catalogueCriteria(new URLSearchParams('minRating=99&hotelTypeIds=999&facilityIds=abc&starRating=9.0')),{});assert.deepEqual(starValues(['4','5']),['4.0','4.5','5.0']);assert.deepEqual(starValues([]),[]);
+});
+test('curated equipment comes only from real dictionary entries, not misleading name substrings',()=>{
+ const raw=[{facility_id:12,facility:'Pool table'},{facility_id:13,facility:'Swimming pool',translation:[{lang:'fr',facility:'Piscine'}]},{facility_id:14,facility:'Spa/wellness center',translation:[{lang:'fr',facility:'Spa'}]},{facility_id:15,facility:'Fitness center'},{facility_id:16,facility:'Airport shuttle'},{facility_id:17,facility:'Children\'s pool'}];
+ const values=curateFacilities(raw,'fr');assert.deepEqual(values.map(x=>[x.id,x.key,x.label]),[['13','pool','Piscine'],['14','spa','Spa'],['15','gym','Fitness center'],['16','shuttle','Airport shuttle']]);
+ assert.deepEqual(curateFacilities([{facility:'Swimming pool',facility_id:'<bad>'}],'fr'),[]);
+});
+test('meal groups, deferred pay and Club criteria must match the same verified offer',()=>{
+ const all=[{price:100,board:'RO',payments:['PROPERTY_PAY'],refundable:true,verified:true,reference:false,clubAmount:90},{price:130,board:'BI',payments:['NUITEE_PAY'],refundable:true,verified:true,reference:false,clubAmount:117},{price:150,board:'HB',payments:['CREDIT_CARD_SCHEDULED'],refundable:true,verified:true,reference:false,clubAmount:135}];
+ const criteria={board:MEAL_GROUPS.breakfast.join(','),payment:'PROPERTY_PAY,CREDIT_CARD_SCHEDULED',refund:true,priced:true,budget:'',nightly:'',nights:3,club:true};
+ assert.equal(matchingHotelRate(all,criteria),all[2]);assert.equal(matchingHotelRate(all,{...criteria,budget:'140'}),undefined);assert.equal(matchingHotelRate([{...all[2],clubAmount:null}],criteria),undefined);
+ assert.deepEqual(rateSupplierCriteria(new URLSearchParams({rateBoard:'BI,HB,INVALID,BI',rateRefund:'1'})),{boardType:'BI,HB',refundableRatesOnly:true});
+});
+test('filter copy covers the full catalogue type list in all ten languages',()=>{
+ const {hotelFilterCopy}=require('../components/travel/hotelFilterCopy.ts');
+ for(const lang of ['fr','en','tr','de','es','it','pt','ru','ar','zh'])assert.equal(hotelFilterCopy(lang).length,25+PROPERTY_TYPES.length);
+});
+test('native property filters are sent to the same supplier catalogue for both destination and geographic searches',async()=>{
+ const {hotelSearchPage}=require('../lib/travel/hotelEngineSupplier.ts');
+ const savedFetch=global.fetch,oldKey=process.env.NUITEE_API_KEY;const urls=[];
+ const sample={id:'lp44',name:'Matched hotel',latitude:41,longitude:29,stars:4,rating:9.2};
+ try{
+  process.env.NUITEE_API_KEY='mock-no-network';
+  global.fetch=async url=>{const u=new URL(url);urls.push(u);return new Response(JSON.stringify({data:u.pathname.endsWith('/data/hotel')?{id:'lp71a80',name:'Original hotel',latitude:41,longitude:29,stars:5,rating:9.8}:[sample]}),{status:200});};
+  const st=parseStay(query()),filters={facilityIds:'12',strictFacilitiesFiltering:'true',hotelTypeIds:'204',starRating:'4.0',minRating:'9'};
+  const nearby=await hotelSearchPage(st,0,filters);assert.deepEqual(nearby.hotels.map(h=>h.id),['lp44']);assert.equal(nearby.selectedId,'');
+  const area=await hotelSearchPage({...st,mapArea:{lat:41,lng:29,radius:3000}},0,filters);assert.deepEqual(area.hotels.map(h=>h.id),['lp44']);
+  for(const u of urls.filter(u=>u.pathname.endsWith('/data/hotels')))for(const [key,value] of Object.entries(filters))assert.equal(u.searchParams.get(key),value);
+  assert.equal(urls.filter(u=>u.pathname.endsWith('/data/hotels')).length,2);assert.equal(urls[0].searchParams.get('facilityIds'),null);
+ }finally{global.fetch=savedFetch;if(oldKey===undefined)delete process.env.NUITEE_API_KEY;else process.env.NUITEE_API_KEY=oldKey;}
+});

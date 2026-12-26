@@ -182,3 +182,14 @@
 .resultPhoto>div:first-child {position:absolute;inset:0;height:100%;min-height:0;width:100%;}
 @media(min-width:768px){.layout{--hotel-header-height:74px;}}
 @media(min-width:1024px){.mapFullscreen{inset-block-end:0;}.mapFullscreen .resultCard > :first-child{height:180px;max-height:210px;min-height:0;align-self:start;}}
+
+/* Filter groups use the same independently scrolling sidebar and existing mobile sheet. */
+.facetGroup {min-width:0;border-top:1px solid #e6ebee;padding-top:14px;}
+.facetGroup h3 {font-size:13px;line-height:1.35;font-weight:750;color:#183341;margin:0 0 7px;}
+.facetGroup .check {min-height:36px;font-weight:500;}
+.facetGroup .check span {line-height:1.35;}
+.facetRadio {display:flex;align-items:center;gap:10px;min-height:37px;font-size:13px!important;font-weight:500!important;cursor:pointer;}
+.facetRadio input {width:18px;height:18px;flex:0 0 18px;accent-color:#bf0d51;}
+.facetMore {display:inline-flex;align-items:center;gap:6px;min-height:36px;color:#a20d45;font-size:12px;font-weight:700;}
+.facetMore:hover {text-decoration:underline;}
+@media(max-width:1023px){.filterPanelOpen:not(.mapFullscreen .filterPanelOpen){max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;}.filterBody{gap:13px;}}

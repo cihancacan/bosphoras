@@ -4,6 +4,7 @@ import { hotelScore } from './hotelEngineScores';
 import { displayHotelPrice } from './hotelEnginePrice';
 import type { Stay } from './hotelEngineStay';
 import { validHotelId } from './hotelEngineStay';
+import {curateFacilities,type RateSupplierFilters} from './hotelEngineFacets';
 type Obj = Record<string,any>;
 export type Hotel = {id:string;name:string;address:string;city:string;country:string;stars:number|null;rating:number|null;photos:string[];rooms:Obj[];description:string;amenities:string[];reviewCount:number|null;latitude:number|null;longitude:number|null};
 export type Offer = {id:string;roomNames:string[];board:string[];boardCodes:string[];paymentTypes:string[];mappedIds:string[];amount:number;referenceOnly:boolean;currency:string;clubTarget:number|null;feesKnown:boolean;fees:{amount:number;currency:string;description:string}[];cancellation:{tag:string;policies:Obj[]}[]};
@@ -29,7 +30,7 @@ const MAX_IN_FLIGHT=12;
 async function request(path:string,params:Record<string,string>,body?:Obj):Promise<Obj> {
  const key=process.env.NUITEE_API_KEY;
  if(!key)throw Error('missing-key');
- if(!['/data/hotel','/data/hotels','/hotels/rates'].includes(path))throw Error('path');
+ if(!['/data/hotel','/data/hotels','/hotels/rates','/data/facilities'].includes(path))throw Error('path');
  const url=new URL('https://api.liteapi.travel/v3.0'+path);
  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));url.searchParams.sort();
  // Key is held only until the request settles, never logged or stored externally.
@@ -52,6 +53,16 @@ async function request(path:string,params:Record<string,string>,body?:Obj):Promi
  inFlight.set(fingerprint,pending);
  try{return await pending;}finally{if(inFlight.get(fingerprint)===pending)inFlight.delete(fingerprint);}
 }
+// Descriptive vocabulary only (never cache offers, prices or availability).
+let facilityDictionary:{data:unknown;until:number}|null=null;
+export async function hotelFacilityFacets(locale:string){
+ if(!facilityDictionary||facilityDictionary.until<Date.now()){
+  const p=await request('/data/facilities',{});
+  if(!Array.isArray(p.data))throw Error('facilities');
+  facilityDictionary={data:p.data,until:Date.now()+24*60*60*1000};
+ }
+ return curateFacilities(facilityDictionary.data,locale);
+}
 export const HOTEL_PAGE_SIZE=40;
 export type CataloguePage={hotels:Hotel[];hasMore:boolean;received:number;place?:{latitude:number|null;longitude:number|null}};
 async function listHotels(s:Stay,offset:number,criteria:Record<string,string>):Promise<CataloguePage>{
@@ -62,14 +73,14 @@ async function listHotels(s:Stay,offset:number,criteria:Record<string,string>):P
  for(const row of raw){const h=normalize(row);if(h&&!seen.has(h.id)){seen.add(h.id);hotels.push(h);}}
  return {hotels,hasMore:raw.length===HOTEL_PAGE_SIZE,received:raw.length,place:{latitude:coord(p.place?.location?.latitude,90),longitude:coord(p.place?.location?.longitude,180)}};
 }
-export async function cataloguePage(s:Stay,offset=0):Promise<CataloguePage>{
+export async function cataloguePage(s:Stay,offset=0,filters:Record<string,string>={}):Promise<CataloguePage>{
  if(s.hotelId){const p=await request('/data/hotel',{hotelId:s.hotelId,language:s.locale});const h=normalize(p.data);if(!h||h.id!==s.hotelId)throw Error('identity');return {hotels:[h],hasMore:false,received:1};}
- return listHotels(s,offset,{placeId:s.placeId,...(s.kind==='hotel'?{hotelName:s.name.split(',')[0].trim().slice(0,120)}:{})});
+ return listHotels(s,offset,{placeId:s.placeId,...(s.kind==='hotel'?{hotelName:s.name.split(',')[0].trim().slice(0,120)}:{}),...filters});
 }
 /** Selected hotel remains visible even when rates are unavailable. Alternatives are separate supplier catalogue results. */
-export async function hotelSearchPage(s:Stay,offset=0):Promise<CataloguePage&{selectedId:string;areaError:boolean}>{
- if(s.mapArea){const a=s.mapArea;return {...await listHotels(s,offset,{latitude:String(a.lat),longitude:String(a.lng),radius:String(a.radius)}),selectedId:'',areaError:false};}
- if(!s.hotelId&&s.kind!=='hotel')return {...await cataloguePage(s,offset),selectedId:'',areaError:false};
+export async function hotelSearchPage(s:Stay,offset=0,filters:Record<string,string>={}):Promise<CataloguePage&{selectedId:string;areaError:boolean}>{
+ if(s.mapArea){const a=s.mapArea;return {...await listHotels(s,offset,{latitude:String(a.lat),longitude:String(a.lng),radius:String(a.radius),...filters}),selectedId:'',areaError:false};}
+ if(!s.hotelId&&s.kind!=='hotel')return {...await cataloguePage(s,offset,filters),selectedId:'',areaError:false};
  const match=await cataloguePage(s,0);
  const selected=s.hotelId?match.hotels[0]:exactHotel(match.hotels,s.name);
  const selectedCoordinates=selected&&selected.latitude!==null&&selected.longitude!==null&&!(selected.latitude===0&&selected.longitude===0);
@@ -80,14 +91,16 @@ export async function hotelSearchPage(s:Stay,offset=0):Promise<CataloguePage&{se
  if(latitude!==null&&longitude!==null)criteria={latitude:String(latitude),longitude:String(longitude),radius:'5000'};
  else if(selected?.city&&/^[A-Za-z]{2}$/.test(selected.country))criteria={cityName:selected.city,countryCode:selected.country.toUpperCase()};
  else if(s.placeId)criteria={placeId:s.placeId};
- if(!criteria)return {...match,selectedId:selected?.id||'',areaError:false};
+ const filtered=Object.keys(filters).length>0;
+ if(!criteria)return filtered?{hotels:[],hasMore:false,received:0,selectedId:'',areaError:false}:{...match,selectedId:selected?.id||'',areaError:false};
  try{
-  const nearby=await listHotels(s,offset,criteria);
+  const nearby=await listHotels(s,offset,{...criteria,...filters});
+  if(filtered)return {...nearby,selectedId:nearby.hotels.some(h=>h.id===selected?.id)?selected!.id:'',areaError:false};
   // Uncertain identities stay as explicit suggestions, not as a fabricated exact match.
   const exact=selected||(offset===0?exactHotel(nearby.hotels,s.name):null);
   const hotels=exact?[exact,...nearby.hotels.filter(h=>h.id!==exact.id)]:offset===0&&!nearby.hotels.length?match.hotels:nearby.hotels;
   return {...nearby,hotels,selectedId:exact?.id||'',areaError:false};
- }catch{return {...match,selectedId:selected?.id||'',areaError:true};}
+ }catch{return filtered?{hotels:[],hasMore:false,received:0,selectedId:'',areaError:true}:{...match,selectedId:selected?.id||'',areaError:true};}
 }
 export async function catalogue(s:Stay):Promise<Hotel[]>{return (await cataloguePage(s)).hotels;}
 export function exactHotel(hotels:Hotel[],name:string) {
@@ -96,12 +109,12 @@ export function exactHotel(hotels:Hotel[],name:string) {
  const n=canonical(name.split(',')[0]);if(!n)return null;const matches=hotels.filter(h=>canonical(h.name)===n);
  return matches.length===1?matches[0]:null;
 }
-export async function rates(s:Stay,ids:string[],nationality:string,detail:boolean,listingDepth=8):Promise<Map<string,Offer[]>> {
+export async function rates(s:Stay,ids:string[],nationality:string,detail:boolean,listingDepth=8,filters:RateSupplierFilters={}):Promise<Map<string,Offer[]>> {
  const out=new Map<string,Offer[]>();
  if(!ids.length)return out;
  ids=[...new Set(ids)];
  if(ids.length>HOTEL_PAGE_SIZE+1||ids.some(id=>!validHotelId(id))||!(/^[A-Z]{2}$/.test(nationality)))throw Error('rate-input');
- const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms.map(r=>({adults:r.adults,...(r.children.length?{children:r.children}:{})})),roomMapping:detail,maxRatesPerHotel:detail?40:Math.min(30,Math.max(5,listingDepth)),timeout:10,includeHotelData:false});
+ const p=await request('/hotels/rates',{}, {hotelIds:ids,checkin:s.checkin,checkout:s.checkout,currency:s.currency,guestNationality:nationality,occupancies:s.rooms.map(r=>({adults:r.adults,...(r.children.length?{children:r.children}:{})})),roomMapping:detail,maxRatesPerHotel:detail?40:Math.min(30,Math.max(5,listingDepth)),timeout:10,includeHotelData:false,...filters});
  const stats={hotels:0,raw:0,invalid:0,restricted:0,priceFloor:0,accepted:0,withPublicFloor:0,withoutPublicFloor:0,missingCurrency:0,duplicate:0,referenceDisplayed:0,floorGapUnder5Pct:0,floorGap5To20Pct:0,floorGapOver20Pct:0};
  if(!Array.isArray(p.data)){if(String(p.error?.code)==='2001')return out;throw Error('supplier');}
  for(const h of p.data) {
