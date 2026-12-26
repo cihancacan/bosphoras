@@ -1,0 +1,34 @@
+import {NextRequest,NextResponse} from 'next/server';
+import {hotelEnginePreviewEnabled} from '@/lib/travel/hotelEnginePreviewGuard';
+import {parseStay,validHotelId} from '@/lib/travel/hotelEngineStay';
+import {hotelSearchPage,rates,HOTEL_PAGE_SIZE,type Offer} from '@/lib/travel/hotelEngineSupplier';
+import {listingHotel,listingRate,nextCatalogueOffset,type ListingRates} from '@/lib/travel/hotelEngineListing';
+export const dynamic='force-dynamic';
+export const maxDuration=60;
+const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
+export async function GET(req:NextRequest){
+ if(!hotelEnginePreviewEnabled())return reply({error:'not-found'},404);
+ const q=req.nextUrl.searchParams,s=parseStay(q),nationality=q.get('nationality')||'';
+ if(!s||!/^[A-Z]{2}$/.test(nationality))return reply({error:'invalid-search'},400);
+ try{
+  if(q.get('mode')==='rates'){
+   const ids=[...new Set((q.get('ids')||'').split(',').filter(Boolean))];
+   if(!ids.length||ids.length>HOTEL_PAGE_SIZE+1||ids.some(id=>!validHotelId(id)))return reply({error:'invalid-ids'},400);
+   const result=new Map<string,Offer[]>(),failed=new Set<string>();
+   async function lookup(batch:string[]){try{const found=await rates(s!,batch,nationality,false);for(const id of batch){const offers=found.get(id)||[];if(offers.length)result.set(id,offers);failed.delete(id);}}catch{for(const id of batch)failed.add(id);}}
+   // Smaller independent requests avoid losing a full page when one supplier is slow.
+   await Promise.all(Array.from({length:Math.ceil(ids.length/20)},(_,i)=>lookup(ids.slice(i*20,i*20+20))));
+   const missing=ids.filter(id=>!result.has(id));
+   // One recovery attempt, with at most five parallel small supplier requests.
+   await Promise.all(Array.from({length:Math.ceil(missing.length/10)},(_,i)=>lookup(missing.slice(i*10,i*10+10))));
+   const output:ListingRates={};
+   for(const id of ids)output[id]=(result.get(id)||[]).map(o=>listingRate(o));
+   return reply({rates:output,failed:[...failed]});
+  }
+  const offset=Number(q.get('offset')||'0');
+  if(!Number.isSafeInteger(offset)||offset<0||offset%HOTEL_PAGE_SIZE!==0)return reply({error:'invalid-offset'},400);
+  const result=await hotelSearchPage(s,offset);
+  if(result.areaError)return reply({error:'supplier-area'},503);
+  return reply({hotels:result.hotels.map(listingHotel),nextOffset:nextCatalogueOffset(offset,result.received,result.hasMore)});
+ }catch{return reply({error:'supplier'},503);}
+}

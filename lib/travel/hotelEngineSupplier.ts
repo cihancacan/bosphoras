@@ -1,3 +1,4 @@
+import {uniqueHotelPhotos} from './hotelEngineContent';
 import { hotelScore } from './hotelEngineScores';
 import { displayHotelPrice } from './hotelEnginePrice';
 import type { Stay } from './hotelEngineStay';
@@ -15,11 +16,11 @@ export function photo(v:unknown):string|null {
 function coord(v:unknown,max:number):number|null{return typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=max?v:null;}
 function normalize(row:Obj):Hotel|null {
  if(!row||!validHotelId(str(row.id||row.hotelId))||!str(row.name))return null;
- const photos=[photo(row.main_photo),photo(row.mainPhoto),photo(row.thumbnail),...arr(row.hotelImages||row.images).map(v=>photo(typeof v==='string'?v:v?.url||v?.imageUrl||v?.image||v?.failoverPhoto))].filter((v):v is string=>!!v);
+ const photos=[photo(row.main_photo),photo(row.mainPhoto),...arr(row.hotelImages||row.images).map(v=>photo(typeof v==='string'?v:v?.url||v?.imageUrl||v?.image||v?.failoverPhoto))].filter((v):v is string=>!!v);
  const amenities=[...new Set(arr(row.hotelFacilities||row.facilities||row.amenities).map(a=>str(typeof a==='string'?a:a?.name||a?.facilityName)).filter(Boolean))].slice(0,48);
  const reviewCount=typeof row.reviewCount==='number'&&Number.isInteger(row.reviewCount)&&row.reviewCount>=0?row.reviewCount:typeof row.reviewsCount==='number'&&Number.isInteger(row.reviewsCount)&&row.reviewsCount>=0?row.reviewsCount:null;
  const latitude=coord(row.latitude??row.location?.latitude,90),longitude=coord(row.longitude??row.location?.longitude,180);
- return {latitude,longitude,amenities,reviewCount,id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:hotelScore(row.stars,5)??hotelScore(row.starRating,5),rating:hotelScore(row.rating,10),photos:[...new Set(photos)].slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
+ return {latitude,longitude,amenities,reviewCount,id:str(row.id||row.hotelId),name:str(row.name),address:str(row.address),city:str(row.city),country:str(row.country||row.countryCode),stars:hotelScore(row.stars,5)??hotelScore(row.starRating,5),rating:hotelScore(row.rating,10),photos:uniqueHotelPhotos(photos.length?photos:[photo(row.thumbnail)].filter((v):v is string=>!!v)).slice(0,20),rooms:arr(row.rooms),description:str(row.hotelDescription||row.description)};
 }
 // In-flight deduplication only: never cache completed prices, offer IDs or availability.
 const inFlight=new Map<string,Promise<Obj>>();
@@ -53,12 +54,12 @@ async function request(path:string,params:Record<string,string>,body?:Obj):Promi
 export const HOTEL_PAGE_SIZE=40;
 export type CataloguePage={hotels:Hotel[];hasMore:boolean;received:number;place?:{latitude:number|null;longitude:number|null}};
 async function listHotels(s:Stay,offset:number,criteria:Record<string,string>):Promise<CataloguePage>{
- if(!Number.isSafeInteger(offset)||offset<0||offset>100000||offset%HOTEL_PAGE_SIZE!==0)throw Error('offset');
+ if(!Number.isSafeInteger(offset)||offset<0||offset%HOTEL_PAGE_SIZE!==0)throw Error('offset');
  const p=await request('/data/hotels',{...criteria,language:s.locale,limit:String(HOTEL_PAGE_SIZE),offset:String(offset)});
  if(!Array.isArray(p.data))throw Error('supplier');
  const raw=p.data.slice(0,HOTEL_PAGE_SIZE),hotels:Hotel[]=[],seen=new Set<string>();
  for(const row of raw){const h=normalize(row);if(h&&!seen.has(h.id)){seen.add(h.id);hotels.push(h);}}
- return {hotels,hasMore:raw.length===HOTEL_PAGE_SIZE&&offset<100000,received:raw.length,place:{latitude:coord(p.place?.location?.latitude,90),longitude:coord(p.place?.location?.longitude,180)}};
+ return {hotels,hasMore:raw.length===HOTEL_PAGE_SIZE,received:raw.length,place:{latitude:coord(p.place?.location?.latitude,90),longitude:coord(p.place?.location?.longitude,180)}};
 }
 export async function cataloguePage(s:Stay,offset=0):Promise<CataloguePage>{
  if(s.hotelId){const p=await request('/data/hotel',{hotelId:s.hotelId,language:s.locale});const h=normalize(p.data);if(!h||h.id!==s.hotelId)throw Error('identity');return {hotels:[h],hasMore:false,received:1};}

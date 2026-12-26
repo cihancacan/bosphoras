@@ -88,3 +88,22 @@ test('all ten hotel UI languages have complete localized strings',()=>{
 test('pinch zoom preserves the geography beneath its screen anchor',()=>{const view={lat:41.05,lng:29,zoom:12},size={width:900,height:700},point={lat:41.08,lng:29.04};const anchor=mapScreenPoint(point,view,size);const zoomed=zoomMapAt(view,14,anchor,size);const after=mapScreenPoint(point,zoomed,size);assert.ok(Math.abs(after.x-anchor.x)<1e-6);assert.ok(Math.abs(after.y-anchor.y)<1e-6);assert.equal(zoomed.zoom,14);});
 
 test('raster fallback scales tiles continuously at fractional pinch zoom',()=>{const size={width:900,height:700},v={lat:41.05,lng:29,zoom:13.5};const tiles=scaledMapTiles(v,size);assert.ok(tiles.length>0);assert.ok(tiles.every(t=>Number.isInteger(t.zoom)&&t.zoom===13&&Math.abs(t.length-256*Math.sqrt(2))<1e-8));assert.ok(tiles.some(t=>t.left<=450&&t.left+t.length>=450&&t.top<=350&&t.top+t.length>=350));});
+
+const {hotelDescriptionText,uniqueHotelPhotos}=require('../lib/travel/hotelEngineContent.ts');
+test('supplier descriptions are readable safe text and resized duplicates collapse',()=>{
+ assert.equal(hotelDescriptionText('<p>Welcome &amp; enjoy.</p><p>Pool<br/>Spa</p><script>alert(1)</script>'),'Welcome & enjoy.\n\nPool\nSpa');
+ assert.equal(hotelDescriptionText('&lt;p&gt;Hôtel &amp;nbsp; élégant&lt;/p&gt;'),'Hôtel élégant');
+ assert.deepEqual(uniqueHotelPhotos(['https://example.test/photo.jpg?w=100','https://example.test/photo.jpg?w=1000','https://example.test/other.jpg']),['https://example.test/photo.jpg?w=100','https://example.test/other.jpg']);
+});
+const {listingRate,mergeListingHotels,nextCatalogueOffset}=require('../lib/travel/hotelEngineListing.ts');
+test('map pagination accumulates every distinct hotel until the supplier is exhausted',()=>{
+ let hotels=[];for(let offset=0;offset<400;offset+=40){hotels=mergeListingHotels(hotels,Array.from({length:40},(_,i)=>({id:'lp'+(offset+i)})));assert.equal(nextCatalogueOffset(offset,40,true),offset+40);}
+ assert.equal(hotels.length,400);assert.equal(mergeListingHotels(hotels,[{id:'lp0'},{id:'lp400'}]).length,401);
+ assert.equal(nextCatalogueOffset(400,0,false),null);assert.equal(nextCatalogueOffset(400,12,false),null);assert.equal(nextCatalogueOffset(100000,40,true),100040);
+});
+test('listing rates never invent total or club price when fees are incomplete',()=>{
+ const offer={id:'o',roomNames:['Room'],board:['Breakfast'],boardCodes:['BI'],paymentTypes:['NUITEE_PAY'],mappedIds:['1'],amount:100,referenceOnly:false,currency:'EUR',feesKnown:true,fees:[{amount:20,currency:'EUR',description:'tax'}],cancellation:[{tag:'RFN',policies:[]}]};
+ assert.deepEqual(listingRate(offer,108,false),{amount:120,price:120,board:'BI',boardName:'Breakfast',payments:['NUITEE_PAY'],refundable:true,nonRefundable:false,verified:true,reference:false,feesUnknown:false,clubAmount:108,clubIndicative:false});
+ const partial=listingRate({...offer,feesKnown:false},90,true);assert.equal(partial.price,null);assert.equal(partial.amount,100);assert.equal(partial.clubAmount,null);assert.equal(partial.feesUnknown,true);
+ const reference=listingRate({...offer,referenceOnly:true},90);assert.equal(reference.reference,true);assert.equal(reference.clubAmount,null);assert.equal(reference.board,'');
+});

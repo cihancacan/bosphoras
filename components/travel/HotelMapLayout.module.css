@@ -30,3 +30,26 @@
 /* Neutralize the busy raster palette while keeping streets, water and labels legible. */
 .rasterTile {position:absolute; pointer-events:none; max-width:none; filter:saturate(.68) contrast(.94) brightness(1.045);}
 .selectedPanel {max-height:50%;}
+
+.mapControl {width:42px;height:42px;display:grid;place-items:center;border:1px solid #e2e9ed;border-radius:12px;background:white;color:#24424f;box-shadow:0 3px 12px #18334122;transition:background .15s,color .15s;}
+.mapControl:hover {background:#fff1f6;color:#bf0d51;}
+.mapControl:disabled {opacity:.45;cursor:default;}
+.selectedPanel {padding:10px;border-radius:18px;border-color:#e3ebef;box-shadow:0 8px 28px #18334132;max-height:52%;}
+.selectedClose {position:sticky;top:0;z-index:3;width:32px;height:32px;float:inline-end;border:1px solid #e2e8ed;color:#183341;background:#f7f9fa;padding:0;}
+.selectedClose:hover {color:#bf0d51;background:#fff0f5;}
+.selectedCard {gap:11px;align-items:stretch;}
+.cardPhoto {border-radius:12px;min-height:150px;height:100%;align-self:stretch;overflow:hidden;}
+.selectedInfo {gap:5px;align-items:stretch;padding-block:2px;}
+.selectedInfo h3 {font-size:15px;font-weight:750;line-height:1.25;letter-spacing:-.02em;padding-inline-end:3px;margin:0;}
+.address {display:flex;align-items:flex-start;gap:5px;font-size:11px;color:#64748b;line-height:1.32;}
+.address svg {flex-shrink:0;}
+.amenities {display:flex;flex-wrap:wrap;gap:4px 8px;color:#64748b;font-size:10px;}
+.amenities span {display:flex;align-items:center;gap:4px;}
+.cardPrice {border-top:1px solid #e8edf0;padding-top:6px;}
+.hotelLink {min-height:39px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;background:#bf0d51;color:white!important;font-size:12px;font-weight:700;padding:7px 10px;text-decoration:none;}
+.hotelLink:hover {background:#a00b43;}
+.priceMarker {border-color:#bdcbd1;font-weight:750;box-shadow:0 3px 10px #18334129;border-radius:20px;font-size:12px;transition:background-color .15s,color .15s;}
+.priceMarker::after {border-color:#bdcbd1;}
+.legend {display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 9px;padding:7px 12px;font-weight:500;line-height:1.35;border-top:1px solid #e6ecee;}
+.loadStatus {display:inline-flex;align-items:center;gap:5px;color:#a20d45;font-weight:650;font-size:11px;}
+@media(max-width:767px){.fullMap .selectedPanel{max-height:55%;bottom:20px}.selectedCard {grid-template-columns:minmax(94px,33%) minmax(0,1fr);gap:10px;}.selectedInfo h3{font-size:14px;}.cardPhoto {min-height:140px;}.legend{font-size:10px;}}
