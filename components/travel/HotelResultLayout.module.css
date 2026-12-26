@@ -54,3 +54,40 @@
  .resultCard { padding: 8px; gap: 8px; grid-template-columns: minmax(75px, 31%) minmax(0, 1fr); }
  .resultCard > :first-child { min-height: 130px; }
 }
+
+/* Immersive map mode: the search state stays mounted, with independently scrolling panes. */
+.mapFullscreen {position:fixed; inset:0; z-index:10000; width:100%; height:100dvh; max-height:100dvh; padding:0; margin:0; background:#fff; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); gap:0; align-items:stretch; overflow:hidden;}
+.mapHeader {display:flex; align-items:center; gap:12px; min-width:0; min-height:62px; padding:8px 14px; border-bottom:1px solid #dce6e9; background:#fff;}
+.mapClose {display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; color:#183341; border:1px solid #dce6e9; border-radius:50%; background:white;}
+.mapTitle {font-size:17px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1;}
+.desktopFilterToggle {display:none; min-height:44px; align-items:center; justify-content:center; gap:8px; border:1px solid #cbd8dc; border-radius:22px; background:white; color:#183341; font-weight:650; font-size:13px; padding:8px 14px; white-space:nowrap;}
+.desktopFilterToggle[aria-expanded="false"] {border-color:#bf0d51;color:#bf0d51;}
+.mapFullscreen .sidebar {position:relative; top:auto; min-width:0; min-height:0; max-height:none; height:auto; background:white; z-index:30; padding:0 10px;}
+.mapFullscreen .mobileControls {padding:7px 0; scrollbar-width:none;}
+.mapFullscreen .filterPanelOpen {position:absolute; z-index:40; inset-inline:8px; top:100%; max-height:min(65dvh,530px); overflow:auto; overscroll-behavior:contain; box-shadow:0 8px 24px #18334130;}
+.mapFullscreen .results {display:grid; min-height:0; min-width:0; grid-template-rows:minmax(0,1fr); height:100%; overflow:hidden; padding:0;}
+.mapFullscreen .resultToolbar,.mapFullscreen .results>p {display:none;}
+.mapFullscreen .resultColumns {display:grid; min-height:0; height:100%; grid-template-columns:minmax(0,1fr); gap:0; align-items:stretch;}
+.mapFullscreen .resultList {display:none;}
+.mapFullscreen .mapPane {position:relative; top:auto; height:100%; min-height:0; overflow:hidden;}
+@media(min-width:1024px){
+ .mapFullscreen {grid-template-columns:minmax(230px,17%) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);}
+ .mapFullscreen.filtersHidden {grid-template-columns:minmax(0,1fr);}
+ .mapFullscreen.filtersHidden .sidebar {display:none;}
+ .mapHeader {grid-column:1/-1; padding:9px 18px;}
+ .mapClose {order:3; margin-inline-start:10px;}
+ .desktopFilterToggle {display:inline-flex;}
+ .mapFullscreen .sidebar {display:flex; position:relative; height:100%; padding:8px 0 10px 12px; border-inline-end:1px solid #dce6e9;}
+ .mapFullscreen .filterPanel {border:0; border-radius:0; padding:10px 12px; max-height:none; overflow:auto; overscroll-behavior:contain; flex:1; min-height:0;}
+ .mapFullscreen .filterPanelOpen {position:static; box-shadow:none;}
+ .mapFullscreen .results {grid-template-rows:auto minmax(0,1fr);}
+ .mapFullscreen .resultToolbar {display:flex; padding:8px 12px; border-bottom:1px solid #dce6e9; min-height:56px;}
+ .mapFullscreen .resultColumns {grid-template-columns:minmax(0,43%) minmax(0,57%);}
+ .mapFullscreen.filtersHidden .resultColumns {grid-template-columns:minmax(0,40%) minmax(0,60%);}
+ .mapFullscreen .resultList {display:flex; flex-direction:column; position:relative; min-height:0; max-height:100%; overflow-y:auto; overscroll-behavior-y:contain; padding:12px; background:#f5f7f8; border-inline-end:1px solid #dce6e9; scrollbar-width:thin; scrollbar-gutter:stable;}
+ .mapFullscreen .resultList>div {flex:none;}
+ .mapFullscreen .resultCard {grid-template-columns:minmax(90px,35%) minmax(0,1fr); gap:10px;}
+ .mapFullscreen .resultCard > :first-child {grid-row:1/span 2; min-height:140px; height:100%; aspect-ratio:auto;}
+ .mapFullscreen .resultPrice {grid-column:2; text-align:start; padding:8px 0 0; border-inline-start:0; border-top:1px solid #dce6e9;}
+ .mapFullscreen .mapPane {height:100%; align-self:stretch;}
+}
