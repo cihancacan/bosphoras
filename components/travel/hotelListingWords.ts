@@ -1,6 +1,6 @@
 import type {TravelLocale} from '@/lib/travel/i18n';
 export const listingStatusWords:Record<TravelLocale,readonly string[]>={
- fr:['hôtels','Chargement des autres hôtels…','Recherche des tarifs…','Certains hôtels n’ont pas pu être chargés.','Prix public','Prix Club','par nuit','Voir les chambres','Vérifier le tarif','Tarif indisponible pour ce séjour','Tarif à confirmer','Total du séjour'],
+ fr:['hôtels','Chargement des autres hôtels…','Recherche des tarifs…','Certains hôtels n’ont pas pu être chargés.','Prix public','Prix Club','par nuit','Voir les chambres','Vérifier le tarif','Aucun tarif public reçu pour ce séjour','Tarif à confirmer','Total du séjour'],
  en:['hotels','Loading more hotels…','Checking rates…','Some hotels could not be loaded.','Public price','Club price','per night','View rooms','Check rate','No rate returned for this stay','Rate to be confirmed','Stay total'],
  tr:['otel','Diğer oteller yükleniyor…','Fiyatlar aranıyor…','Bazı oteller yüklenemedi.','Genel fiyat','Kulüp fiyatı','gecelik','Odaları gör','Fiyatı kontrol et','Bu konaklama için fiyat bulunamadı','Fiyatı doğrulayın','Konaklama toplamı'],
  de:['Hotels','Weitere Hotels werden geladen…','Preise werden gesucht…','Einige Hotels konnten nicht geladen werden.','Öffentlicher Preis','Club-Preis','pro Nacht','Zimmer ansehen','Preis prüfen','Kein Preis für diesen Aufenthalt','Preis zu bestätigen','Gesamtpreis'],
