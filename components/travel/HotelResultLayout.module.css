@@ -193,3 +193,25 @@
 .facetMore {display:inline-flex;align-items:center;gap:6px;min-height:36px;color:#a20d45;font-size:12px;font-weight:700;}
 .facetMore:hover {text-decoration:underline;}
 @media(max-width:1023px){.filterPanelOpen:not(.mapFullscreen .filterPanelOpen){max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;}.filterBody{gap:13px;}}
+
+/* Keep the centre column useful: facts reflect the displayed rate, with no duplicate conditions beside the price. */
+.resultCard.pinnedCard {border:1.5px solid #bf0d51;background:#fff6f9;box-shadow:0 3px 16px #bf0d5110;}
+.resultCard.pinnedCard:hover,.resultCard.pinnedCard.highlighted {border-color:#bf0d51;box-shadow:0 0 0 1px #bf0d51,0 6px 18px #bf0d5116;}
+.pinnedCard .exact {background:#bf0d51;color:#fff;padding:4px 9px;border-radius:6px;}
+.pinnedCard .resultPrice {border-color:#efd3de;}
+.ratingSummary {display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;min-width:0;}
+.ratingSummary:empty {display:none;}
+.ratingRemark {font-size:12px;font-weight:750;line-height:1.3;color:#17604d;}
+.offerHighlights {display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0;margin-top:2px;padding:9px 0 2px;border-top:1px solid #e4eaed;}
+.pinnedCard .offerHighlights {border-color:#efd3de;}
+.offerTitle {font-size:10px;font-weight:700;line-height:1.3;color:#64748b;margin:0;}
+.offerFact {display:flex;align-items:flex-start;gap:7px;color:#304b58;font-size:12px;font-weight:600;line-height:1.35;min-width:0;max-width:100%;}
+.offerFact>svg {flex:none;margin-top:0px;stroke-width:1.8;color:#607d8b;}
+.offerFact>span {min-width:0;overflow-wrap:anywhere;}
+.offerFact[data-tone=positive] {color:#176444;}
+.offerFact[data-tone=positive]>svg {color:#1a775a;}
+.offerFact[data-tone=restricted] {color:#6b4855;}
+.offerFact[data-tone=restricted]>svg {color:#976475;}
+.resultCard[data-compact] .offerHighlights {padding-top:6px;gap:4px;}
+.resultCard[data-compact] .offerFact {font-size:11px;}
+@media(max-width:480px){.offerHighlights{gap:4px;padding-top:7px}.offerFact{font-size:11px;gap:5px}.offerFact>svg{width:14px;height:14px}.ratingRemark{font-size:11px}}

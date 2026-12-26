@@ -13,10 +13,11 @@ import {hotelTermsWords} from './hotelTermsWords';
 import {hotelSelectionWords} from './hotelSelectionWords';
 import {hotelDistanceWords} from './hotelDistanceWords';
 import {boardLabel} from './hotelOfferWords';
-import {MapPin,ArrowRight,LoaderCircle,RefreshCw,Utensils,ShieldCheck,Info,ChevronRight} from 'lucide-react';
+import {MapPin,LoaderCircle,RefreshCw,ShieldCheck,ShieldX,CreditCard,Info,ChevronRight} from 'lucide-react';
+import {hotelCardFacts,hotelCardHeading,hotelRatingRemark} from './hotelCardFacts';
 import styles from './HotelResultLayout.module.css';
 import {listingStatusWords} from './hotelListingWords';
-export function ListingPrice({rate,locale,currency,nights,status,retry}:{rate?:ListingRate;locale:TravelLocale;currency:string;nights:number;status?:string;retry?:()=>void}){
+export function ListingPrice({rate,locale,currency,nights,status,retry,showConditions=true}:{rate?:ListingRate;locale:TravelLocale;currency:string;nights:number;status?:string;retry?:()=>void;showConditions?:boolean}){
  const w=listingStatusWords[locale],terms=hotelTermsWords[locale],ref=hotelReferencePriceWords[locale],ux=hotelUxWords(locale);
  const money=(amount:number)=>new Intl.NumberFormat(locale,{style:'currency',currency}).format(amount);
  if(!rate)return <div className={styles.rateStatus}>{!status||status==='loading'?<><LoaderCircle size={16} className="shrink-0 motion-safe:animate-spin"/>{w[2]}</>:<><Info size={16} className="shrink-0"/><span>{status==='error'?hotelCatalogueWords[locale][2]:w[9]}</span>{retry&&<button type="button" className={styles.retryPrice} onClick={retry} aria-label={w[8]}><RefreshCw size={16}/><span>{w[8]}</span></button>}</>}</div>;
@@ -24,13 +25,13 @@ export function ListingPrice({rate,locale,currency,nights,status,retry}:{rate?:L
   <div className={styles.publicPrice}><span>{rate.reference?ref[0]:w[4]}</span><strong>{rate.reference?'≈ ':''}{money(rate.amount)}</strong><small>{money(rate.amount/nights)} {w[6]}</small></div>
   {rate.clubAmount!==null&&<div className={styles.clubPrice}><span>{w[5]}</span><strong>{money(rate.clubAmount)}</strong><small>{money(rate.clubAmount/nights)} {w[6]}</small>{rate.clubIndicative&&<small>{w[10]}</small>}</div>}
   <small className={styles.priceCondition}>{rate.reference?ref[1]:rate.feesUnknown?terms[4]:w[11]}</small>
-  {!rate.reference&&rate.board&&<span className={styles.condition}><BoardIcon code={rate.board} size={14}/>{boardLabel(locale,rate.board,rate.boardName)}</span>}
-  {!rate.reference&&(rate.refundable||rate.nonRefundable)&&<span className={styles.condition} data-positive={rate.refundable}><ShieldCheck size={14}/>{rate.refundable?terms[0]:terms[1]}</span>}
+  {showConditions&&!rate.reference&&rate.board&&<span className={styles.condition}><BoardIcon code={rate.board} size={14}/>{boardLabel(locale,rate.board,rate.boardName)}</span>}
+  {showConditions&&!rate.reference&&(rate.refundable||rate.nonRefundable)&&<span className={styles.condition} data-positive={rate.refundable}><ShieldCheck size={14}/>{rate.refundable?terms[0]:terms[1]}</span>}
  </div>;
 }
 export function HotelListingCard({item,rate,locale,currency,nights,pinned,compact=false,highlighted=false,retry,notice,clubPanel}:{item:FilterItem;rate?:ListingRate;locale:TravelLocale;currency:string;nights:number;pinned:boolean;compact?:boolean;highlighted?:boolean;retry?:()=>void;notice?:ReactNode;clubPanel?:ReactNode}){
- const w=listingStatusWords[locale];
- return <article data-hotel-result-card data-compact={compact||undefined} className={styles.resultCard+(highlighted?' '+styles.highlighted:'')}>
+ const w=listingStatusWords[locale],remark=hotelRatingRemark(item.rating,locale),facts=hotelCardFacts(rate,locale);
+ return <article data-hotel-result-card data-compact={compact||undefined} data-exact-hotel={pinned||undefined} className={styles.resultCard+(pinned?' '+styles.pinnedCard:'')+(highlighted?' '+styles.highlighted:'')}>
   <HotelPhotoCarousel photos={item.photos} name={item.name} locale={locale} eager={pinned} priority={pinned} className={styles.resultPhoto}/>
   <div className={styles.resultDetails}>
    {pinned&&<span className={styles.exact}>{hotelSelectionWords[locale][0]}</span>}
@@ -38,9 +39,16 @@ export function HotelListingCard({item,rate,locale,currency,nights,pinned,compac
    <HotelStars stars={item.stars} locale={locale}/>
    <p className={styles.address}><MapPin size={15} aria-hidden="true"/><span>{[item.address,item.city].filter(Boolean).join(' · ')}</span></p>
    {item.distance!==null&&<p data-map-distance className="text-xs text-[#64748b]">{new Intl.NumberFormat(locale,{maximumFractionDigits:1,style:'unit',unit:'kilometer'}).format(item.distance)} · {hotelDistanceWords[locale][2]}</p>}
-   <HotelRating rating={item.rating} count={item.reviewCount} locale={locale}/>
-   <div data-map-amenities className={styles.amenities}>{item.amenities.slice(0,3).map(a=><span key={a}><AmenityIcon name={a} size={15}/>{a}</span>)}</div>
+   <div className={styles.ratingSummary}><HotelRating rating={item.rating} count={item.reviewCount} locale={locale}/>{remark&&<span className={styles.ratingRemark}>{remark}</span>}</div>
+   {item.amenities.length>0&&<div data-map-amenities className={styles.amenities}>{item.amenities.slice(0,3).map(a=><span key={a}><AmenityIcon name={a} size={15}/>{a}</span>)}</div>}
+   <div className={styles.offerHighlights} data-hotel-card-facts>
+    <p className={styles.offerTitle}>{hotelCardHeading(locale)}</p>
+    {facts.map(f=><span className={styles.offerFact} data-tone={f.tone} key={f.kind}>
+     {f.kind==='board'?<BoardIcon code={f.code||''} size={16}/>:f.kind==='payment'?<CreditCard size={16} aria-hidden="true"/>:f.kind==='cancellation'?(f.tone==='restricted'?<ShieldX size={16} aria-hidden="true"/>:<ShieldCheck size={16} aria-hidden="true"/>):<Info size={16} aria-hidden="true"/>}
+     <span>{f.text}</span>
+    </span>)}
+   </div>
   </div>
-  <div className={styles.resultPrice}>{notice}<ListingPrice locale={locale} currency={currency} nights={nights} rate={rate} status={item.status} retry={retry}/><HotelNavigationLink locale={locale} kind="hotel" href={item.href} className={styles.roomButton}>{w[7]}<ChevronRight size={17}/></HotelNavigationLink>{clubPanel}</div>
+  <div className={styles.resultPrice}>{notice}<ListingPrice locale={locale} currency={currency} nights={nights} rate={rate} status={item.status} retry={retry} showConditions={false}/><HotelNavigationLink locale={locale} kind="hotel" href={item.href} className={styles.roomButton}>{w[7]}<ChevronRight size={17}/></HotelNavigationLink>{clubPanel}</div>
  </article>;
 }
