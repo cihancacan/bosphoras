@@ -4,17 +4,17 @@ import {boardLabel,paymentLabel} from './hotelOfferWords';
 import {hotelTermsWords} from './hotelTermsWords';
 import {hotelFilterCopy} from './hotelFilterCopy';
 
-const copy:Record<TravelLocale,readonly [string,string,string]> = {
- fr:['Conditions du tarif affiché','Repas et annulation à confirmer','Paiement en ligne'],
- en:['Conditions of this rate','Meals and cancellation to be confirmed','Online payment'],
- tr:['Gösterilen fiyatın koşulları','Yemek ve iptal koşulları doğrulanmalı','Online ödeme'],
- de:['Konditionen dieses Tarifs','Verpflegung und Stornierung zu bestätigen','Online-Zahlung'],
- es:['Condiciones de esta tarifa','Comidas y cancelación por confirmar','Pago en línea'],
- it:['Condizioni di questa tariffa','Pasti e cancellazione da confermare','Pagamento online'],
- pt:['Condições desta tarifa','Refeições e cancelamento a confirmar','Pagamento online'],
- ru:['Условия этого тарифа','Питание и отмена требуют подтверждения','Онлайн-оплата'],
- ar:['شروط السعر المعروض','الوجبات والإلغاء بحاجة إلى تأكيد','الدفع عبر الإنترنت'],
- zh:['当前价格的条件','餐饮和取消条件待确认','在线支付']
+const copy:Record<TravelLocale,readonly [string,string]> = {
+ fr:['Conditions du tarif affiché','Repas et annulation à confirmer'],
+ en:['Conditions of this rate','Meals and cancellation to be confirmed'],
+ tr:['Gösterilen fiyatın koşulları','Yemek ve iptal koşulları doğrulanmalı'],
+ de:['Konditionen dieses Tarifs','Verpflegung und Stornierung zu bestätigen'],
+ es:['Condiciones de esta tarifa','Comidas y cancelación por confirmar'],
+ it:['Condizioni di questa tariffa','Pasti e cancellazione da confermare'],
+ pt:['Condições desta tarifa','Refeições e cancelamento a confirmar'],
+ ru:['Условия этого тарифа','Питание и отмена требуют подтверждения'],
+ ar:['شروط السعر المعروض','الوجبات والإلغاء بحاجة إلى تأكيد'],
+ zh:['当前价格的条件','餐饮和取消条件待确认']
 };
 export function hotelCardHeading(locale:TravelLocale){return copy[locale][0];}
 export function hotelRatingRemark(rating:number|null|undefined,locale:TravelLocale){
@@ -32,7 +32,7 @@ export function hotelCardFacts(rate:ListingRate|undefined,locale:TravelLocale):H
  const terms=hotelTermsWords[locale];
  if(rate.nonRefundable||rate.refundable)facts.push({kind:'cancellation',text:rate.nonRefundable?terms[1]:terms[0],tone:rate.nonRefundable?'restricted':'positive'});
  if(!facts.length)facts.push(unknown);
- const payments=[...new Set(rate.payments)].filter(p=>['PROPERTY_PAY','NUITEE_PAY','CREDIT_CARD_SCHEDULED'].includes(p));
- if(payments.length)facts.push({kind:'payment',text:payments.map(p=>p==='NUITEE_PAY'?copy[locale][2]:paymentLabel(locale,p)).join(' · '),tone:payments.includes('PROPERTY_PAY')||payments.includes('CREDIT_CARD_SCHEDULED')?'positive':'neutral'});
+ const payments=[...new Set(rate.payments)].filter(p=>['PROPERTY_PAY','CREDIT_CARD_SCHEDULED'].includes(p));
+ if(payments.length)facts.push({kind:'payment',text:payments.map(p=>paymentLabel(locale,p)).join(' · '),tone:'positive'});
  return facts;
 }

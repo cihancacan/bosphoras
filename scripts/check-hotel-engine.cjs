@@ -163,7 +163,9 @@ test('result card facts reflect only the displayed offer, never imply free cance
  assert.equal(notes[0].text,'Petit-déjeuner inclus');
  assert.equal(notes[1].text,'Remboursable selon conditions');
  assert.equal(notes[1].tone,'positive');
- assert.equal(notes[2].text,'Sur place · Paiement en ligne');
+ assert.equal(notes[2].text,'Sur place');
+ assert.deepEqual(hotelCardFacts({...rate,payments:['NUITEE_PAY']},'fr').map(n=>n.kind),['board','cancellation']);
+ assert.equal(hotelCardFacts({...rate,payments:['NUITEE_PAY','CREDIT_CARD_SCHEDULED']},'fr').find(n=>n.kind==='payment').text, 'Carte débitée ultérieurement');
  assert.equal(hotelCardFacts({...rate,nonRefundable:true},'fr')[1].text,'Non remboursable');
  assert.deepEqual(hotelCardFacts({...rate,reference:true},'fr').map(n=>n.kind),['unknown']);
  assert.deepEqual(hotelCardFacts(undefined,'fr').map(n=>n.kind),['unknown']);
@@ -174,5 +176,6 @@ test('result card facts reflect only the displayed offer, never imply free cance
  for(const locale of ['fr','en','ru','ar','de','tr','es','pt','it','zh']){
   assert.ok(hotelCardHeading(locale).trim());assert.ok(hotelRatingRemark(9,locale).trim());
   assert.ok(hotelCardFacts(rate,locale).every(f=>f.text.trim()));
+  assert.ok(!hotelCardFacts({...rate,payments:['NUITEE_PAY']},locale).some(f=>f.kind==='payment'));
  }
 });
