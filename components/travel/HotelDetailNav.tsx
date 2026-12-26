@@ -7,7 +7,7 @@ export function HotelDetailNav({label,items}:{label:string;items:{href:string;la
   const nav=ref.current,article=nav?.closest('article'),summary=document.querySelector<HTMLElement>('[data-hotel-stay-summary]');
   if(!nav||!article)return;
   function update(){
-   const sticky=summary&&getComputedStyle(summary).position==='sticky'?summary.offsetHeight:0;
+   const sticky=summary&&getComputedStyle(summary).position==='sticky'?summary.offsetHeight+parseFloat(getComputedStyle(summary).top||'0'):Math.ceil(document.querySelector('[data-travel-chrome=top]')?.getBoundingClientRect().height||66);
    article?.style.setProperty('--detail-top',sticky+'px');article?.style.setProperty('--detail-offset',(sticky+(nav?.offsetHeight||0)+20)+'px');
   }
   update();const observer=new ResizeObserver(update);observer.observe(nav);if(summary)observer.observe(summary);

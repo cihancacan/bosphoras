@@ -5,7 +5,7 @@ import type {ListingRate} from '@/lib/travel/hotelEngineListing';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {HotelNavigationLink} from './HotelSearchProgress';
 import {HotelPhotoCarousel} from './HotelEnginePhotos';
-import {HotelStars,HotelRating,AmenityIcon} from './HotelVisuals';
+import {HotelStars,HotelRating,AmenityIcon,BoardIcon} from './HotelVisuals';
 import {hotelUxWords} from './hotelUxWords';
 import {hotelCatalogueWords} from './hotelCatalogueWords';
 import {hotelReferencePriceWords} from './hotelReferencePriceWords';
@@ -24,7 +24,7 @@ export function ListingPrice({rate,locale,currency,nights,status,retry}:{rate?:L
   <div className={styles.publicPrice}><span>{rate.reference?ref[0]:w[4]}</span><strong>{rate.reference?'≈ ':''}{money(rate.amount)}</strong><small>{money(rate.amount/nights)} {w[6]}</small></div>
   {rate.clubAmount!==null&&<div className={styles.clubPrice}><span>{w[5]}</span><strong>{money(rate.clubAmount)}</strong><small>{money(rate.clubAmount/nights)} {w[6]}</small>{rate.clubIndicative&&<small>{w[10]}</small>}</div>}
   <small className={styles.priceCondition}>{rate.reference?ref[1]:rate.feesUnknown?terms[4]:w[11]}</small>
-  {!rate.reference&&rate.board&&<span className={styles.condition}><Utensils size={14}/>{boardLabel(locale,rate.board,rate.boardName)}</span>}
+  {!rate.reference&&rate.board&&<span className={styles.condition}><BoardIcon code={rate.board} size={14}/>{boardLabel(locale,rate.board,rate.boardName)}</span>}
   {!rate.reference&&(rate.refundable||rate.nonRefundable)&&<span className={styles.condition} data-positive={rate.refundable}><ShieldCheck size={14}/>{rate.refundable?terms[0]:terms[1]}</span>}
  </div>;
 }

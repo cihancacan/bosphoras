@@ -107,3 +107,13 @@ test('listing rates never invent total or club price when fees are incomplete',(
  const partial=listingRate({...offer,feesKnown:false},90,true);assert.equal(partial.price,null);assert.equal(partial.amount,100);assert.equal(partial.clubAmount,null);assert.equal(partial.feesUnknown,true);
  const reference=listingRate({...offer,referenceOnly:true},90);assert.equal(reference.reference,true);assert.equal(reference.clubAmount,null);assert.equal(reference.board,'');
 });
+
+test('viewport limits rendering to 100 ranked hotels, retains selected visible hotel, and changes with zoom',()=>{
+ const {viewportHotels,MAP_VISIBLE_HOTELS}=require('../lib/travel/hotelEngineMap.ts');
+ const window={view:{lat:41.05,lng:29,zoom:13},size:{width:800,height:600}};
+ const hotels=Array.from({length:300},(_,i)=>({id:'lp'+i,latitude:41.05+(i%15)*.001,longitude:29+(i%20)*.001}));
+ hotels.push({id:'outside',latitude:40,longitude:28},{id:'unknown',latitude:null,longitude:null});
+ const visible=viewportHotels(hotels,window,['lp299']);assert.equal(visible.length,MAP_VISIBLE_HOTELS);assert.equal(visible[0].id,'lp299');assert.ok(!visible.some(h=>h.id==='outside'||h.id==='unknown'));
+ const shifted=viewportHotels(hotels,{...window,view:{lat:40,lng:28,zoom:14}});assert.deepEqual(shifted.map(h=>h.id),['outside']);
+ assert.ok(viewportHotels(hotels,{...window,view:{...window.view,zoom:18}}).length<visible.length);
+});

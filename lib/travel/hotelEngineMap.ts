@@ -94,3 +94,15 @@ export function scaledMapTiles(view:MapView,size:MapSize){
  const zoom=Math.floor(view.zoom),scale=2**(view.zoom-zoom);
  return visibleMapTiles({...view,zoom},{width:size.width/scale,height:size.height/scale}).map(t=>({...t,zoom,left:t.left*scale,top:t.top*scale,length:TILE*scale}));
 }
+
+/** Keep the catalogue separate from the small interactive viewport. The input order is the
+ * current search/filter rank; the selected hotel is retained if it is on screen. */
+export const MAP_VISIBLE_HOTELS=100;
+export type HotelMapWindow={view:MapView;size:MapSize};
+export function viewportHotels<T extends {id:string;latitude:number|null;longitude:number|null}>(items:T[],window:HotelMapWindow|null,priority:string[]=[]):T[]{
+ const candidates=items.filter(h=>{if(!hasHotelCoordinates(h.latitude,h.longitude))return false;if(!window)return true;
+ const pt=mapScreenPoint({lat:h.latitude!,lng:h.longitude!},window.view,window.size);
+ return pt.x>=0&&pt.y>=0&&pt.x<=window.size.width&&pt.y<=window.size.height;
+ });
+ const ids=new Set(priority.filter(Boolean));return [...candidates.filter(h=>ids.has(h.id)),...candidates.filter(h=>!ids.has(h.id))].slice(0,MAP_VISIBLE_HOTELS);
+}

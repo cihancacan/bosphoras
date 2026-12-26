@@ -20,3 +20,8 @@ export function AmenityIcon({name,size=17}:{name:string;size?:number}){
 export function HotelSelect({className='',children,...props}:SelectHTMLAttributes<HTMLSelectElement>){
  return <span className="relative block min-w-0"><select {...props} className={className+' appearance-none !pe-9'}>{children}</select><ChevronDown size={16} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-[#64748b]" aria-hidden="true"/></span>;
 }
+
+export function BoardIcon({code,size=16,className=''}:{code:string;size?:number;className?:string}){
+ const Icon=code==='RO'?BedDouble:code==='BI'?Coffee:code==='AI'?Wine:Utensils;
+ return <Icon size={size} strokeWidth={1.8} className={'shrink-0 '+className} aria-hidden="true"/>;
+}

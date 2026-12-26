@@ -173,3 +173,11 @@
 @media (min-width:1024px){.mapFullscreen .filterPanel {padding:14px 12px;box-shadow:none;border-radius:0;}.mapFullscreen .resultDetails h2 {font-size:15px;}.mapFullscreen .resultDetails {gap:5px;}.mapFullscreen .resultCard {padding:10px;}.mapFullscreen .resultPrice {gap:6px;}.mapFullscreen .resultPhoto {height:100%;max-height:none;align-self:stretch;}.mapFullscreen .publicPrice>strong {font-size:17px;}.mapFullscreen .clubPrice>strong {font-size:19px;}}
 @media(max-width:480px){.publicPrice,.clubPrice {grid-template-columns:minmax(0,1fr);}.publicPrice>strong,.clubPrice>strong,.publicPrice>small,.clubPrice>small {text-align:start;}.resultDetails {gap:4px;}.hotelName h2 {font-size:15px;}.resultPrice {gap:6px;}.sortControl {padding-inline:9px;}.sortSelect {font-size:12px;}.mapClose {width:40px;height:40px;flex-basis:40px;}}
 @media(prefers-reduced-motion:reduce){.layout * {transition:none!important;}}
+
+.layout {--hotel-header-height:66px;--hotel-mobile-nav-height:calc(62px + max(env(safe-area-inset-bottom),5px));}
+.mapFullscreen {inset-block-start:var(--hotel-header-height);inset-block-end:var(--hotel-mobile-nav-height);height:auto;max-height:none;z-index:40;}
+.mobileMapButton {bottom:calc(var(--hotel-mobile-nav-height) + 12px);}
+.resultPhoto {position:relative;isolation:isolate;width:100%;min-width:0;overflow:hidden;}
+.resultPhoto>div:first-child {position:absolute;inset:0;height:100%;min-height:0;width:100%;}
+@media(min-width:768px){.layout{--hotel-header-height:74px;}}
+@media(min-width:1024px){.mapFullscreen{inset-block-end:0;}.mapFullscreen .resultCard > :first-child{height:180px;max-height:210px;min-height:0;align-self:start;}}
