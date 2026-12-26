@@ -16,3 +16,11 @@ export function visibleClubAmount(publicAmount:number|null,currency:string,quote
 export function clubUiFixtureEnabled(env:Record<string,string|undefined>){
  return env.VERCEL_ENV==='preview'&&env.VERCEL_GIT_COMMIT_REF==='preview-club-ux-20261225'&&env.HOTEL_ENGINE_PREVIEW_DISABLED!=='true';
 }
+
+/** Indicative Club target from the unmodified API retail price; not a bookable quote. */
+export function clubTargetAmount(amount:number,currency:string):number|null{
+ if(!Number.isFinite(amount)||amount<=0||! /^[A-Z]{3}$/.test(currency))return null;
+ const digits=new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits??2;
+ const scale=10**digits;const minor=Math.round(amount*scale);if(!Number.isSafeInteger(minor)||minor<=0)return null;
+ const target=Math.round(minor*0.9);return target>0&&target<minor?target/scale:null;
+}

@@ -5,14 +5,14 @@ import {HotelPriceBlock} from '@/components/travel/HotelPriceBlock';
 import {HotelResultCard} from '@/components/travel/HotelResultFilters';
 import {HotelResultsMap} from '@/components/travel/HotelResultsMap';
 import {HotelOfferComparison} from '@/components/travel/HotelOfferComparison';
-import {visibleClubAmount} from '@/lib/travel/clubPriceDisplay';
+import {visibleClubAmount,clubTargetAmount} from '@/lib/travel/clubPriceDisplay';
 import {clubTravelWords} from '@/components/travel/clubTravelWords';
 import type {TravelLocale} from '@/lib/travel/i18n';
 
 const hotels=[
- {id:'fixture-a',name:'Hôtel du Bosphore',area:'Karaköy',rating:9.2,lat:41.024,lng:28.979,price:580,club:530},
- {id:'fixture-b',name:'Maison de Galata',area:'Galata',rating:8.8,lat:41.029,lng:28.973,price:420,club:385},
- {id:'fixture-c',name:'Terrasse de Pera',area:'Beyoğlu',rating:9.1,lat:41.035,lng:28.976,price:690,club:640},
+ {id:'fixture-a',name:'Hôtel du Bosphore',area:'Karaköy',rating:9.2,lat:41.024,lng:28.979,price:580},
+ {id:'fixture-b',name:'Maison de Galata',area:'Galata',rating:8.8,lat:41.029,lng:28.973,price:420},
+ {id:'fixture-c',name:'Terrasse de Pera',area:'Beyoğlu',rating:9.1,lat:41.035,lng:28.976,price:690},
 ];
 type Hotel=typeof hotels[number];
 const primary='min-h-11 rounded-lg bg-[#BF0D51] px-4 py-2.5 text-sm font-semibold text-white';
@@ -30,7 +30,7 @@ export default function ClubHotelPreview(){
  const english=locale!=='fr';
  const w=clubTravelWords[locale];
  function openClub(h:Hotel){previousFocus.current=document.activeElement as HTMLElement;setPanelHotel(h);dialog.current?.showModal();}
- const pair=(h:Hotel)=>visibleClubAmount(h.price,'EUR',{amount:h.club,currency:'EUR',sameConditions:true,bookable:true,supplierVerified:true,publicDisplayAllowed:!privateRate,memberDisplayAllowed:true,validUntil:Date.now()+60000},member);
+ const pair=(h:Hotel)=>visibleClubAmount(h.price,'EUR',{amount:clubTargetAmount(h.price,'EUR')??0,currency:'EUR',sameConditions:true,bookable:true,supplierVerified:true,publicDisplayAllowed:!privateRate,memberDisplayAllowed:true,validUntil:Date.now()+60000},member);
  const display=(h:Hotel)=><div className="space-y-2"><p className="text-xs text-[#536575]">{english?'3 nights, taxes included':'3 nuits, taxes incluses'}</p><HotelPriceBlock locale={locale} currency="EUR" publicAmount={h.price} clubAmount={pair(h)}/>{!member&&<button type="button" onClick={()=>openClub(h)} className="min-h-11 w-full text-start text-xs font-semibold text-[#BF0D51]">{w[2]}</button>}</div>;
  const applicable=(h:Hotel)=>member?(pair(h)??h.price):h.price;
  const visible=hotels.filter(h=>!budget||applicable(h)<=Number(budget)).sort((a,b)=>sort==='lowest'?applicable(a)-applicable(b):0);
