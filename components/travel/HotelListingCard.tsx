@@ -36,13 +36,29 @@ export function HotelCardRating({rating,count,locale,belowPhoto=false}:{rating?:
 }
 export function HotelCardOfferNotes({rate,locale,compact=false}:{rate?:ListingRate;locale:TravelLocale;compact?:boolean}){
  const facts=hotelCardFacts(rate,locale);
- return <div className={styles.offerHighlights+(compact?' '+styles.compactOfferHighlights':'')} data-hotel-card-facts>
-  {!compact&&<p className={styles.offerTitle}>{hotelCardHeading(locale)}</p>}
-  {facts.map(f=><span className={styles.offerFact} data-tone={f.tone} key={f.kind}>
-   {f.kind==='board'?<BoardIcon code={f.code||''} size={16}/>:f.kind==='payment'?<CreditCard size={16} aria-hidden="true"/>:f.kind==='cancellation'?(f.tone==='restricted'?<ShieldX size={16} aria-hidden="true"/>:<ShieldCheck size={16} aria-hidden="true"/>):<Info size={16} aria-hidden="true"/>}
-   <span>{f.text}</span>
-  </span>)}
- </div>;
+ const className=compact ? styles.offerHighlights+' '+styles.compactOfferHighlights : styles.offerHighlights;
+ return (
+  <div className={className} data-hotel-card-facts="true">
+   {!compact && <p className={styles.offerTitle}>{hotelCardHeading(locale)}</p>}
+   {facts.map((fact) => {
+    let icon:ReactNode;
+    if(fact.kind === 'board'){
+     icon=<BoardIcon code={fact.code || ''} size={16}/>;
+    }else if(fact.kind === 'payment'){
+     icon=<CreditCard size={16} aria-hidden="true"/>;
+    }else if(fact.kind === 'cancellation'){
+     icon=fact.tone === 'restricted' ? <ShieldX size={16} aria-hidden="true"/> : <ShieldCheck size={16} aria-hidden="true"/>;
+    }else{
+     icon=<Info size={16} aria-hidden="true"/>;
+    }
+    return (
+     <span className={styles.offerFact} data-tone={fact.tone} key={fact.kind}>
+      {icon}<span>{fact.text}</span>
+     </span>
+    );
+   })}
+  </div>
+ );
 }
 export function HotelListingCard({item,rate,locale,currency,nights,pinned,compact=false,highlighted=false,retry,notice,clubPanel}:{item:FilterItem;rate?:ListingRate;locale:TravelLocale;currency:string;nights:number;pinned:boolean;compact?:boolean;highlighted?:boolean;retry?:()=>void;notice?:ReactNode;clubPanel?:ReactNode}){
  const w=listingStatusWords[locale];
