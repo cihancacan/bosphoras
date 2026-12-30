@@ -82,3 +82,17 @@
 @media(max-width:767px){
  .fullMap .selectedPanel {width:min(310px,calc(100% - 16px));inset-inline-start:8px;inset-inline-end:auto;bottom:16px;max-height:72%;}
 }
+
+.map {position:relative}
+.legend {position:absolute;z-index:12;top:9px;left:50%;transform:translateX(-50%);max-width:70%;border:0;border-radius:16px;box-shadow:0 2px 10px #18334124;pointer-events:none}
+.legend button {pointer-events:auto}
+.selectedBody {display:contents}
+@media(max-width:767px){
+ .selectedPanel {display:flex;flex-direction:column;overflow:hidden}
+ .selectedCard {display:flex;flex-direction:column;align-items:stretch;min-height:0}
+ .selectedBody {display:grid;grid-template-columns:32% minmax(0,1fr);gap:5px 8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+ .selectedMedia .cardPhoto {height:76px;aspect-ratio:auto}
+ .selectedInfo h3,.selectedInfo .address span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .selectedInfo .address span {-webkit-line-clamp:1}
+ .selectedCard .hotelLink {flex:none;min-height:42px;width:100%}
+}

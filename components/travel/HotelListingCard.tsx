@@ -65,7 +65,7 @@ export function HotelListingCard({item,rate,locale,currency,nights,pinned,compac
  const remark=compact ? hotelRatingRemark(item.rating,locale) : "";
  const photo=<HotelPhotoCarousel photos={item.photos} name={item.name} locale={locale} eager={pinned} priority={pinned} className={styles.resultPhoto}/>;
  return <article data-hotel-result-card data-compact={compact||undefined} data-exact-hotel={pinned||undefined} className={styles.resultCard+(pinned?' '+styles.pinnedCard:'')+(highlighted?' '+styles.highlighted:'')}>
-  {compact?<div className={styles.compactMedia}>{photo}<HotelRating rating={item.rating} count={item.reviewCount} locale={locale}/></div>:photo}
+  {compact?<div className={styles.compactMedia}>{photo}<HotelRating rating={item.rating} count={item.reviewCount} locale={locale}/></div>:<div className={styles.listMedia}>{photo}<HotelCardRating rating={item.rating} count={item.reviewCount} locale={locale} belowPhoto/></div>}
   <div className={styles.resultDetails}>
    {pinned&&<span className={styles.exact}>{hotelSelectionWords[locale][0]}</span>}
    <HotelNavigationLink locale={locale} kind="hotel" href={item.href} className={styles.hotelName}><h2>{item.name}</h2></HotelNavigationLink>
