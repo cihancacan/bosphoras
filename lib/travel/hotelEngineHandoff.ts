@@ -20,3 +20,17 @@ export function hotelDetailFallback(s:Stay,id:string,nationality:string,boardCod
  }
  return u.href;
 }
+
+/** Only pass the exact supplier offer selected by the guest. The hosted
+ * checkout revalidates the rate. Never pass a simulated discount or an SSP. */
+export function hotelOfferCheckout(s:Stay,offer:{id:string;referenceOnly:boolean;currency:string;roomNames:string[]}):string|null{
+ if(offer.referenceOnly||!offer.id||offer.id.length>=12000||/\s/.test(offer.id)
+    ||offer.currency!==s.currency||offer.roomNames.length!==s.rooms.length)return null;
+ const u=new URL('/booking',NUITEE_WHITE_LABEL_ORIGIN);
+ if(u.origin!=='https://booking.bosphoras.com')return null;
+ u.searchParams.set('offerId',offer.id);
+ u.searchParams.set('language',getNuiteeProviderLocale(s.locale));
+ u.searchParams.set('currency',s.currency);
+ u.searchParams.set('clientReference','bosphoras_search');
+ return u.href;
+}
