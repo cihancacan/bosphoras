@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 process.env.NEXT_PUBLIC_VERCEL_ENV='preview';
 const {parseStay,stayQuery,validHotelId}=require('../lib/travel/hotelEngineStay.ts');
-const {hotelDetailFallback}=require('../lib/travel/hotelEngineHandoff.ts');
+const {hotelDetailFallback,hotelOfferCheckout}=require('../lib/travel/hotelEngineHandoff.ts');
 const {hotelDistanceKm}=require('../lib/travel/hotelEngineDistance.ts');
 const {hotelEnginePreviewEnabled}=require('../lib/travel/hotelEnginePreviewGuard.ts');
 const {hotelCurrencies}=require('../lib/travel/hotelEngineCurrencies.ts');
@@ -179,5 +179,20 @@ test('result card facts reflect only the displayed offer, never imply free cance
   assert.ok(hotelCardHeading(locale).trim());assert.ok(hotelRatingRemark(9,locale).trim());
   assert.ok(hotelCardFacts(rate,locale).every(f=>f.text.trim()));
   assert.ok(!hotelCardFacts({...rate,payments:['NUITEE_PAY']},locale).some(f=>f.kind==='payment'));
+ }
+});
+
+test('checkout preserves the selected offer without forwarding simulated prices or changing occupancy',()=>{
+ const stay=parseStay(query({currency:'EUR',language:'fr'}));
+ const offer={id:'rate+opaque/abc==&currency=USD',referenceOnly:false,currency:'EUR',roomNames:stay.rooms.map(()=>'Deluxe')};
+ const u=new URL(hotelOfferCheckout(stay,offer));
+ assert.equal(u.origin,'https://booking.bosphoras.com');
+ assert.equal(u.pathname,'/booking');
+ assert.equal(u.searchParams.get('offerId'),offer.id);
+ assert.equal(u.searchParams.get('language'),'fr');
+ assert.equal(u.searchParams.get('currency'),'EUR');
+ assert.deepEqual([...u.searchParams.keys()],['offerId','language','currency','clientReference']);
+ for(const invalid of [{id:''},{id:'a'.repeat(12000)},{referenceOnly:true},{currency:'USD'},{roomNames:[]}]){
+  assert.equal(hotelOfferCheckout(stay,{...offer,...invalid}),null);
  }
 });
