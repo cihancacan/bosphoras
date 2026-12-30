@@ -2,7 +2,7 @@
 import {useState,type ReactNode} from 'react';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {hotelRoomBrowseWords} from './hotelRoomBrowseWords';
-import {offerWords,boardLabel,paymentLabel} from './hotelOfferWords';
+import {offerWords,boardLabel} from './hotelOfferWords';
 import {hotelRoomOfferWords} from './hotelRoomOfferWords';
 import {commonRoomBoard,filterRoomOfferGroups,type RoomOfferOption,type RoomOfferCriteria} from '@/lib/travel/hotelEngineRoomOffers';
 import {hotelUxWords} from './hotelUxWords';
@@ -31,10 +31,9 @@ export function HotelOfferComparison({groups,locale}:{groups:RoomGroup[];locale:
  const w=offerWords[locale], words=hotelRoomOfferWords[locale], browse=hotelRoomBrowseWords[locale];
  const all=groups.flatMap(g=>g.choices);
  const boards=[...new Set(all.map(c=>commonRoomBoard(c.boards)).filter(Boolean))];
- const payments=[...new Set(all.flatMap(c=>c.payments))];
  const visible=filterRoomOfferGroups<Choice,RoomGroup>(groups,criteria);
  const count=visible.reduce((n,g)=>n+g.choices.length,0);
- const active=criteria.board||criteria.payment||criteria.refund||criteria.complete||criteria.sort!=='asc';
+ const active=criteria.board||criteria.refund||criteria.complete||criteria.sort!=='asc';
  function update<K extends keyof RoomOfferCriteria>(key:K,value:RoomOfferCriteria[K]){setCriteria(c=>({...c,[key]:value}));}
  const field=styles.offerField;
  if(!all.length)return null;
@@ -49,7 +48,6 @@ export function HotelOfferComparison({groups,locale}:{groups:RoomGroup[];locale:
    </div>
    <div className={styles.roomFilters} data-expanded={advanced}>
     {boards.length>0&&<label className={styles.extraFilter}>{w[0]}<HotelSelect value={criteria.board} onChange={e=>update('board',e.target.value)} className={field}><option value="">{w[2]}</option>{boards.map(b=><option key={b} value={b}>{boardLabel(locale,b,b)}</option>)}</HotelSelect></label>}
-    {payments.length>0&&<label className={styles.extraFilter}>{w[1]}<HotelSelect value={criteria.payment} onChange={e=>update('payment',e.target.value)} className={field}><option value="">{w[2]}</option>{payments.map(p=><option key={p} value={p}>{paymentLabel(locale,p)}</option>)}</HotelSelect></label>}
     <label className="min-w-0 text-xs font-medium">{words[2]}<HotelSelect value={criteria.sort} onChange={e=>update('sort',e.target.value==='desc'?'desc':'asc')} className={field}><option value="asc">{words[3]}</option><option value="desc">{words[4]}</option></HotelSelect></label>
    </div>
    {all.some(c=>c.complete)&&<div className={styles.extraOptions} data-expanded={advanced}><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 shrink-0 accent-[#BF0D51]" checked={criteria.complete} onChange={e=>update('complete',e.target.checked)}/>{words[1]}</label></div>}
