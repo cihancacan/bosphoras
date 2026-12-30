@@ -95,11 +95,19 @@ export function CompactHotelSearch({locale,busy,onSearch,initial,areaLabel='',on
  return <form className={s.nativeHotelForm} onSubmit={search}>
    <div data-travel-airport-field className={s.nativePlaceField} onClick={e=>{if(e.target instanceof Element&&!e.target.closest('input,[role="option"]'))input.current?.focus();}}>
      <label htmlFor={id} className={s.nativeLabel}><MapPin size={16}/>{ux.searchHotel}</label>
+     <div className={s.hotelQuery}>
      <input ref={input} id={id} className={s.nativeField} type="text" autoComplete="off" inputMode="search" autoCorrect="on" spellCheck={false} placeholder={copy.placePlaceholder} value={query}
       role="combobox" aria-autocomplete="list" aria-expanded={showList} aria-busy={status==='loading'} aria-controls={showList?id+'-results':undefined} aria-activedescendant={showList&&predictions[option]?id+'-'+option:undefined}
       onFocus={()=>{window.clearTimeout(blurTimer.current);setFocused(true);}} onBlur={()=>{blurTimer.current=window.setTimeout(()=>setFocused(false),150);}}
       onChange={e=>{setAreaSelected(false);setSelected(null);setQuery(e.target.value);setError('');}}
       onKeyDown={e=>{if(e.key==='Escape'){setFocused(false);input.current?.blur();}else if(e.key==='ArrowDown'){e.preventDefault();setOption(n=>Math.min(n+1,predictions.length-1));}else if(e.key==='ArrowUp'){e.preventDefault();setOption(n=>Math.max(n-1,0));}else if(e.key==='Enter'&&showList){e.preventDefault();if(predictions[option])select(predictions[option]);}}}/>
+     {query.length>0&&<button type="button" className={s.clearHotelQuery} aria-label={locale==='fr'?'Effacer la recherche':ux.clear+' · '+ux.searchHotel}
+       onMouseDown={e=>e.preventDefault()} onClick={()=>{
+         window.clearTimeout(blurTimer.current);
+         setAreaSelected(false);setSelected(null);setQuery('');setOption(-1);setPredictions([]);setStatus('idle');setError('');
+         input.current?.focus();setFocused(true);
+       }}><X size={18} aria-hidden="true"/></button>}
+     </div>
      {showList&&<ul data-travel-airport-results id={id+'-results'} role="listbox" aria-label={destination} className={s.nativeSuggestions}>
        {predictions.map((p,i)=>{const isHotel=!!p.hotelId||p.types?.includes('lodging');const isAirport=p.types?.includes('airport');const isCity=p.types?.includes('locality');const isRegion=p.types?.some(t=>['administrative_area_level_1','administrative_area_level_2','country','sublocality','political'].includes(t));const Icon=isHotel?BedDouble:isAirport?Plane:isCity||isRegion?Building2:MapPin;const kind=isHotel?hotelLabel:isAirport?extra[0]:isCity?cityLabel:isRegion?extra[1]:extra[2];return <li id={id+'-'+i} key={p.place_id} role="option" aria-selected={i===option} onMouseDown={e=>e.preventDefault()} onClick={()=>select(p)} className={s.nativeSuggestionRow}>
        <span className={s.nativeSuggestionIcon}><Icon size={21} strokeWidth={1.7}/></span><span className={s.nativeSuggestionText}><strong>{p.structured_formatting?.main_text||p.description.split(',')[0]}</strong><small>{p.structured_formatting?.secondary_text||p.description.split(',').slice(1).join(',').trim()}</small></span><span className={s.nativeSuggestionKind}>{kind}</span></li>})}
