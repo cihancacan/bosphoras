@@ -62,14 +62,15 @@ export function HotelCardOfferNotes({rate,locale,compact=false}:{rate?:ListingRa
 }
 export function HotelListingCard({item,rate,locale,currency,nights,pinned,compact=false,highlighted=false,retry,notice,clubPanel}:{item:FilterItem;rate?:ListingRate;locale:TravelLocale;currency:string;nights:number;pinned:boolean;compact?:boolean;highlighted?:boolean;retry?:()=>void;notice?:ReactNode;clubPanel?:ReactNode}){
  const w=listingStatusWords[locale];
+ const remark=compact ? hotelRatingRemark(item.rating,locale) : "";
  const photo=<HotelPhotoCarousel photos={item.photos} name={item.name} locale={locale} eager={pinned} priority={pinned} className={styles.resultPhoto}/>;
  return <article data-hotel-result-card data-compact={compact||undefined} data-exact-hotel={pinned||undefined} className={styles.resultCard+(pinned?' '+styles.pinnedCard:'')+(highlighted?' '+styles.highlighted:'')}>
-  {compact?<div className={styles.compactMedia}>{photo}<HotelCardRating rating={item.rating} count={item.reviewCount} locale={locale} belowPhoto/></div>:photo}
+  {compact?<div className={styles.compactMedia}>{photo}<HotelRating rating={item.rating} count={item.reviewCount} locale={locale}/></div>:photo}
   <div className={styles.resultDetails}>
    {pinned&&<span className={styles.exact}>{hotelSelectionWords[locale][0]}</span>}
    <HotelNavigationLink locale={locale} kind="hotel" href={item.href} className={styles.hotelName}><h2>{item.name}</h2></HotelNavigationLink>
-   <HotelStars stars={item.stars} locale={locale}/>
-   <p className={styles.address}><MapPin size={15} aria-hidden="true"/><span>{[item.address,item.city].filter(Boolean).join(' · ')}</span></p>
+   {compact ? <div className={styles.classification}><HotelStars stars={item.stars} locale={locale}/>{remark && <span className={styles.ratingRemark}>{remark}</span>}</div> : <HotelStars stars={item.stars} locale={locale}/>}
+   <p className={styles.address} title={[item.address,item.city].filter(Boolean).join(" · ")}><MapPin size={15} aria-hidden="true"/><span>{[item.address,item.city].filter(Boolean).join(' · ')}</span></p>
    {item.distance!==null&&<p data-map-distance className="text-xs text-[#64748b]">{new Intl.NumberFormat(locale,{maximumFractionDigits:1,style:'unit',unit:'kilometer'}).format(item.distance)} · {hotelDistanceWords[locale][2]}</p>}
    {!compact&&<HotelCardRating rating={item.rating} count={item.reviewCount} locale={locale}/>}
    {item.amenities.length>0&&<div data-map-amenities className={styles.amenities}>{item.amenities.slice(0,3).map(a=><span key={a}><AmenityIcon name={a} size={15}/>{a}</span>)}</div>}
