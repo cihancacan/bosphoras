@@ -23,7 +23,6 @@
 .highlighted { border-color: #bf0d51; box-shadow: 0 0 0 1px #bf0d51; }
 .mapPane { min-width: 0; }
 .mobileHidden { display: none; }
-.mobileMapButton { position: fixed; z-index: 25; bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); left: 50%; transform: translateX(-50%); min-height: 48px; display: inline-flex; align-items: center; gap: 9px; padding: 0 24px; border: 1px solid white; border-radius: 999px; background: #183341; color: white; font-size: 15px; font-weight: 700; box-shadow: 0 4px 18px #18334145; white-space: nowrap; }
 .hasMap { padding-bottom: 76px; }
 @container (min-width: 640px) {
  .resultCard { grid-template-columns: minmax(0, 28%) minmax(0, 1fr) minmax(150px, 24%); align-items: stretch; gap: 14px; padding: 12px; }
@@ -177,7 +176,6 @@
 
 .layout {--hotel-header-height:66px;--hotel-mobile-nav-height:calc(62px + max(env(safe-area-inset-bottom),5px));}
 .mapFullscreen {inset-block-start:var(--hotel-header-height);inset-block-end:var(--hotel-mobile-nav-height);height:auto;max-height:none;z-index:40;}
-.mobileMapButton {bottom:calc(var(--hotel-mobile-nav-height) + 12px);}
 .resultPhoto {position:relative;isolation:isolate;width:100%;min-width:0;overflow:hidden;}
 .resultPhoto>div:first-child {position:absolute;inset:0;height:100%;min-height:0;width:100%;}
 @media(min-width:768px){.layout{--hotel-header-height:74px;}}
@@ -318,3 +316,7 @@
  .filterActions .resetButton {background:none;min-height:44px;padding:0}
  .filterActions .closeFilters {flex:1;margin:0;min-height:46px;background:#bf0d51;font-size:15px}
 }
+
+.mobileControls button.mobileMapButton {background:#183341;color:white;border-color:#183341}
+.mobileControls {scrollbar-width:none}
+.mobileControls::-webkit-scrollbar {display:none}
