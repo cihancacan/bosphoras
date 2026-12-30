@@ -430,3 +430,8 @@
 @keyframes hotelSearchSweep{0%{transform:translateX(-105%)}100%{transform:translateX(420%)}}
 @media(prefers-reduced-motion:reduce){.hotelLoadingTrack span{animation:none;width:100%;opacity:.55;}}
 
+.hotelQuery {position:relative;min-width:0;width:100%;flex:1 1 auto}
+.nativePlaceField .hotelQuery:has(.clearHotelQuery) .nativeField {padding-inline-end:46px}
+.clearHotelQuery {position:absolute;inset-inline-end:2px;inset-block:0;margin-block:auto;display:grid;place-items:center;width:44px;height:100%;min-height:40px;background:transparent;color:#536575;border:0;border-radius:10px;cursor:pointer}
+.clearHotelQuery:hover {color:#bf0d51}
+.clearHotelQuery:focus-visible {outline:2px solid #bf0d51;outline-offset:-3px}
