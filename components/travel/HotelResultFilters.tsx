@@ -72,7 +72,7 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  const catalogue=useMemo(()=>mapOpen?mergeListingHotels(listing.hotels,listing.areaHotels):listing.hotels,[mapOpen,listing.hotels,listing.areaHotels]);
  const items:FilterItem[]=useMemo(()=>catalogue.map(h=>({...h,href:'/travel/hotel/'+h.id+'?'+context.toString(),distance:h.id===pinnedId?null:hotelDistanceKm(anchor,h),rates:listing.rates[h.id]||[],status:listing.statuses[h.id]})),[catalogue,listing.rates,listing.statuses,mapContext,pinnedId]);
  const sw=listingStatusWords[locale];
- const viewKey=hotelViewKey(mapContext),viewStorage='bosphoras-hotel-view:'+viewKey,scrollRef=useRef(0),listScroll=useRef(0),mapListRef=useRef<HTMLElement>(null),layoutRef=useRef<HTMLDivElement>(null),filterRef=useRef<HTMLElement>(null),restoredReturn=useRef('');
+ const viewKey=hotelViewKey(mapContext),viewStorage='bosphoras-hotel-view:'+viewKey,scrollRef=useRef(0),listScroll=useRef(0),mapListRef=useRef<HTMLElement>(null),layoutRef=useRef<HTMLDivElement>(null),filterRef=useRef<HTMLElement|null>(null),restoredReturn=useRef('');
  useEffect(()=>{const summary=document.querySelector<HTMLElement>('[data-hotel-stay-summary]'),root=layoutRef.current;if(!summary||!root)return;const measure=()=>root.style.setProperty('--results-top',`${getComputedStyle(summary).position==='sticky'?Math.ceil(summary.getBoundingClientRect().height)+parseFloat(getComputedStyle(summary).top||'0')+12:Math.ceil(document.querySelector('[data-travel-chrome=top]')?.getBoundingClientRect().height||66)+12}px`);measure();const observer=new ResizeObserver(measure);observer.observe(summary);return()=>observer.disconnect();},[]);
  const update=<K extends keyof HotelFilterState>(key:K,value:HotelFilterState[K])=>setFilters(old=>({...old,[key]:value}));
  useEffect(()=>{
@@ -140,7 +140,23 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  function selectMapHotel(id:string){setSelectedMapId(id);setHighlight(id);listing.setPriority(id);if(id)mapListRef.current?.scrollTo({top:0,behavior:'auto'});}
  useEffect(()=>{if(!mapOpen||!mapAvailable)return;const before=document.body.style.overflow,previous=document.activeElement as HTMLElement|null;document.body.style.overflow='hidden';layoutRef.current?.querySelector<HTMLElement>('header button')?.focus({preventScroll:true});return()=>{document.body.style.overflow=before;previous?.focus({preventScroll:true});};},[mapOpen,mapAvailable]);
  useEffect(()=>{if(!mapOpen||!mapAvailable)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&layoutRef.current?.contains(document.activeElement)){e.preventDefault();if(open)setOpen(false);else toggleMap(false);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[mapOpen,mapAvailable,open]);
- function openFilter(target?:string){setOpen(v=>target?true:!v);if(target)requestAnimationFrame(()=>{const el=filterRef.current?.querySelector<HTMLElement>(`[data-filter-group="${target}"]`);if(el){const details=el.closest('details');if(details)details.open=true;el.scrollIntoView({block:'nearest'});el.querySelector<HTMLElement>('input,select')?.focus({preventScroll:true});}});}
+ const filterTarget=useRef('');
+ const FilterSurface=open?'dialog':'section';
+ const applyLabel={fr:'Appliquer',en:'Apply',tr:'Uygula',ru:'Применить',es:'Aplicar',de:'Anwenden',it:'Applica',pt:'Aplicar',ar:'تطبيق',zh:'应用'}[locale];
+ function openFilter(target=''){filterTarget.current=target;setOpen(true);}
+ useEffect(()=>{
+  const panel=filterRef.current;
+  if(!open||!(panel instanceof HTMLDialogElement))return;
+  const trigger=document.activeElement as HTMLElement|null;
+  const desktop=window.matchMedia('(min-width:1024px)');
+  const resize=()=>{if(desktop.matches)setOpen(false);};
+  const previous=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  panel.showModal();
+  desktop.addEventListener('change',resize);
+  if(filterTarget.current)panel.querySelector<HTMLElement>('[data-filter-group="'+filterTarget.current+'"]')?.scrollIntoView({block:'start'});
+  return()=>{desktop.removeEventListener('change',resize);panel.close();document.body.style.overflow=previous;trigger?.focus({preventScroll:true});};
+ },[open]);
 
  function preserveArea(href:string){
   const ctx=href.split('?')[1]||'';
@@ -167,8 +183,8 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  <div className={layout.sidebar}>
   {mapAvailable&&!mapOpen&&<div className={layout.mapPreview}><button type="button" aria-pressed={mapOpen} onClick={()=>toggleMap(!mapOpen)}>{!mapOpen&&<span aria-hidden="true" className={layout.mapPreviewArt} style={{backgroundImage:`url("${tileUrl}")`}}><span className={layout.mapPreviewIcon}><MapPin size={24}/></span></span>}<span className="flex min-h-11 items-center justify-center gap-2 px-2 py-2">{mapOpen?<List size={18}/>:<MapIcon size={18}/>} {mapOpen?ux.list:mapWords[0]}</span></button>{!mapOpen&&<a className={layout.mapPreviewCredit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap{process.env.NEXT_PUBLIC_HOTEL_MAP_ATTRIBUTION?' · '+process.env.NEXT_PUBLIC_HOTEL_MAP_ATTRIBUTION:''}</a>}</div>}
   <div className={layout.mobileControls} aria-label={w[0]}><button type="button" aria-expanded={open} aria-controls="hotel-filter-panel" onClick={()=>openFilter()}><SlidersHorizontal size={17}/>{w[0]}{count>0&&<span className="rounded-full bg-[#183341] px-2 py-0.5 text-xs text-white">{count}</span>}</button><button type="button" aria-expanded={open} onClick={()=>openFilter('budget')}>{w[2]}<ChevronDown size={14}/></button><button type="button" aria-expanded={open} onClick={()=>openFilter('rating')}>{extra[1]}<ChevronDown size={14}/></button><button type="button" aria-expanded={open} onClick={()=>openFilter('popular')}>{f[0]}<ChevronDown size={14}/></button><button type="button" aria-expanded={open} onClick={()=>openFilter('amenities')}>{extra[2]}<ChevronDown size={14}/></button></div>
-  <section ref={filterRef} id="hotel-filter-panel" aria-label={w[0]} className={layout.filterPanel+(open?' '+layout.filterPanelOpen:'')} data-hotel-filter-scroll tabIndex={0}>
-  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-bold"><SlidersHorizontal size={17}/>{w[0]}{count>0?` (${count})`:""}</h2><button type="button" onClick={reset} className={layout.resetButton}>{ux.clear}</button></div>
+  <FilterSurface ref={(node:HTMLElement|null)=>{filterRef.current=node;}} onCancel={(event:React.SyntheticEvent)=>{event.preventDefault();setOpen(false);}} id="hotel-filter-panel" aria-label={w[0]} className={layout.filterPanel+(open?' '+layout.filterPanelOpen:'')} data-hotel-filter-scroll tabIndex={open?undefined:0}>
+  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-bold"><SlidersHorizontal size={17}/>{w[0]}{count>0?` (${count})`:""}</h2>{open&&<button type="button" className={layout.dismissFilters} aria-label={ux.close} onClick={()=>setOpen(false)}><X size={22}/></button>}{!open&&<button type="button" onClick={reset} className={layout.resetButton}>{ux.clear}</button>}</div>
   <div className={layout.filterBody}>
    <label className="block text-sm font-semibold">{w[1]}<span className="relative mt-1 block"><Search size={17} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#576b77]"/><input value={name} onChange={e=>update('name',e.target.value)} className={layout.field+' '+layout.searchField}/></span></label>
    {group(f[0],<>{popular.slice(0,morePopular?popular.length:6)}{popular.length>6&&expandButton(morePopular,setMorePopular)}</>,'popular')}
@@ -185,8 +201,11 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
    {showClubFilter&&group('Bosphoras Club',option(f[13],club,v=>update('club',v)),'club')}
    {hasDistances&&group(geo[1],<HotelSelect aria-label={geo[1]} value={maxDistance} onChange={e=>update('maxDistance',e.target.value)} className={field}><option value="">{w[14]}</option>{[1,2,3,5,10].map(n=><option key={n} value={n}>{n} km</option>)}</HotelSelect>,'distance')}
   </div>
-  <button type="button" className={layout.mobileClose+" "+layout.closeFilters} onClick={()=>setOpen(false)}>{ux.close}</button>
- </section>
+  {open&&<div className={layout.filterActions}>
+   <button type="button" onClick={reset} className={layout.resetButton}>{ux.clear}</button>
+   <button type="button" className={layout.closeFilters} onClick={()=>setOpen(false)}>{applyLabel}{count>0?' ('+count+')':''}</button>
+  </div>}
+ </FilterSurface>
  </div>
  <div className={layout.results}>
  <div className={layout.resultToolbar}><div className="min-w-0"><p role="status" className="text-sm font-semibold">{new Intl.NumberFormat(locale).format(mapOpen?mapResults.length:visible.length)} {sw[0]}{!mapOpen&&listing.nextOffset!==null?' +':''}</p>{!mapOpen&&(listing.loadingPage||listing.areaLoading||loadingRates)&&<p className={layout.progress}><LoaderCircle size={14} className="motion-safe:animate-spin"/>{listing.loadingPage||listing.areaLoading?sw[1]:sw[2]}</p>}</div><label className={layout.sortControl}><ArrowDownUp size={17} aria-hidden="true"/><span className="sr-only">{w[13]}</span><HotelSelect value={sort==='5'&&!hasDistances?'0':sort} onChange={e=>update('sort',e.target.value)} className={layout.sortSelect}>{[w[6],w[7],w[8],w[9],extra[4]].map((n,i)=><option key={i} value={i}>{n}</option>)}{hasDistances&&<option value="5">{geo[0]}</option>}</HotelSelect></label></div>
