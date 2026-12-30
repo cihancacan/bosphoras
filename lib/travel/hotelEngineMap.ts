@@ -97,7 +97,7 @@ export function scaledMapTiles(view:MapView,size:MapSize){
 
 /** Keep the catalogue separate from the small interactive viewport. The input order is the
  * current search/filter rank; the selected hotel is retained if it is on screen. */
-export const MAP_VISIBLE_HOTELS=100;
+export const MAP_VISIBLE_HOTELS=50;
 export type HotelMapWindow={view:MapView;size:MapSize};
 export function viewportHotels<T extends {id:string;latitude:number|null;longitude:number|null}>(items:T[],window:HotelMapWindow|null,priority:string[]=[]):T[]{
  const candidates=items.filter(h=>{if(!hasHotelCoordinates(h.latitude,h.longitude))return false;if(!window)return true;

@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {mergeListingHotels,type ListingHotel,type ListingRates} from '@/lib/travel/hotelEngineListing';
-import {setHotelMapArea,type HotelMapArea} from '@/lib/travel/hotelEngineMap';
+import {MAP_VISIBLE_HOTELS,setHotelMapArea,type HotelMapArea} from '@/lib/travel/hotelEngineMap';
 import type {SupplierFacility} from '@/lib/travel/hotelEngineFacets';
 type RatesState=Record<string,'loading'|'ready'|'unavailable'|'error'>;
 type PageState={key:string;hotels:ListingHotel[];next:number|null;loading:boolean;error:boolean};
@@ -65,20 +65,20 @@ export function useHotelListing(initialHotels:ListingHotel[],initialNextOffset:n
   const cacheKey=[key,view.lat.toFixed(3),view.lng.toFixed(3),view.radius].join(':');
   const cached=areaCache.current.get(cacheKey);
   if(cached){setArea({key,hotels:cached,loading:false,error:false});return;}
-  const controller=new AbortController();currentArea.current=controller;setArea({key,hotels:[],loading:true,error:false});
+  const controller=new AbortController();currentArea.current=controller;setArea(prev=>({key,hotels:prev.key===key?prev.hotels:[],loading:true,error:false}));
   let collected:ListingHotel[]=[],next:number|null=0;
   try{
-   // Keep the 100-marker cap; only fetch a bounded set of catalogue pages for the current zone.
-   for(let i=0;i<3&&next!==null;i++){
+   // Keep the 50-marker cap; only fetch a bounded set of catalogue pages for the current zone.
+   for(let i=0;i<3&&next!==null&&collected.length<MAP_VISIBLE_HOTELS;i++){
     const data=await request({offset:String(next)},view,controller.signal,key);
     if(controller.signal.aborted||!alive.current||propertyKey.current!==key)return;
     const merged=mergeListingHotels(collected,data.hotels);if(collected.length&&merged.length===collected.length)break;
-    collected=merged;next=data.nextOffset;setArea({key,hotels:collected,loading:true,error:false});
+    collected=merged;next=data.nextOffset;
    }
    if(areaCache.current.size>=12)areaCache.current.delete(areaCache.current.keys().next().value!);
    areaCache.current.set(cacheKey,collected);
    if(!controller.signal.aborted&&alive.current&&propertyKey.current===key)setArea({key,hotels:collected,loading:false,error:false});
-  }catch{if(!controller.signal.aborted&&alive.current&&propertyKey.current===key)setArea({key,hotels:collected,loading:false,error:true});}
+  }catch{if(!controller.signal.aborted&&alive.current&&propertyKey.current===key)setArea(prev=>({key,hotels:collected.length?collected:prev.hotels,loading:false,error:true}));}
  },[request,propertyQuery]);
  // A changed rate condition invalidates previous quotes and cancels unfinished work.
  useEffect(()=>{

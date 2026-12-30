@@ -266,3 +266,33 @@
  .resultPrice .compactPriceStack :is(.publicPrice,.clubPrice)>small {width:100%;text-align:end;line-height:1.2;}
  .resultPrice .compactPriceStack .priceCondition {line-height:1.15;text-align:end;}
 }
+
+.listMedia {min-width:0}
+.listMedia .resultPhoto {height:100%;aspect-ratio:auto}
+.listMedia .ratingSummary {display:none}
+@media (max-width:639px){
+ .resultCard:not([data-compact]) {grid-template-columns:34% minmax(0,1fr);padding:9px;gap:7px 10px;border-radius:13px}
+ .resultCard>.listMedia {grid-row:1;height:auto;min-height:0;align-self:start}
+ .listMedia .resultPhoto {height:94px;border-radius:8px}
+ .listMedia .ratingSummary {display:flex;gap:3px;margin-top:5px}
+ .listMedia .ratingSummary>span {flex-wrap:wrap;gap:3px;font-size:11px}
+ .resultDetails .ratingSummary,.resultDetails .amenities,.resultDetails .offerTitle {display:none}
+ .resultDetails {gap:4px;padding:0}
+ .hotelName h2 {font-size:16px;line-height:1.2}
+ .address {font-size:12px;margin:0;max-width:100%}
+ .address>span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .offerHighlights {gap:3px;padding:4px 0 0}
+ .resultCard .resultPrice {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:5px 8px;padding:6px 0 0;grid-auto-flow:dense}
+ .resultPrice:has(>button) {grid-template-columns:35% minmax(0,1fr)}
+ .resultPrice>:not(.roomButton,button,dialog),.priceCondition {grid-column:1/-1}
+ .resultPrice>button {grid-column:1;font-size:11px;line-height:1.25}
+ .resultPrice:has(>button) .roomButton {grid-column:2}
+ .resultPrice .roomButton {min-height:40px;padding:6px;font-size:13px;gap:3px}
+ .priceStack {gap:3px 6px}
+ .priceStack[data-has-club] {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .priceStack :is(.publicPrice,.clubPrice) {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;border-radius:8px;padding:5px 6px}
+ .priceStack .publicPrice {background:#f5f7f8}
+ .priceStack :is(.publicPrice,.clubPrice)>strong {margin-inline-start:auto;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+ .priceStack :is(.publicPrice,.clubPrice)>small {width:100%;text-align:end;font-size:11px;line-height:1.2}
+ .priceCondition {font-size:11px;line-height:1.2;text-align:end}
+}

@@ -11,7 +11,7 @@ export function HotelVectorMap({initialView,mapRef,onView,onReady,onFailure}:{in
  useEffect(()=>{
   let disposed=false,map:LibreMap|null=null,observer:ResizeObserver|null=null,loaded=false,manual=false;
   const fail=(reason:string)=>{if(!disposed&&!loaded){disposed=true;observer?.disconnect();map?.remove();mapRef.current=null;callbacks.current.onFailure(reason);}};
-  const timeout=window.setTimeout(()=>fail("style-timeout"),18000);
+  const timeout=window.setTimeout(()=>fail("style-timeout"),4500);
   (async()=>{
    try{
     const {Map,AttributionControl}=await import('maplibre-gl');
