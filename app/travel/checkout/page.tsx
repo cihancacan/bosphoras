@@ -6,5 +6,5 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Bosphoras Travel | Checkout',robots:{index:false,follow:false,nocache:true},referrer:'no-referrer' as const};
 export default function CheckoutPage(){
  if(!hotelEnginePreviewEnabled())notFound();
- return <HotelCheckout/>;
+ return <HotelCheckout sandbox={!!process.env.NUITEE_API_KEY?.trim().startsWith('sand_')}/>;
 }
