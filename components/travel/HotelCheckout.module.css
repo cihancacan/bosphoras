@@ -45,13 +45,6 @@
 .badges b{color:#2166d2}
 .badges span:last-child{color:#272930;border-bottom:2px solid #f88b29}.badges b{font-style:italic;color:#163787;font-size:14px}.mc{width:13px;height:13px;border-radius:50%;background:#e73024;box-shadow:8px 0 #ffac18;margin-inline-end:9px}.wallets{display:flex;gap:6px;margin-top:8px}.wallets span{border-radius:6px;padding:5px 10px;background:#f1f4f6;color:#273441;font-size:12px;font-weight:600}
 .pay .note{display:block;margin-top:8px;font-size:11px}
-.dialog{width:min(1200px,98vw);height:94dvh;border:0;margin:auto;padding:0;border-radius:18px;overflow:hidden;color:#183341;background:white}
-.dialog::backdrop{background:#09243699}
-.dialog[open]{display:flex;flex-direction:column}
-.bar{padding:6px 16px;border-bottom:1px solid #e1e6ea;font-size:14px}
-.bar button{justify-content:center;width:44px;height:44px;flex:none}
-.bar a{font-size:12px}
-.dialog iframe{width:100%;border:none;min-height:0;flex:1}
 @media(max-width:800px){
 .grid{grid-template-columns:1fr;gap:14px}
 .top>div,.main{padding-inline:14px}
@@ -69,7 +62,23 @@
 .room{padding-top:12px}
 .pay h2{font-size:18px;margin-bottom:8px}
 .total b{font-size:22px}
-.dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
-.bar{padding:4px 8px;font-size:13px}
-.bar a{max-width:36%;text-align:end}
 }
+.stack{display:grid;gap:15px;min-width:0}
+.stack fieldset,.pair>*{min-width:0}
+.stack h2{display:flex;align-items:center;gap:10px}
+.stack h2 svg{color:#ac1049}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stack .pair+.pair,.stack fieldset>div+.pair,.stack h3{margin-top:14px}
+.stack label,.preview{display:block;font-size:13px;font-weight:600}
+.stack input,.preview span{display:block;background:#fff;color:#193443;width:100%;min-width:0;font-size:16px;font-weight:400;border:1px solid #c9d4da;border-radius:9px;padding:10px 12px;margin-top:5px;min-height:46px}
+.stack input:focus{outline:2px solid #b60d4d;outline-offset:1px}
+.promo{display:flex;align-items:flex-end;gap:10px;margin-bottom:5px}
+.promo button{border-radius:9px;background:#faeef3;color:#a00e45;min-height:46px;font-weight:650;padding-inline:17px}
+.stack button:disabled{opacity:.6;cursor:not-allowed}
+.stack p,.fields:not(:empty),.preview,.preview .pair{margin-top:13px}
+.preview span{background:#f7f9fa;color:#617482}
+.stack [role=alert]{color:#a00e45}
+.hotel .pay{border:none;border-radius:0;border-top:1px solid #e3e8ec;padding-block:15px}
+.hotel .total{margin-bottom:4px}
+.hotel .hero{height:178px}
+@media(max-width:800px){.hotel{grid-row:1}.hotel .hero{height:106px}.hotel .body{padding:12px 16px;gap:7px}.hotel .room{padding-top:7px}.hotel .pay{padding-block:10px}.hotel .total{padding-top:8px;margin-top:8px}.hotel .row{margin:2px 0}.stack .pair{gap:9px}.stack .pair+.pair,.stack fieldset>div+.pair{grid-template-columns:1fr}.stack .go{font-size:14px}}

@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,ArrowRight,CalendarDays,ChevronDown,CreditCard,LockKeyhole,ShieldCheck,UsersRound,X,ExternalLink,BedDouble} from 'lucide-react';
+import {ArrowLeft,CalendarDays,CreditCard,LockKeyhole,UsersRound,BedDouble} from 'lucide-react';
 import {HotelStars} from './HotelVisuals';
 import {hotelUxWords} from './hotelUxWords';
 import {listingStatusWords} from './hotelListingWords';
@@ -34,54 +34,122 @@ function loadStay():Review|null{
   return r;
  }catch{return null;}
 }
-export function HotelCheckout(){
- const [booking,setBooking]=useState<Review|null|undefined>(),[open,setOpen]=useState(false);
- const modal=useRef<HTMLDialogElement>(null);
- useEffect(()=>{setBooking(loadStay());},[]);
+const endpoint='/api/travel/test-checkout';
+async function post(data:object){
+ const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!response.ok)throw Error();
+ return response.json();
+}
+export function HotelCheckout({sandbox}:{sandbox:boolean}){
+ const [booking,setBooking]=useState<Review|null|undefined>();
+ const [confirmation,setConfirmation]=useState('');
+ const once=useRef(false);
  useEffect(()=>{
-  const d=modal.current;if(!open||!d)return;
-  const prev=document.body.style.overflow;document.body.style.overflow='hidden';d.showModal();
-  return()=>{d.close();document.body.style.overflow=prev;};
- },[open]);
+  if(once.current)return;once.current=true;
+  const id=new URLSearchParams(location.search).get('testReturn');
+  if(!id){setBooking(loadStay());return;}
+  history.replaceState(null,'',location.pathname);
+  setConfirmation('Vérification du paiement test…');
+  post({action:'finish',id}).then(r=>setConfirmation('Réservation test confirmée · '+r.reference)).catch(()=>setConfirmation('Réservation test non confirmée. Aucun séjour réel réservé.'));
+ },[]);
+ if(confirmation)return <main className={css.empty}><h1>Bosphoras Travel</h1><p role="status">{confirmation}</p><a href="/travel">Retour</a></main>;
  if(booking===undefined)return <main className={css.empty} aria-busy="true">Bosphoras Travel…</main>;
  if(!booking)return <main className={css.empty}><h1>Bosphoras Travel</h1><p>Cette sélection a expiré. Relancez la recherche pour actualiser les tarifs.</p><a href="/travel">Rechercher un hôtel</a></main>;
+ return <SinglePage booking={booking} sandbox={sandbox}/>;
+}
+function SinglePage({booking,sandbox}:{booking:Review;sandbox:boolean}){
+ const [pending,busy]=useState(false),[code,change]=useState(''),[discount,apply]=useState(0),[alert,notify]=useState(''),[ready,mount]=useState(false);
+ const form=useRef<HTMLFormElement>(null);
  const {hotel,locale,summary,amount,currency,rooms,roomNames,checkin,checkout,plans,priceLabel,href,back}=booking;
  const w=copy[locale],ux=hotelUxWords(locale),nights=Math.round((Date.parse(checkout)-Date.parse(checkin))/86400000);
  const money=(n:number)=>new Intl.NumberFormat(locale,{style:'currency',currency}).format(n);
  const date=(s:string)=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s));
  const adults=rooms.reduce((n,r)=>n+r.adults,0),children=rooms.reduce((n,r)=>n+r.children.length,0);
+ const fr=locale==='fr',t=(a:string,b:string)=>fr?a:b;
+ const quoted={offerId:new URL(href).searchParams.get('offerId'),currency,base:summary.base,code:code.trim()};
+ async function request(quote:boolean){
+  if(pending||!form.current||ready)return;
+  busy(true);notify('');
+  try{
+   if(Date.now()-booking.created>1200000)throw Error();
+   if(quote){
+    const r=await post({...quoted,action:'quote'});apply(summary.base-r.amount);return;
+   }
+   const fields=new FormData(form.current);
+   const guests=rooms.map((_,i)=>({firstName:fields.get('first'+i),lastName:fields.get('last'+i)}));
+   const r=await post({...quoted,action:'prepare',accepted:summary.base-discount,guests,email:fields.get('email'),phone:fields.get('phone')});
+   const win=window as any;
+   if(!win.LiteAPIPayment)await new Promise<void>((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://payment-wrapper.liteapi.travel/dist/liteAPIPayment.js?v=a1';
+    script.onload=()=>resolve();script.onerror=reject;document.head.appendChild(script);
+   });
+   const sdk=new win.LiteAPIPayment({publicKey:'sandbox',appearance:{theme:'flat',variables:{colorPrimary:'#b60d4d'}},options:{business:{name:'Bosphoras Travel'}},targetElement:'#nuitee-fields',secretKey:r.secretKey,returnUrl:location.origin+location.pathname+'?testReturn='+r.id});
+   mount(true);await sdk.handlePayment();
+  }catch{
+   mount(false);notify(quote?t('Code non validé. Le tarif reste inchangé.','Code not verified. Price unchanged.'):t('Impossible de confirmer le tarif test. Vérifiez la sélection et réessayez.','Could not verify the test rate. Check your selection and retry.'));
+  }finally{busy(false);}
+ }
  return <div className={css.shell} lang={locale} dir={locale==='ar'?'rtl':'ltr'}>
-  <header className={css.top}><div><img src="/images/brand/logo-bosphoras-travel.png" alt="Bosphoras"/><span><LockKeyhole size={15}/>{w[12]}</span></div></header>
+  <header className={css.top}><div><img src="/images/brand/logo-bosphoras-travel.png" alt="Bosphoras"/><span><LockKeyhole size={15}/>{t('Préversion · Aucun débit','Preview · No charge')}</span></div></header>
   <main className={css.main}>
    <a className={css.back} href={back}><ArrowLeft size={16}/>{w[11]}</a>
    <h1>{w[0]}</h1>
    <div className={css.grid}>
-    <section className={css.hotel}>
+    <form ref={form} className={css.stack} onSubmit={e=>{e.preventDefault();if(sandbox&&!ready)void request(!!code.trim()&&!discount);}}>
+     <fieldset className={css.pay} disabled={ready||pending}>
+      <h2><UsersRound size={20}/>{t('Vos coordonnées','Contact information')}</h2>
+      {rooms.map((_,i)=><div key={i}>
+       {rooms.length>1&&<h3>{ux.room} {i+1}</h3>}
+       <div className={css.pair}>
+        <label>{t('Prénom','First name')}<input required maxLength={70} name={'first'+i} autoComplete={i?'off':'given-name'}/></label>
+        <label>{t('Nom','Last name')}<input required maxLength={70} name={'last'+i} autoComplete={i?'off':'family-name'}/></label>
+       </div>
+      </div>)}
+      <div className={css.pair}>
+       <label>{t('Adresse e-mail','Email')}<input type="email" name="email" required maxLength={150} autoComplete="email"/></label>
+       <label>{t('Téléphone','Phone')}<input type="tel" name="phone" required maxLength={30} autoComplete="tel" placeholder="+33 6 12 34 56 78"/></label>
+      </div>
+     </fieldset>
+     <fieldset className={css.pay} disabled={ready||pending}>
+      <label htmlFor="voucher">{t('Code promo','Promo code')}</label>
+      <div className={css.promo}><input id="voucher" value={code} maxLength={80} autoComplete="off" onChange={e=>{change(e.target.value);apply(0);notify('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(sandbox&&code.trim())void request(true);}}}/>
+       <button type="button" disabled={!code.trim()||!sandbox} onClick={()=>{if(discount){apply(0);change('');}else void request(true);}}>{discount?t('Retirer','Remove'):t('Appliquer','Apply')}</button>
+      </div>
+      {!sandbox&&<small>{t('Validation des codes indisponible en aperçu.','Code verification unavailable in preview.')}</small>}
+      {discount>0&&<p role="status">− {money(discount)}</p>}
+     </fieldset>
+     <section className={css.pay}>
+      <h2><CreditCard size={21}/>{w[6]}</h2>
+      <div className={css.badges}><span><b>VISA</b></span><span><i className={css.mc} aria-hidden="true"/>Mastercard</span><span>Discover</span></div>
+      <div className={css.fields} id="nuitee-fields"/>
+      {!sandbox&&<div className={css.preview}>
+       <div>{t('Numéro de carte','Card number')}<span>••••　••••　••••　••••</span></div>
+       <div className={css.pair}><div>{t('Expiration','Expiry')}<span>MM / {fr?'AA':'YY'}</span></div><div>CVC<span>•••</span></div></div>
+       <p>{t('Aperçu uniquement. La saisie bancaire nécessite le mode test Nuitée.','Preview only. Card entry requires Nuitée test mode.')}</p>
+      </div>}
+      {sandbox&&<p>{t('Test Nuitée uniquement. Utilisez des coordonnées fictives et une carte de test.','Nuitée sandbox only. Use fictitious details and a test card.')}</p>}
+      {alert&&<p role="alert">{alert}</p>}
+      {!ready&&<button className={css.go} disabled={!sandbox||pending} type="submit"><LockKeyhole size={17}/>{pending?'…':code.trim()&&!discount?t('Vérifier le code','Verify code'):t('Afficher les champs sécurisés','Show secure fields')} · {money(summary.base-discount)}</button>}
+      {ready&&<button type="button" className={css.back} onClick={()=>location.reload()}>{t('Modifier mes informations','Edit my details')}</button>}
+     </section>
+    </form>
+    <aside className={css.hotel}>
      <div className={css.hero}>{summary.photo.startsWith('https://')&&<img src={summary.photo} alt={hotel}/>}<div><HotelStars stars={summary.stars} locale={locale}/><h2>{hotel}</h2><span>{summary.city}</span></div></div>
      <div className={css.body}>
       <div className={css.line}><CalendarDays/><div><strong>{date(checkin)} – {date(checkout)}</strong><small>{nights} {ux.nights}</small></div></div>
       <div className={css.line}><UsersRound/><strong>{adults} {ux.adults}{children>0?' · '+children+' '+ux.children:''}</strong></div>
       {rooms.map((r,i)=><div key={i} className={css.room}><div className={css.line}><BedDouble/><div><small>{rooms.length>1?ux.room+' '+(i+1):w[1]}</small><strong>{roomNames[i]}</strong><span>{plans[i]}</span><span>{summary.terms[i]}</span></div></div></div>)}
      </div>
-    </section>
-    <aside className={css.pay}>
+    <div className={css.pay}>
      <h2>{ux.stay}</h2>
      <div className={css.row}><span>{w[3]} · {nights} {ux.nights}</span><span>{money(summary.base)}</span></div>
      {!!summary.fees&&<div className={css.row}><span>{w[4]}</span><span>{money(summary.fees)}</span></div>}
-     <div className={css.total}><div><strong>{priceLabel}</strong><small>{listingStatusWords[locale][4]}</small></div><div><b>{money(amount)}</b><small>{money(amount/nights)} {listingStatusWords[locale][6]}</small></div></div>
-     <h3>{w[2]}</h3><p>{w[9]}</p>
-     <button className={css.go} onClick={()=>setOpen(true)}><LockKeyhole size={17}/>{w[5]}<ArrowRight size={18}/></button>
-     <div className={css.safe}><ShieldCheck size={16}/>{w[12]}</div>
-     <details className={css.methods}><summary>{w[6]}<ChevronDown size={16}/></summary><p>{w[8]}</p></details>
-     <div className={css.badges}><span aria-label={w[7]}><CreditCard size={17}/> <b>VISA</b></span><span><i className={css.mc} aria-hidden="true"/>Mastercard</span><span>Discover</span></div>
-     <div className={css.wallets}><span>Apple Pay</span><span>Google Pay</span></div>
-     <small className={css.note}>{locale==='fr'?'Selon votre appareil, votre pays et la devise. Le formulaire indique les options disponibles.':w[8]}</small>
+     {discount>0&&<div className={css.row}><span>{t('Remise','Discount')}</span><span>− {money(discount)}</span></div>}
+     <div className={css.total}><div><strong>{priceLabel}</strong><small>{listingStatusWords[locale][4]}</small></div><div><b>{money(amount-discount)}</b><small>{money((amount-discount)/nights)} {listingStatusWords[locale][6]}</small></div></div>
+    </div>
     </aside>
    </div>
   </main>
-  {open&&<dialog ref={modal} className={css.dialog} onCancel={()=>setOpen(false)}>
-   <div className={css.bar}><button aria-label={ux.close} onClick={()=>setOpen(false)}><X size={20}/></button><strong>{w[2]}</strong><a href={href} referrerPolicy="no-referrer">{w[10]}<ExternalLink size={15}/></a></div>
-   <iframe src={href} title={w[2]} allow="payment https://booking.bosphoras.com" referrerPolicy="no-referrer"/>
-  </dialog>}
  </div>;
 }
