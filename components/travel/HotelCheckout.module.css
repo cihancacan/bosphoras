@@ -43,7 +43,7 @@
 .badges span{border:1px solid #dfe6e9;border-radius:7px;min-height:33px;padding:5px 8px;gap:4px;font-weight:650;font-size:12px;white-space:nowrap}
 .badges span:nth-child(2){color:black}
 .badges b{color:#2166d2}
-.badges span:last-child{color:#096eca}
+.badges span:last-child{color:#272930;border-bottom:2px solid #f88b29}.badges b{font-style:italic;color:#163787;font-size:14px}.mc{width:13px;height:13px;border-radius:50%;background:#e73024;box-shadow:8px 0 #ffac18;margin-inline-end:9px}.wallets{display:flex;gap:6px;margin-top:8px}.wallets span{border-radius:6px;padding:5px 10px;background:#f1f4f6;color:#273441;font-size:12px;font-weight:600}
 .pay .note{display:block;margin-top:8px;font-size:11px}
 .dialog{width:min(1200px,98vw);height:94dvh;border:0;margin:auto;padding:0;border-radius:18px;overflow:hidden;color:#183341;background:white}
 .dialog::backdrop{background:#09243699}

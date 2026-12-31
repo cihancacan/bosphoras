@@ -11,8 +11,8 @@ import css from './HotelCheckout.module.css';
 export type StaySummary={photo:string;city:string;stars:number|null;rating:number|null;base:number;fees:number|null;terms:string[]};
 type Review={summary:StaySummary;href:string;hotel:string;locale:TravelLocale;checkin:string;checkout:string;rooms:SearchRoom[];roomNames:string[];plans:string[];amount:number;priceLabel:string;currency:string;back:string;created:number};
 const copy:Record<TravelLocale,string[]>={
- fr:['Finaliser ma réservation','Votre chambre','Voyageurs et paiement','Séjour','À régler sur place','Continuer en toute sécurité','Modes de paiement','Carte bancaire','Selon votre appareil, votre pays et la devise, Nuitée peut aussi proposer Apple Pay, Google Pay ou Alipay. Seuls les moyens affichés dans le formulaire sont disponibles.','Renseignez vos coordonnées et vérifiez les conditions avant de confirmer.','Ouvrir en pleine page','Retour aux chambres','Paiement sécurisé par Nuitée'],
- en:['Complete your booking','Your room','Guests and payment','Stay','Pay at property','Continue securely','Payment methods','Credit or debit card','Apple Pay, Google Pay or Alipay may be offered depending on your device, country and currency. Only methods shown in the form are available.','Enter your details and review the terms before confirming.','Open full page','Back to rooms','Secure payment by Nuitée'],
+ fr:['Finaliser ma réservation','Votre chambre','Voyageurs et paiement','Séjour','À régler sur place','Continuer en toute sécurité','Modes de paiement','Carte bancaire','Selon votre appareil, votre pays et la devise, Nuitée peut aussi proposer Apple Pay ou Google Pay. Seuls les moyens affichés dans le formulaire sont disponibles.','Renseignez vos coordonnées et vérifiez les conditions avant de confirmer.','Ouvrir en pleine page','Retour aux chambres','Paiement sécurisé par Nuitée'],
+ en:['Complete your booking','Your room','Guests and payment','Stay','Pay at property','Continue securely','Payment methods','Credit or debit card','Apple Pay or Google Pay may be offered depending on your device, country and currency. Only methods shown in the form are available.','Enter your details and review the terms before confirming.','Open full page','Back to rooms','Secure payment by Nuitée'],
  de:['Buchung abschließen','Ihr Zimmer','Gäste und Zahlung','Aufenthalt','Vor Ort zu zahlen','Sicher fortfahren','Zahlungsarten','Karte','Verfügbare Zahlungsmethoden hängen von Gerät, Land und Währung ab. Es gelten die im Formular angezeigten Optionen.','Daten eingeben und Bedingungen prüfen.','Vollseite öffnen','Zurück zu den Zimmern','Sichere Zahlung über Nuitée'],
  tr:['Rezervasyonu tamamla','Odanız','Misafirler ve ödeme','Konaklama','Tesiste ödenecek','Güvenle devam et','Ödeme yöntemleri','Banka veya kredi kartı','Geçerli ödeme seçenekleri cihazınıza, ülkenize ve para biriminize göre formda gösterilir.','Bilgilerinizi girin ve koşulları kontrol edin.','Tam sayfada aç','Odalara dön','Nuitée ile güvenli ödeme'],
  ru:['Оформление бронирования','Ваш номер','Гости и оплата','Проживание','Оплата на месте','Продолжить','Способы оплаты','Банковская карта','Доступные методы зависят от устройства, страны и валюты и указаны в форме.','Введите данные и проверьте условия.','Открыть на всю страницу','К номерам','Безопасная оплата через Nuitée'],
@@ -73,8 +73,9 @@ export function HotelCheckout(){
      <button className={css.go} onClick={()=>setOpen(true)}><LockKeyhole size={17}/>{w[5]}<ArrowRight size={18}/></button>
      <div className={css.safe}><ShieldCheck size={16}/>{w[12]}</div>
      <details className={css.methods}><summary>{w[6]}<ChevronDown size={16}/></summary><p>{w[8]}</p></details>
-     <div className={css.badges}><span><CreditCard size={19}/>{w[7]}</span><span>Apple Pay</span><span><b>G</b> Pay</span><span>Alipay</span></div>
-     <small className={css.note}>{locale==='fr'?'Selon disponibilité dans le formulaire sécurisé.':w[8]}</small>
+     <div className={css.badges}><span aria-label={w[7]}><CreditCard size={17}/> <b>VISA</b></span><span><i className={css.mc} aria-hidden="true"/>Mastercard</span><span>Discover</span></div>
+     <div className={css.wallets}><span>Apple Pay</span><span>Google Pay</span></div>
+     <small className={css.note}>{locale==='fr'?'Selon votre appareil, votre pays et la devise. Le formulaire indique les options disponibles.':w[8]}</small>
     </aside>
    </div>
   </main>
@@ -84,4 +85,3 @@ export function HotelCheckout(){
   </dialog>}
  </div>;
 }
-
