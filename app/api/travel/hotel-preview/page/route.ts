@@ -26,8 +26,8 @@ export async function GET(req:NextRequest){
    // One recovery attempt, with at most five parallel small supplier requests.
    if(q.get('fast')!=='1'&&!deep)await Promise.all(Array.from({length:Math.ceil(missing.length/10)},(_,i)=>lookup(missing.slice(i*10,i*10+10),30)));
    const output:ListingRates={};
-   const simulation=clubUiFixtureEnabled(process.env)&&q.get('clubPreview')!=='0';
-   for(const id of ids)output[id]=(result.get(id)||[]).map(o=>listingRate(o,simulation?internalClubPreviewTarget(process.env,true,o.amount+o.fees.filter(f=>f.currency===o.currency&&Number.isFinite(f.amount)).reduce((n,f)=>n+f.amount,0),o.currency):o.clubTarget,!simulation));
+   const simulation=clubUiFixtureEnabled(process.env)&&q.get('clubPreview')==='1';
+   for(const id of ids)output[id]=(result.get(id)||[]).map(o=>listingRate(o,simulation?internalClubPreviewTarget(process.env,true,o.amount+o.fees.filter(f=>f.currency===o.currency&&Number.isFinite(f.amount)).reduce((n,f)=>n+f.amount,0),o.currency):null,!simulation));
    return reply({rates:output,failed:[...failed].filter(id=>!result.has(id))});
   }
   const offset=Number(q.get('offset')||'0');

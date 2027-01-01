@@ -1,4 +1,5 @@
 'use client';
+import {trackConversion} from '@/lib/conversionAnalytics';
 import {useEffect,useId,useRef,useState} from 'react';
 import type {StaySummary} from './HotelCheckout';
 import {X,ArrowRight} from 'lucide-react';
@@ -18,6 +19,7 @@ export function HotelHandoffButton({locale,href,direct=false,summary,hotel,check
  useEffect(()=>{const reset=()=>{lock.current=false;setBusy(false);window.clearTimeout(timer.current);setOpen(false)};window.addEventListener('pageshow',reset);return()=>{window.removeEventListener('pageshow',reset);window.clearTimeout(timer.current)};},[]);
  const button='inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#BF0D51] px-4 py-3 text-center text-sm font-semibold text-white [overflow-wrap:anywhere] hover:bg-[#9E0B43] disabled:opacity-60';
  function review(){
+  trackConversion('hotel_offer_select',{service_id:'hotels',language:locale});
   if(!direct||!summary||!amount){setOpen(true);return;}
   try{
    const key=crypto.randomUUID();

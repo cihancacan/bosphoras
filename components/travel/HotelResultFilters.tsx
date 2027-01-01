@@ -1,5 +1,7 @@
 'use client';
+import {trackConversion} from '@/lib/conversionAnalytics';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {writeRoomCriteria} from '@/lib/travel/hotelEngineRoomOffers';
 import {matchingHotelRate,type RateFilterOption} from '@/lib/travel/hotelEngineRateFilters';
 import {boardLabel,paymentLabel} from './hotelOfferWords';
 import {hotelReferencePriceWords} from './hotelReferencePriceWords';
@@ -68,13 +70,16 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  const [limit,setLimit]=useState(40),[mapLimit,setMapLimit]=useState(18),[mapWindow,setMapWindow]=useState<HotelMapWindow|null>(null),[selectedMapId,setSelectedMapId]=useState('');
  const anchor=initialHotels.find(h=>h.id===pinnedId)||listing.hotels.find(h=>h.id===pinnedId);
  const context=new URLSearchParams(mapContext);context.delete('hotelId');context.delete('page');context.delete('mapView');
+ const cap=Math.min(Number(budget||Infinity),Number(nightly||Infinity)*nights);
+ const linkContext=writeRoomCriteria(context,{board,payment,refund,complete:priced,sort:'asc',max:Number.isFinite(cap)&&cap>0?cap:undefined}).toString();
  const hasDistances=initialDistances||!!anchor;
  const catalogue=useMemo(()=>mapOpen?mergeListingHotels(listing.hotels,listing.areaHotels):listing.hotels,[mapOpen,listing.hotels,listing.areaHotels]);
- const items:FilterItem[]=useMemo(()=>catalogue.map(h=>({...h,href:'/travel/hotel/'+h.id+'?'+context.toString(),distance:h.id===pinnedId?null:hotelDistanceKm(anchor,h),rates:listing.rates[h.id]||[],status:listing.statuses[h.id]})),[catalogue,listing.rates,listing.statuses,mapContext,pinnedId]);
+ const items:FilterItem[]=useMemo(()=>catalogue.map(h=>({...h,href:'/travel/hotel/'+h.id+'?'+linkContext,distance:h.id===pinnedId?null:hotelDistanceKm(anchor,h),rates:listing.rates[h.id]||[],status:listing.statuses[h.id]})),[catalogue,listing.rates,listing.statuses,linkContext,pinnedId]);
  const sw=listingStatusWords[locale];
  const viewKey=hotelViewKey(mapContext),viewStorage='bosphoras-hotel-view:'+viewKey,scrollRef=useRef(0),listScroll=useRef(0),mapListRef=useRef<HTMLElement>(null),layoutRef=useRef<HTMLDivElement>(null),filterRef=useRef<HTMLElement|null>(null),restoredReturn=useRef('');
  useEffect(()=>{const summary=document.querySelector<HTMLElement>('[data-hotel-stay-summary]'),root=layoutRef.current;if(!summary||!root)return;const measure=()=>root.style.setProperty('--results-top',`${getComputedStyle(summary).position==='sticky'?Math.ceil(summary.getBoundingClientRect().height)+parseFloat(getComputedStyle(summary).top||'0')+12:Math.ceil(document.querySelector('[data-travel-chrome=top]')?.getBoundingClientRect().height||66)+12}px`);measure();const observer=new ResizeObserver(measure);observer.observe(summary);return()=>observer.disconnect();},[]);
- const update=<K extends keyof HotelFilterState>(key:K,value:HotelFilterState[K])=>setFilters(old=>({...old,[key]:value}));
+ useEffect(()=>{trackConversion('hotel_results_view',{service_id:'hotels',language:locale});},[locale,cacheKey]);
+ const update=<K extends keyof HotelFilterState>(key:K,value:HotelFilterState[K])=>{trackConversion('hotel_filter_change',{service_id:'hotels',language:locale});setFilters(old=>({...old,[key]:value}));};
  useEffect(()=>{
   setFilters(readState(cacheKey));
   try{const v=JSON.parse(sessionStorage.getItem(viewStorage)||'null');setMapOpen(initialMapOpen|| (typeof v?.mapOpen==='boolean'?v.mapOpen:!!mapArea));setHighlight(typeof v?.highlight==='string'?v.highlight:'');scrollRef.current=Number.isFinite(v?.scroll)?v.scroll:0;listScroll.current=Number.isFinite(v?.listScroll)?v.listScroll:scrollRef.current;}catch{setMapOpen(!!mapArea||initialMapOpen);}
@@ -102,7 +107,7 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  const normalize=(s:string)=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const criteria={board,payment,refund,priced,budget,nightly,nights,club};
  const active=!!(board||payment||refund||priced||budget||nightly||club);
- const best=(item:FilterItem)=>matchingHotelRate(item.rates,criteria);
+ const best=(item:FilterItem)=>matchingHotelRate(item.rates,criteria,true);
  const matchesProperty=(i:FilterItem)=>normalize(i.name).includes(normalize(name.trim()))&&(starBands.length?i.stars!==null&&starBands.includes(String(Math.floor(i.stars))):true)&&(minRating==='0'||i.rating!==null&&i.rating>=Number(minRating))&&(!hasDistances||!maxDistance||i.distance!==null&&i.distance<=Number(maxDistance));
  const candidates=items.filter(i=>matchesProperty(i));
  const results=candidates.filter(i=>i.id!==pinnedId).map(item=>({item,rate:best(item),excluded:false})).filter(i=>!active||!!i.rate);
@@ -136,7 +141,7 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  useEffect(()=>{if(!mapOpen&&active&&visible.length<6&&!loadingRates&&!listing.loadingPage&&!listing.pageError&&listing.nextOffset!==null&&autoScans.current<2&&listing.hotels.length<=Math.max(limit,40)){autoScans.current++;setLimit(n=>n+40);void listing.loadMore();}},[mapOpen,active,visible.length,loadingRates,listing.loadingPage,listing.pageError,listing.nextOffset,listing.hotels.length,limit,listing.loadMore]);
  function moreHotels(){if(mapOpen){setMapLimit(n=>n+20);return;}setLimit(n=>n+40);if(visible.length<=limit&&listing.nextOffset!==null)void listing.loadMore();}
  function reset(){setFilters({...blank,sort:filters.sort});}
- function toggleMap(next:boolean){if(next)listScroll.current=window.scrollY;setMapOpen(next);setOpen(false);if(!next){setSelectedMapId('');listing.setPriority('');}try{sessionStorage.setItem(viewStorage,JSON.stringify({mapOpen:next,highlight,scroll:next?listScroll.current:window.scrollY,listScroll:listScroll.current}));}catch{}if(!next)requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,listScroll.current)));}
+ function toggleMap(next:boolean){if(next)trackConversion('hotel_map_open',{service_id:'hotels',language:locale});if(next)listScroll.current=window.scrollY;setMapOpen(next);setOpen(false);if(!next){setSelectedMapId('');listing.setPriority('');}try{sessionStorage.setItem(viewStorage,JSON.stringify({mapOpen:next,highlight,scroll:next?listScroll.current:window.scrollY,listScroll:listScroll.current}));}catch{}if(!next)requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,listScroll.current)));}
  function selectMapHotel(id:string){setSelectedMapId(id);setHighlight(id);listing.setPriority(id);if(id)mapListRef.current?.scrollTo({top:0,behavior:'auto'});}
  useEffect(()=>{if(!mapOpen||!mapAvailable)return;const before=document.body.style.overflow,previous=document.activeElement as HTMLElement|null;document.body.style.overflow='hidden';layoutRef.current?.querySelector<HTMLElement>('header button')?.focus({preventScroll:true});return()=>{document.body.style.overflow=before;previous?.focus({preventScroll:true});};},[mapOpen,mapAvailable]);
  useEffect(()=>{if(!mapOpen||!mapAvailable)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&layoutRef.current?.contains(document.activeElement)){e.preventDefault();if(open)setOpen(false);else toggleMap(false);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[mapOpen,mapAvailable,open]);
@@ -209,7 +214,7 @@ export function HotelResultFilters({initialHotels,initialNextOffset,locale,curre
  </FilterSurface>
  </div>
  <div className={layout.results}>
- <div className={layout.resultToolbar}><div className="min-w-0"><p role="status" className="text-sm font-semibold">{new Intl.NumberFormat(locale).format(mapOpen?mapResults.length:visible.length)} {sw[0]}{!mapOpen&&listing.nextOffset!==null?' +':''}</p>{!mapOpen&&(listing.loadingPage||listing.areaLoading||loadingRates)&&<p className={layout.progress}><LoaderCircle size={14} className="motion-safe:animate-spin"/>{listing.loadingPage||listing.areaLoading?sw[1]:sw[2]}</p>}</div><label className={layout.sortControl}><ArrowDownUp size={17} aria-hidden="true"/><span className="sr-only">{w[13]}</span><HotelSelect value={sort==='5'&&!hasDistances?'0':sort} onChange={e=>update('sort',e.target.value)} className={layout.sortSelect}>{[w[6],w[7],w[8],w[9],extra[4]].map((n,i)=><option key={i} value={i}>{n}</option>)}{hasDistances&&<option value="5">{geo[0]}</option>}</HotelSelect></label></div>
+ <div className={layout.resultToolbar}><div className="min-w-0"><p role="status" className="text-sm font-semibold">{!visible.length&&!mapOpen&&(loadingRates||listing.loadingPage)?sw[2]:new Intl.NumberFormat(locale).format(mapOpen?mapResults.length:visible.length)+' '+(locale==='fr'&&(mapOpen?mapResults.length:visible.length)===1?'hôtel':sw[0])+(!mapOpen&&listing.nextOffset!==null&&visible.length?' +':'')}</p>{!mapOpen&&(listing.loadingPage||listing.areaLoading||loadingRates)&&<p className={layout.progress}><LoaderCircle size={14} className="motion-safe:animate-spin"/>{listing.loadingPage||listing.areaLoading?sw[1]:sw[2]}</p>}</div><label className={layout.sortControl}><ArrowDownUp size={17} aria-hidden="true"/><span className="sr-only">{w[13]}</span><HotelSelect value={sort==='5'&&!hasDistances?'0':sort} onChange={e=>update('sort',e.target.value)} className={layout.sortSelect}>{[w[6],w[7],w[8],w[9],extra[4]].map((n,i)=><option key={i} value={i}>{n}</option>)}{hasDistances&&<option value="5">{geo[0]}</option>}</HotelSelect></label></div>
 
  <div className={layout.resultColumns+(mapAvailable&&mapOpen?' '+layout.mapColumns:'')}>
   <section ref={mapListRef} className={layout.resultList+(mapAvailable&&mapOpen?' '+layout.mobileHidden:'')}>

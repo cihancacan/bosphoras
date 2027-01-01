@@ -95,7 +95,7 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
             <span className={fieldClass + ' flex items-center justify-between gap-1'}>
               <span className="truncate">
                 {from ? dayFormat.format(from) : departureLabel}
-                {isRange && (' – ' + (to ? dayFormat.format(to) : returnLabel))}{nights>0&&' · '+nights+' '+hotelUxWords(locale as TravelLocale).nights}
+                {isRange && (' – ' + (to ? dayFormat.format(to) : returnLabel))}{nights>0&&' · '+nights+' '+(locale==='fr'&&nights===1?'nuit':hotelUxWords(locale as TravelLocale).nights)}
               </span>
               <ChevronDown size={15} className="shrink-0" aria-hidden="true"/>
             </span>
@@ -110,4 +110,3 @@ export function FlightSearchDateField({ locale, start, end, min, departureLabel,
     </div>
   );
 }
-

@@ -23,7 +23,7 @@ export function ListingPrice({rate,locale,currency,nights,status,retry,showCondi
  if(!rate)return <div className={styles.rateStatus}>{!status||status==='loading'?<><LoaderCircle size={16} className="shrink-0 motion-safe:animate-spin"/>{w[2]}</>:<><Info size={16} className="shrink-0"/><span>{status==='error'?hotelCatalogueWords[locale][2]:w[9]}</span>{retry&&<button type="button" className={styles.retryPrice} onClick={retry} aria-label={w[8]}><RefreshCw size={16}/><span>{w[8]}</span></button>}</>}</div>;
  return <div className={styles.priceStack+(compact?' '+styles.compactPriceStack:'')} data-has-club={rate.clubAmount!==null||undefined}>
   <div className={styles.publicPrice}><span>{rate.reference?ref[0]:w[4]}</span><strong>{rate.reference?'≈ ':''}{money(rate.amount)}</strong><small>{money(rate.amount/nights)} {w[6]}</small></div>
-  {rate.clubAmount!==null&&<div className={styles.clubPrice}><span>{w[5]}</span><strong>{money(rate.clubAmount)}</strong><small>{money(rate.clubAmount/nights)} {w[6]}</small>{rate.clubIndicative&&<small>{w[10]}</small>}</div>}
+  {rate.clubAmount!==null&&<div className={styles.clubPrice}><span>{w[5]}</span><strong>{money(rate.clubAmount)}</strong><small>{money(rate.clubAmount/nights)} {w[6]}</small><small>{w[10]}</small></div>}
   <small className={styles.priceCondition}>{rate.reference?ref[1]:rate.feesUnknown?terms[4]:w[11]}</small>
   {showConditions&&!rate.reference&&rate.board&&<span className={styles.condition}><BoardIcon code={rate.board} size={14}/>{boardLabel(locale,rate.board,rate.boardName)}</span>}
   {showConditions&&!rate.reference&&(rate.refundable||rate.nonRefundable)&&<span className={styles.condition} data-positive={rate.refundable}><ShieldCheck size={14}/>{rate.refundable?terms[0]:terms[1]}</span>}

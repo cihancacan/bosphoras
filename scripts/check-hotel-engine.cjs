@@ -196,3 +196,21 @@ test('checkout preserves the selected offer without forwarding simulated prices 
   assert.equal(hotelOfferCheckout(stay,{...offer,...invalid}),null);
  }
 });
+
+const {readRoomCriteria,writeRoomCriteria}=require('../lib/travel/hotelEngineRoomOffers.ts');
+test('selection survives list, map, checkout and back including meal groups and maximum total',()=>{
+ const q=new URLSearchParams('language=fr&currency=EUR');
+ const c={refund:true,complete:true,board:'BI,HB,AI',payment:'NUITEE_PAY,PROPERTY_PAY',max:1800,sort:'desc'};
+ assert.deepEqual(readRoomCriteria(writeRoomCriteria(q,c)),c);
+ const item={key:'1',price:1200,complete:true,boards:['HB'],payments:['NUITEE_PAY'],refundable:true,direct:true};
+ const rows=[item,{...item,price:900,refundable:false},{...item,boards:['RO']},{...item,price:1900},{...item,payments:[]}];
+ assert.deepEqual(filterRoomOfferGroups([{key:'a',choices:rows}],readRoomCriteria(q))[0].choices,[item]);
+ assert.equal(writeRoomCriteria(q,{refund:false,complete:false,board:'',payment:'',sort:'asc'}).toString(),'language=fr&currency=EUR');
+});
+test('prefer verified offers when the other price is indicative',()=>{
+ const a={key:'a',price:75,complete:false,boards:[],payments:[],refundable:false,direct:false};
+ const b={...a,key:'b',price:100,complete:true,direct:true};
+ assert.equal(filterRoomOfferGroups([{key:'1',choices:[a]},{key:'2',choices:[b]}],readRoomCriteria(new URLSearchParams()))[0].key,'2');
+ const verified={...b,board:'BI',verified:true,reference:false};
+ assert.equal(matchingHotelRate([{...verified,price:75,verified:false,reference:true},verified],{board:'BI',nights:1},true),verified);
+});

@@ -39,12 +39,6 @@
 .methods summary{list-style:none;cursor:pointer;font-size:14px;font-weight:650}
 .methods[open] svg{transform:rotate(180deg)}
 .methods p{margin-top:9px}
-.badges{flex-wrap:wrap;gap:6px}
-.badges span{border:1px solid #dfe6e9;border-radius:7px;min-height:33px;padding:5px 8px;gap:4px;font-weight:650;font-size:12px;white-space:nowrap}
-.badges span:nth-child(2){color:black}
-.badges b{color:#2166d2}
-.badges span:last-child{color:#272930;border-bottom:2px solid #f88b29}.badges b{font-style:italic;color:#163787;font-size:14px}.mc{width:13px;height:13px;border-radius:50%;background:#e73024;box-shadow:8px 0 #ffac18;margin-inline-end:9px}.wallets{display:flex;gap:6px;margin-top:8px}.wallets span{border-radius:6px;padding:5px 10px;background:#f1f4f6;color:#273441;font-size:12px;font-weight:600}
-.pay .note{display:block;margin-top:8px;font-size:11px}
 @media(max-width:800px){
 .grid{grid-template-columns:1fr;gap:14px}
 .top>div,.main{padding-inline:14px}
@@ -82,3 +76,19 @@
 .hotel .total{margin-bottom:4px}
 .hotel .hero{height:178px}
 @media(max-width:800px){.hotel{grid-row:1}.hotel .hero{height:106px}.hotel .body{padding:12px 16px;gap:7px}.hotel .room{padding-top:7px}.hotel .pay{padding-block:10px}.hotel .total{padding-top:8px;margin-top:8px}.hotel .row{margin:2px 0}.stack .pair{gap:9px}.stack .pair+.pair,.stack fieldset>div+.pair{grid-template-columns:1fr}.stack .go{font-size:14px}}
+
+.stack label.toggle{display:flex;align-items:center;gap:10px;font-weight:500;margin-bottom:14px;cursor:pointer}
+.toggle input[type=checkbox]{width:18px;min-height:18px;margin:0;accent-color:#b60d4d}
+.promoBox{border-radius:15px;background:white;border:1px solid #dee5e9;padding:0 22px;min-width:0}
+.promoBox summary{padding:16px 0;font-size:14px;font-weight:600;cursor:pointer;color:#9e0b43}
+.promoBox fieldset{border:0;padding:0 0 16px;margin:0;min-width:0}
+.promo button{flex:none;white-space:nowrap}
+.stack .pay{margin:0;min-width:0}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;border-top:1px solid #dfe7e9;padding-top:12px}
+.links a{font-size:13px;text-decoration:underline;color:#254860;padding:6px 0;text-underline-offset:3px}
+.links a:first-child{font-weight:650;color:#9e0b43}
+.line small.penalty{border-inline-start:3px solid #d4a45d;padding-inline-start:9px;color:#604526;margin-top:4px}
+.hotel .body>small{color:#536878}
+.stack .safe{justify-content:flex-start}
+.stack [role=alert]{font-weight:600}
+@media(max-width:800px){.hotel{min-width:0}.grid{grid-template-columns:minmax(0,1fr)}.stack{gap:12px}.promoBox{padding:0 15px}.promo button{padding-inline:10px;font-size:14px}.hotel .total b{font-size:20px}.hotel .total{flex-wrap:wrap}.stack .go:enabled{position:sticky;bottom:8px}.stack .pay:has(.go:enabled){overflow:visible}}
