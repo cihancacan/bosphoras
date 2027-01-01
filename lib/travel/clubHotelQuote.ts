@@ -38,19 +38,34 @@ export async function memberOffer(token:string,id:string,base:number,currency:st
  const p=JSON.parse(Buffer.concat([cipher.update(buf.subarray(12,-16)),cipher.final()]).toString());
  if(p.exp<=Date.now()||p.id!==hash(id)||p.base!==base||p.stay.currency!==currency)return null;
  const {hotelId,...stay}=p.stay;
- const margin=Number(((p.price/p.net-1)*100).toFixed(6));
+ let margin=Number(((p.price/p.net-1)*100).toFixed(6));
+ const unit=10**-(new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits??2);
+ let previous:{price:number;margin:number}|undefined;
+ for(let attempt=0;attempt<3;attempt++){
  if(!Number.isFinite(margin)||margin<=0||margin>100)return null;
  const response=await fetch('https://api.liteapi.travel/v3.0/hotels/rates',{method:'POST',headers:{'X-API-Key':process.env.NUITEE_API_KEY!.trim(),'Content-Type':'application/json'},body:JSON.stringify({...stay,hotelIds:[hotelId],roomMapping:true,maxRatesPerHotel:40,includeHotelData:false,timeout:10,margin}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
- if(!response.ok)return null;
+ if(!response.ok){console.warn('club-check status',response.status);return null;}
  const data=(await response.json()).data;
  const offers=Array.isArray(data)?data.find(h=>h.hotelId===hotelId)?.roomTypes:null;
  if(!Array.isArray(offers))return null;
+ let candidate:number|undefined;let matches=0;
  for(const o of offers){
   if(!o?.offerId||signature(o)!==p.match)continue;
   const value=(v:any)=>[v].flat().find(x=>x?.currency===currency&&Number.isFinite(x.amount))?.amount;
   const price=value(o.offerRetailRate);
   const commission=o.rates.reduce((n:number,r:Raw)=>n+value(r.commission),0);
-  if(price===p.price&&commission>0&&Math.abs(price-commission-p.net)<0.001)return {id:o.offerId,price,fees:p.fees,penalties:o.rates.map((r:Raw)=>(r.cancellationPolicies.cancelPolicyInfos||[]).map((f:Raw)=>f.type==='amount'&&f.currency===currency&&Number.isFinite(f.amount)?f.amount:null))};
+  matches++;
+  if(!Number.isFinite(price)||!(commission>0)||Math.abs(price-commission-p.net)>unit+1e-7)continue;
+  if(candidate===undefined||Math.abs(price-p.price)<Math.abs(candidate-p.price))candidate=price;
+  if(price===p.price)return {id:o.offerId,price,fees:p.fees,penalties:o.rates.map((r:Raw)=>(r.cancellationPolicies.cancelPolicyInfos||[]).map((f:Raw)=>f.type==='amount'&&f.currency===currency&&Number.isFinite(f.amount)?f.amount:null))};
+ }
+ // Only refine against the same room, terms and net. Never accept a near miss.
+ console.info('club-check',JSON.stringify({attempt,matches,count:offers.length,delta:candidate==null?null:Math.round((candidate-p.price)/unit)}));
+ if(candidate===undefined||previous?.price===candidate)break;
+ const slope:number=previous?(candidate-previous.price)/(margin-previous.margin):p.net/100;
+ if(!(slope>0))break;
+ previous={price:candidate,margin};
+ margin=Number((margin+(p.price-candidate)/slope).toFixed(6));
  }
  return null;
 }
