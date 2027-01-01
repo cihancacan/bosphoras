@@ -233,3 +233,29 @@ test('explicit null taxes means included; absent or invalid taxes remain unknown
   assert.equal(choices.get('reference').referenceOnly,true);
  }finally{global.fetch=savedFetch;if(oldKey===undefined)delete process.env.NUITEE_API_KEY;else process.env.NUITEE_API_KEY=oldKey;}
 });
+
+test('Club quote binds the stay, exact room terms, net and ten percent total including fixed fees',async()=>{
+ const {clubProof,memberOffer}=require('../lib/travel/clubHotelQuote.ts');
+ const old={...process.env},saved=global.fetch;
+ try{
+  Object.assign(process.env,{VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'preview-club-ux-20261225',NUITEE_API_KEY:'sand_offline',HOTEL_ENGINE_PREVIEW_DISABLED:'false'});
+  const stay={hotelId:'lp123',currency:'EUR',checkin:day(10),checkout:day(12),guestNationality:'FR',occupancies:[{adults:2}]};
+  const room={name:'King',boardType:'BI',cancellationPolicies:{refundableTag:'RFN'},retailRate:{taxesAndFees:[{included:false,amount:10,currency:'EUR'}]}};
+  const offer={offerId:'public',rates:[room]};
+  const proof=clubProof(stay,offer,100,10,20);
+  assert.ok(proof);assert.equal(clubProof(stay,offer,100,10,10),undefined);
+  let rate={...room,commission:{amount:9,currency:'EUR'}};
+  global.fetch=async(url,options)=>{
+   assert.equal(JSON.parse(options.body).margin,11.25);
+   return Response.json({data:[{hotelId:'lp123',roomTypes:[{offerId:'member',offerRetailRate:{currency:'EUR',amount:89},rates:[rate]}]}]});
+  };
+  assert.deepEqual(await memberOffer(proof,'public',100,'EUR'),{id:'member',price:89,fees:10});
+  assert.equal(await memberOffer(proof,'other',100,'EUR'),null);
+  assert.equal(await memberOffer(proof,'public',99,'EUR'),null);
+  assert.equal(await memberOffer(proof,'public',100,'USD'),null);
+  rate.boardType='RO';assert.equal(await memberOffer(proof,'public',100,'EUR'),null);
+  rate.boardType='BI';rate.cancellationPolicies={refundableTag:'NRFN'};
+  assert.equal(await memberOffer(proof,'public',100,'EUR'),null);
+  process.env.VERCEL_ENV='production';assert.equal(await memberOffer(proof,'public',100,'EUR'),null);
+ }finally{global.fetch=saved;for(const k of ['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','NUITEE_API_KEY','HOTEL_ENGINE_PREVIEW_DISABLED'])if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
+});

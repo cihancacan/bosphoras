@@ -1,3 +1,6 @@
+import {clubContext} from '@/lib/club/server';
+import {activeClubMembership} from '@/lib/club/entitlement';
+import {memberOffer} from '@/lib/travel/clubHotelQuote';
 import {NextRequest,NextResponse} from 'next/server';
 import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import {hotelEnginePreviewEnabled} from '@/lib/travel/hotelEnginePreviewGuard';
@@ -31,7 +34,7 @@ export async function POST(req:NextRequest){
   return (await result.json()).data;
  }
  try{
-  const raw=await req.text();if(raw.length>18000)return reply({},413);
+  const raw=await req.text();if(raw.length>25000)return reply({},413);
   const b=JSON.parse(raw);
   if(b.action==='finish'){
    if(!/^[0-9a-f]{32}$/.test(b.id))return reply({},400);
@@ -52,9 +55,18 @@ export async function POST(req:NextRequest){
   const holder=b.holder?{firstName:clean(b.holder.firstName),lastName:clean(b.holder.lastName)}:guests[0];
   if(!Number.isFinite(b.base)||b.base<=0||!/^[A-Z]{3}$/.test(b.currency))return reply({},400);
   if(b.action==='prepare'&&(!holder?.firstName||!holder?.lastName||!/^\+[0-9]{6,15}$/.test(phone.replace(/ /g,''))||!/^\S+@\S+\.\S+$/.test(email)||!phone||!guests.length||guests.length>6||guests.some((g:any)=>!g.firstName||!g.lastName)))return reply({},400);
-  const data=await call('prebook',{offerId,usePaymentSdk:true,...(voucherCode?{voucherCode}:{})});
+  let chosen=offerId,expected=b.base;
+  if(b.club===true){
+   if(voucherCode||!b.proof)return reply({error:'club'},400);
+   const ctx=await clubContext(req);
+   if('error' in ctx||ctx.mode!=='preview'||!await activeClubMembership(ctx.db,ctx.user.id))return reply({error:'membership'},403);
+   const match=await memberOffer(b.proof,offerId,b.base,b.currency);
+   if(!match||Math.abs(match.fees-b.fees)>0.001||!Number.isFinite(b.fees))return reply({error:'rate'},409);
+   chosen=match.id;expected=match.price;
+  }
+  const data=await call('prebook',{offerId:chosen,usePaymentSdk:true,...(voucherCode?{voucherCode}:{})});
   const amount=voucherCode?data?.sellingPriceToUser:data?.price;
-  if(!data||data.currency!==b.currency||!Number.isFinite(amount)||amount<=0||data.priceChanged||(!voucherCode&&Math.abs(amount-b.base)>0.001)||(voucherCode&&!(amount<b.base)))return reply({},409);
+  if(!data||(b.club===true&&data.sellingPriceToUser!=null&&data.sellingPriceToUser!==expected)||data.currency!==b.currency||!Number.isFinite(amount)||amount<=0||data.priceChanged||(!voucherCode&&Math.abs(amount-expected)>0.001)||(voucherCode&&!(amount<b.base)))return reply({},409);
   if(b.action==='quote')return reply({amount});
   if(amount!==b.accepted||!data.prebookId||!data.transactionId||!data.secretKey)return reply({},409);
   const id=randomBytes(16).toString('hex');

@@ -18,18 +18,19 @@ export function HotelHandoffButton({locale,href,direct=false,summary,hotel,check
  useEffect(()=>{if(!open)return;const el=dialog.current;if(!el)return;const overflow=document.body.style.overflow;el.showModal();document.body.style.overflow='hidden';return()=>{if(el.open)el.close();document.body.style.overflow=overflow;trigger.current?.focus({preventScroll:true});};},[open]);
  useEffect(()=>{const reset=()=>{lock.current=false;setBusy(false);window.clearTimeout(timer.current);setOpen(false)};window.addEventListener('pageshow',reset);return()=>{window.removeEventListener('pageshow',reset);window.clearTimeout(timer.current)};},[]);
  const button='inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#BF0D51] px-4 py-3 text-center text-sm font-semibold text-white [overflow-wrap:anywhere] hover:bg-[#9E0B43] disabled:opacity-60';
- function review(){
+ function review(club=false){
   trackConversion('hotel_offer_select',{service_id:'hotels',language:locale});
   if(!direct||!summary||!amount){setOpen(true);return;}
   try{
    const key=crypto.randomUUID();
-   const entry={summary,href,hotel,locale,checkin,checkout,rooms,roomNames,plans,amount,priceLabel,currency,back:location.pathname+location.search+'#rooms',created:Date.now()};
+   const entry={club,summary,href,hotel,locale,checkin,checkout,rooms,roomNames,plans,amount,priceLabel,currency,back:location.pathname+location.search+'#rooms',created:Date.now()};
    sessionStorage.setItem('hotel-review:'+key,JSON.stringify(entry));
    window.location.assign('/travel/checkout?stay='+key);
   }catch{setOpen(true);}
  }
  return <>
-  <button ref={trigger} type="button" className={button} aria-haspopup={direct?undefined:"dialog"} onClick={review}>{direct?publicBooking[locale]:w.verify}</button>
+  <button ref={trigger} type="button" className={button} aria-haspopup={direct?undefined:"dialog"} onClick={()=>review()}>{direct?publicBooking[locale]:w.verify}</button>
+  {direct&&summary?.clubProof&&<button type="button" className="mt-2 min-h-11 w-full rounded-lg border border-[#bf0d51] bg-white px-3 text-sm font-semibold text-[#a00b43]" onClick={()=>review(true)}>{locale==='fr'?'Vérifier mon tarif Club −10 %':'Bosphoras Club −10%'}</button>}
   {open&&<dialog ref={dialog} aria-labelledby={id} onCancel={e=>{e.preventDefault();setOpen(false)}} className="m-auto max-h-[90dvh] w-[min(94vw,480px)] max-w-full overflow-y-auto rounded-2xl border border-[#dce6e9] bg-white p-5 text-[#183341] shadow-xl backdrop:bg-black/40" dir={locale==='ar'?'rtl':'ltr'} lang={locale}>
    <div className="flex items-center justify-between gap-2"><h2 id={id} className="text-xl font-bold">{w.stay}</h2><button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border" aria-label={w.close} onClick={()=>setOpen(false)}><X size={20}/></button></div>
    <p className="mt-3 break-words text-lg font-bold">{hotel}</p><p className="mt-1 text-sm text-[#465c68]">{date(checkin)} – {date(checkout)}</p>
