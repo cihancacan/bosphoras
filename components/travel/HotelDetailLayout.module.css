@@ -104,3 +104,17 @@
 .locationButton {display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#a20d45;border:1px solid #e7a7c0;border-radius:12px;padding:10px 15px;min-height:44px;font-weight:700;font-size:13px;white-space:nowrap;}
 .locationButton:hover {background:#fff0f5;}
 @media(max-width:480px){.infoCard{padding:15px;}.infoCard h2,.infoCard summary {font-size:17px;}.singleCarousel .galleryArrow {width:31px;height:31px;flex-basis:31px;}.galleryControls{inset-inline:5px;}}
+
+/* Present rate conditions and pricing as a balanced pair, including reference-only offers. */
+.offerFacts{min-width:0;display:grid;align-content:center;gap:12px;overflow-wrap:anywhere;}
+.referenceFacts,.cancellationFacts{padding:10px 12px;border:1px solid #e3e9ed;border-radius:10px;background:#f7f9fa;}
+.cancellationFacts{margin-top:8px;}
+.offerPrice{justify-content:center;gap:7px;}
+.offerPrice :global([data-club-price-pending]),.leadPrice :global([data-club-price-pending]){min-height:0;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.offerPrice :global([data-club-price-pending]) small,.leadPrice :global([data-club-price-pending]) small{text-align:end;}
+.leadPrice{min-width:0;padding:12px;border-radius:13px;background:#fff;border:1px solid #e5eaed;}
+.leadPrice :global([data-hotel-price-block]) strong{font-size:clamp(19px,2vw,25px);}
+.stayCard{gap:10px;}
+@media(min-width:768px){.offerRow{grid-template-columns:minmax(0,1fr) minmax(210px,44%);align-items:center;padding:14px 16px;gap:16px;}.offerPrice{padding-inline-start:16px;}}
+@media(min-width:1280px){.offerRow{grid-template-columns:minmax(0,1fr) minmax(245px,43%);}}
+@media(max-width:767px){.offerRow{gap:8px;padding:13px;}.offerPrice{padding-top:10px;}.referenceFacts,.cancellationFacts{padding:9px 10px;}}

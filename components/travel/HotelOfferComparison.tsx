@@ -2,12 +2,13 @@
 import {trackConversion} from '@/lib/conversionAnalytics';
 import {useEffect,useState,type ReactNode} from 'react';
 import type {TravelLocale} from '@/lib/travel/i18n';
-import {listingStatusWords} from './hotelListingWords';
 import {hotelRoomBrowseWords} from './hotelRoomBrowseWords';
 import {offerWords,boardLabel,paymentLabel} from './hotelOfferWords';
 import {hotelRoomOfferWords} from './hotelRoomOfferWords';
 import {writeRoomCriteria,commonRoomBoard,filterRoomOfferGroups,type RoomOfferOption,type RoomOfferCriteria} from '@/lib/travel/hotelEngineRoomOffers';
 import {hotelUxWords} from './hotelUxWords';
+import {HotelPriceBlock} from './HotelPriceBlock';
+import {hotelReferencePriceWords} from './hotelReferencePriceWords';
 import styles from './HotelDetailLayout.module.css';
 import {SlidersHorizontal,ChevronDown, Coffee, ShieldCheck, Plus, Minus} from 'lucide-react';
 
@@ -19,7 +20,7 @@ function RoomGroupCard({group,locale}:{group:RoomGroup;locale:TravelLocale}){
  const browse=hotelRoomBrowseWords[locale], [expandedFor,setExpandedFor]=useState('');
  const signature=group.choices.map(c=>c.key).join(',');const expanded=expandedFor===signature;
  const displayed=expanded?group.choices:group.choices.slice(0,2);
- return <section data-room-offer-group className={styles.roomOfferGroup+" grid min-w-0 overflow-hidden bg-white lg:grid-cols-[minmax(0,250px)_minmax(0,1fr)]"}>
+ return <section data-room-offer-group className={styles.roomOfferGroup+" grid min-w-0 overflow-hidden bg-white lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]"}>
   <div className="grid min-w-0 content-start gap-4 border-b border-[#dce6e9] bg-[#f9fafb] p-3 sm:p-4 lg:border-b-0 lg:border-e">{group.room}</div>
   <div className="min-w-0">
    <div className="divide-y divide-[#dce6e9]">{displayed.map(c=><div key={c.key} data-room-offer>{c.node}</div>)}</div>
@@ -72,14 +73,14 @@ export function HotelOfferComparison({groups,locale,initial}:{initial?:RoomOffer
 
 
 
-export function StayLead({initial,options,locale,currency,nights}:{initial:RoomOfferCriteria;options:RoomOfferOption[];locale:TravelLocale;currency:string;nights:number}){
+type LeadChoice=RoomOfferOption&{clubAmount?:number|null;publicIndicative?:boolean};
+export function StayLead({initial,options,locale,currency,nights,clubPreview=false}:{initial:RoomOfferCriteria;options:LeadChoice[];locale:TravelLocale;currency:string;nights:number;clubPreview?:boolean}){
  const [criteria,set]=useState(initial);
  useEffect(()=>{
   const read=(e:Event)=>set((e as CustomEvent<RoomOfferCriteria>).detail);
   window.addEventListener('hotel-criteria',read);
   return ()=>window.removeEventListener('hotel-criteria',read);
  },[]);
- const best=filterRoomOfferGroups([{key:'lead',choices:options.filter(o=>o.direct)}],{...criteria,sort:'asc'})[0]?.choices[0];
- const money=new Intl.NumberFormat(locale,{style:'currency',currency});
- return best?.price?<div className="my-2"><strong className="block text-2xl text-[#BF0D51]">{money.format(best.price)}</strong><small>{listingStatusWords[locale][4]} · {money.format(best.price/nights)} {listingStatusWords[locale][6]}</small></div>:null;
+ const best=filterRoomOfferGroups<LeadChoice,{key:string;choices:LeadChoice[]}>([{key:'lead',choices:options.filter(o=>o.price!==null&&o.price>0)}],{...criteria,sort:'asc'})[0]?.choices[0];
+ return best?.price?<div className={styles.leadPrice}><HotelPriceBlock locale={locale} currency={currency} publicAmount={best.price} publicLabel={best.publicIndicative?hotelReferencePriceWords[locale][0]:undefined} clubAmount={best.clubAmount} clubPending={clubPreview} indicative={clubPreview} nights={nights}/>{best.publicIndicative&&<p className="mt-2 text-xs text-[#576b77]">{hotelReferencePriceWords[locale][1]}</p>}</div>:<p className="text-sm text-[#576b77]">{offerWords[locale][7]}</p>;
 }
