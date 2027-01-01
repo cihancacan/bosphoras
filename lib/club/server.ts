@@ -1,5 +1,6 @@
 import 'server-only';
-import {createClient} from '@supabase/supabase-js';
+import {createClient,type SupabaseClient} from '@supabase/supabase-js';
+import {sandboxAdapter,sandboxConnection} from './sandboxAdapter';
 import {createHmac} from 'node:crypto';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ids=(name:string)=>(process.env[name]||'').split(',').map(s=>s.trim().toLowerCase()).filter(s=>uuid.test(s));
@@ -15,27 +16,46 @@ export function clubConfig(){
  const hmac=process.env[prefix+'CODE_SECRET']?.trim();
  const allowedIds=ids('CLUB_TEST_SHARED_USER_IDS');
  const adminIds=ids(prefix+'ADMIN_USER_IDS');
- if(process.env[prefix+'ENABLED']!=='true'||!url||!publishableKey||!secret||!hmac||hmac.length<32)return null;
+ if(process.env[prefix+'ENABLED']!=='true'||!url||!publishableKey||!hmac||hmac.length<32)return null;
  let shared=false;
  try{
   const u=new URL(url);
   if(u.protocol!=='https:'||!/^([a-z0-9]+)\.supabase\.co$/.test(u.hostname)||['cindvmntjtzxesqkxrfp.supabase.co','uusonasaqmvocpyqxaej.supabase.co'].includes(u.hostname)||u.pathname!=='/'||u.search||u.hash||u.username||u.password||u.port)return null;
   shared=u.hostname==='udbzytlmcnljlegmolcx.supabase.co';
   if(mode==='production'&&(!shared||process.env.CLUB_PROD_SHARED_PROPERTY_DESK!=='true'||!adminIds.length))return null;
-  if(mode==='preview'&&shared&&(process.env.CLUB_TEST_SHARED_PROPERTY_DESK!=='true'||!allowedIds.length))return null;
-  if(!publishableKey.startsWith('sb_publishable_')||!secret.startsWith('sb_secret_'))return null;
+  if(mode==='preview'&&shared&&(process.env.CLUB_TEST_SHARED_PROPERTY_DESK!=='true'||process.env.VERCEL_GIT_COMMIT_REF!=='preview-club-ux-20261225'||!allowedIds.length))return null;
+  if(!publishableKey.startsWith('sb_publishable_'))return null;
  }catch{return null;}
- return {mode,url,publishableKey,secret,hmac,shared,allowedIds,adminIds};
+ // Shared previews MUST use the private database role, never a service-role secret.
+ const sandbox=mode==='preview'&&shared?sandboxConnection(process.env.CLUB_TEST_SANDBOX_DATABASE_URL):null;
+ if(mode==='preview'&&shared){if(!sandbox||secret)return null;}
+ else if(!secret?.startsWith('sb_secret_'))return null;
+ return {mode,url,publishableKey,secret:secret??'',hmac,shared,allowedIds,adminIds,sandbox};
 }
 // This release does not yet implement a supplier-backed discount or tax calculation.
 const productionCommerceImplemented=false;
 type Config=NonNullable<ReturnType<typeof clubConfig>>;
-export async function clubRuntime(c:Config,db=createClient(c.url,c.secret,opts)){
+// The preview uses the same narrow database vocabulary as the existing routes.
+// The adapter is not a general Supabase client: unsupported operations fail closed.
+let sandboxPool:any;
+export function clubDatabase(c:Config):SupabaseClient{
+ if(c.mode==='preview'&&c.shared){
+  if(!c.sandbox)throw new Error('sandbox_database_unavailable');
+  if(!sandboxPool){
+   const {Pool}=require('pg');
+   sandboxPool=new Pool({...c.sandbox,ssl:{rejectUnauthorized:true},max:2,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,query_timeout:8000});
+   sandboxPool.on('error',()=>{});
+  }
+  return sandboxAdapter((sql,params)=>sandboxPool.query(sql,params)) as unknown as SupabaseClient;
+ }
+ return createClient(c.url,c.secret,opts);
+}
+export async function clubRuntime(c:Config,db=clubDatabase(c)){
  // Independent previews need no shared-database launch gate. Shared Property Desk always does.
  if(!c.shared)return c.mode==='preview'?{signupOpen:true,salesOpen:true}:null;
  const {data,error}=await db.from('club_runtime_gate').select('mode,registration_open,supplier_benefit_verified,tax_ready,sales_open').eq('id',1).single();
  if(error||!data||data.mode!==c.mode)return null;
- if(c.mode==='preview')return {signupOpen:false,salesOpen:true};
+ if(c.mode==='preview')return {signupOpen:false,salesOpen:data.sales_open===true};
  return {signupOpen:data.registration_open===true,salesOpen:productionCommerceImplemented&&data.registration_open===true&&data.supplier_benefit_verified===true&&data.tax_ready===true&&data.sales_open===true};
 }
 export async function clubPublicConfig(){
@@ -51,10 +71,10 @@ export async function clubContext(request:Request){
  const {data,error}=await auth.auth.getUser(token);
  if(error||!data.user||!data.user.email_confirmed_at||data.user.is_anonymous)return {error:'unauthorized' as const};
  const user=data.user;const id=user.id.toLowerCase();
- const db=createClient(c.url,c.secret,opts);
+ if(c.mode==='preview'&&c.shared&&!c.allowedIds.includes(data.user.id.toLowerCase()))return {error:'unauthorized' as const};
+ const db=clubDatabase(c);
  const runtime=await clubRuntime(c,db);if(!runtime)return {error:'disabled' as const};
  if(c.mode==='preview'){
-  if(c.shared&&!c.allowedIds.includes(data.user.id.toLowerCase()))return {error:'unauthorized' as const};
   const p=await db.from('club_profiles').upsert({user_id:user.id},{onConflict:'user_id',ignoreDuplicates:true});
   if(p.error)return {error:'unavailable' as const};
  }else{

@@ -62,3 +62,43 @@ test('automatic return requires an active and currently valid membership',()=>{
  assert.equal(canResumeClubStay(member,resumeNow),true);
  for(const patch of [{status:'free'},{status:'refunded'},{startsAt:new Date(resumeNow+1).toISOString()},{endsAt:new Date(resumeNow).toISOString()},{endsAt:null}])assert.equal(canResumeClubStay({...member,...patch},resumeNow),false);
 });
+
+// Private shared-project adapter: only parameterized Club sandbox statements.
+const {sandboxAdapter,sandboxConnection}=require('../lib/club/sandboxAdapter.ts');
+test('shared preview accepts only the narrow role in the Bosphoras project',()=>{
+ const good='postgresql://club_sandbox_login.udbzytlmcnljlegmolcx:DUmmyForTests@aws-0-eu-central-1.pooler.supabase.com:6543/postgres';
+ assert.equal(sandboxConnection(good)?.user,'club_sandbox_login.udbzytlmcnljlegmolcx');
+ for(const s of [good.replace('club_sandbox_login','postgres'),good.replace('udbzytlmcnljlegmolcx','otherproject'),good.replace('6543','5432'),good+'?sslmode=disable',good.replace('supabase.com','example.com'),good.replace('postgresql:','http:'),good.replace(':DUmmyForTests','')])assert.equal(sandboxConnection(s),null);
+});
+test('shared preview adapter never interpolates values or accepts live table names',async()=>{
+ const calls=[];const db=sandboxAdapter(async(sql,params)=>{calls.push({sql,params});return {rows:[{status:'active'}]};});
+ const suspicious="' OR 1=1 --";
+ const result=await db.from('club_memberships').select('status').eq('user_id',suspicious).eq('status','active').order('ends_at',{ascending:false}).limit(1).maybeSingle();
+ assert.equal(result.data.status,'active');
+ assert.equal(calls[0].sql,'select "status" from club_sandbox."club_memberships" where "user_id" = $1 and "status" = $2 order by "ends_at" desc limit 1');
+ assert.deepEqual(calls[0].params,[suspicious,'active']);
+ for(const name of ['profiles','public.club_memberships','constructor','__proto__'])assert.throws(()=>db.from(name));
+ assert.throws(()=>db.from('club_profiles').select('account_origin'));
+ assert.throws(()=>db.from('club_profiles').select('user_id').order('id;delete'));
+ assert.equal((await db.rpc('club_begin_checkout_v2',{})).error.message,'sandbox_database_unavailable');
+ assert.equal(calls.length,1);
+});
+test('private shared preview uses named arguments and rejects unexpected fields',async()=>{
+ const calls=[];const db=sandboxAdapter(async(sql,params)=>{calls.push({sql,params});return {rows:[{data:'ok'}]};});
+ const args={p_order:'test',p_kind:'paid',p_amount:8900,p_currency:'eur',p_session:'cs_test_example',p_intent:'pi_test_example',p_refunded:0};
+ assert.equal((await db.rpc('club_payment_event',args)).data,'ok');
+ assert.equal(calls[0].sql,'select club_sandbox."club_payment_event"($1::uuid,$2::text,$3::integer,$4::text,$5::text,$6::text,$7::integer) as data');
+ assert.deepEqual(calls[0].params,Object.values(args));
+ assert.ok((await db.rpc('club_payment_event',{...args,p_extra:true})).error);
+ assert.ok((await db.from('club_profiles').upsert({user_id:'example',account_origin:'production'},{onConflict:'user_id',ignoreDuplicates:true})).error);
+ assert.equal(calls.length,1);
+});
+test('private shared preview preserves closed gate, no-row and failed-query semantics',async()=>{
+ const closed=sandboxAdapter(async()=>({rows:[{mode:'preview',sales_open:false}]}));
+ assert.equal((await closed.from('club_runtime_gate').select('mode,sales_open').eq('id',1).single()).data.sales_open,false);
+ const empty=sandboxAdapter(async()=>({rows:[]}));
+ assert.equal((await empty.from('club_memberships').select('status').maybeSingle()).data,null);
+ assert.ok((await empty.from('club_profiles').select('member_number').single()).error);
+ const down=sandboxAdapter(async()=>{throw new Error('secret detail');});
+ assert.deepEqual((await down.from('club_runtime_gate').select('sales_open').single()).error,{message:'sandbox_database_unavailable'});
+});

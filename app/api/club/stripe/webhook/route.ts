@@ -1,7 +1,6 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@supabase/supabase-js';
 import type Stripe from 'stripe';
-import {clubConfig,clubRuntime} from '@/lib/club/server';
+import {clubConfig,clubRuntime,clubDatabase} from '@/lib/club/server';
 import {clubStripe,clubOrderPattern} from '@/lib/club/stripe';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -13,7 +12,7 @@ export async function POST(request:Request){
  try{event=pay.stripe.webhooks.constructEvent(await request.text(),signature,pay.webhook);}catch{return json({error:'invalid'},400);}
  if(event.livemode!==pay.livemode)return json({error:'invalid'},400);
  try{
- const db=createClient(config.url,config.secret,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const db=clubDatabase(config);
  const runtime=await clubRuntime(config,db);if(!runtime)return json({error:'disabled'},503);
  let id:string|undefined,kind:string,amount:number|null,currency:string|null,session:string|null=null,intent:string|null=null,refunded=0;
  let tax:number|null=null,country:string|null=null,taxComplete=false;

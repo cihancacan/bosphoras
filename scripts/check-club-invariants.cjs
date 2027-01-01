@@ -42,3 +42,8 @@ assert.ok(read('app/club/ClubAccount.tsx').includes('config.signupAllowed&&'));
 assert.ok(read('lib/club/server.ts').includes('productionCommerceImplemented=false'));
 assert.ok(read('lib/club/nuitee.ts').includes("clubConfig()?.mode!=='preview'"));
 assert.ok(read('docs/club-production-gate.sql').includes("values(1,'production')"));
+
+assert.ok(read('lib/club/server.ts').includes('if(!sandbox||secret)return null'));
+assert.ok(read('lib/club/server.ts').includes('salesOpen:data.sales_open===true'));
+assert.ok(read('app/api/club/stripe/webhook/route.ts').includes('clubDatabase(config)'));
+assert.ok(!read('app/api/club/stripe/webhook/route.ts').includes('config.secret'));
