@@ -468,11 +468,11 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
      </div>
     <div className={css.pay}>
      <h2>{ux.stay}</h2>
-     {discount>0&&<div className={css.row}><span>{w[3]}</span><span>{money(summary.base)}</span></div>}
-     {club&&!discount?<div className={css.row}><span>{fr?'Tarif public':'Public rate'}</span><span>{money(summary.base)}</span></div>:<div className={css.row}><span>{summary.fees===null?w[3]:labels[16]}</span><span>{money(summary.base-discount)}</span></div>}
-     {!!summary.fees&&<div className={css.row}><span>{w[4]}</span><span>{money(summary.fees)}</span></div>}
+     {club||discount>0?<div className={css.row}><span>{listingStatusWords[locale][4]}</span><span>{money(summary.base)}</span></div>:<div className={css.row}><span>{summary.fees===null?w[3]:labels[16]}</span><span>{money(summary.base)}</span></div>}
      {discount>0&&<div className={css.row}><span>{club?'Club −10 %':labels[15]}</span><span>− {money(discount)}</span></div>}
-     <div className={css.total}><div><strong>{estimate!=null?(fr?'Prix Club estimé · à vérifier':'Estimated Club price · pending verification'):club&&!discount?(fr?'Tarif public avant remise':'Public rate before discount'):club?(fr?'Total Club':'Club total'):priceLabel}</strong><small>{listingStatusWords[locale][4]}</small></div><div><b>{money(shownTotal)}</b><small>{money(shownTotal/nights)} {listingStatusWords[locale][6]}</small></div></div>
+     {discount>0&&!!summary.fees&&<div className={css.row}><span>{labels[16]}</span><span>{money(summary.base-discount)}</span></div>}
+     {!!summary.fees&&<div className={css.row}><span>{w[4]}</span><span>{money(summary.fees)}</span></div>}
+     <div className={css.total}><div><strong>{estimate!=null?(fr?'Prix Club estimé · à vérifier':'Estimated Club price · pending verification'):club&&!discount?(fr?'Tarif public avant remise':'Public rate before discount'):club?(fr?'Total Club':'Club total'):priceLabel}</strong>{!club&&!discount&&<small>{listingStatusWords[locale][4]}</small>}</div><div><b>{money(shownTotal)}</b><small>{money(shownTotal/nights)} {listingStatusWords[locale][6]}</small></div></div>
     </div>
     </aside>
    </div>
