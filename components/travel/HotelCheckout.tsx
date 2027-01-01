@@ -336,6 +336,7 @@ export function HotelCheckout({sandbox,auth}:{sandbox:boolean;auth:ClubAuth}){
 function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:ClubAuth}){
  const [pending,busy]=useState(false),[code,change]=useState(''),[discount,apply]=useState(0),[alert,notify]=useState(''),[ready,mount]=useState(false);
  const [club,selectClub]=useState(!!booking.club&&!!booking.summary.clubProof);
+ const [penalties,setPenalties]=useState<(number|null)[][]>([]);
  const [issue,setIssue]=useState('');
  const form=useRef<HTMLFormElement>(null);
  const {hotel,locale,summary,amount,currency,rooms,roomNames,checkin,checkout,plans,priceLabel,href,back}=booking;
@@ -358,7 +359,7 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
  }
 
  useEffect(()=>{trackConversion('hotel_checkout_view',{service_id:'hotels',language:locale});},[locale]);
- const quoted={club,proof:club?summary.clubProof:undefined,fees:summary.fees,offerId:new URL(href).searchParams.get('offerId'),currency,base:summary.base,code:code.trim()};
+ const quoted={club,demo:club&&!auth,proof:club?summary.clubProof:undefined,fees:summary.fees,offerId:new URL(href).searchParams.get('offerId'),currency,base:summary.base,code:code.trim()};
  function choose(next:boolean){
   if(ready||pending||next===club)return;
   selectClub(next);change('');apply(0);notify('');setIssue('');
@@ -371,15 +372,14 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
   try{
    if(Date.now()-booking.created>1200000)throw Error();
    let token:string|undefined;
-   if(club){
-    if(!auth)throw Error('config');
+   if(club&&auth){
     const client=createClient(auth.url,auth.key,{auth:{storageKey:'bosphoras-club-preview-session',persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
     token=(await client.auth.getSession()).data.session?.access_token;
     if(!token)throw Error('membership');
     setIssue('');
    }
    if(quote){
-    const r=await post({...quoted,action:'quote'},token);trackConversion('hotel_voucher_applied',{service_id:'hotels',language:locale});apply(summary.base-r.amount);return;
+    const r=await post({...quoted,action:'quote'},token);trackConversion('hotel_voucher_applied',{service_id:'hotels',language:locale});setPenalties(r.penalties||[]);apply(summary.base-r.amount);return;
    }
    const fields=new FormData(form.current);
    const guests=rooms.map((_,i)=>({firstName:fields.get('first'+i),lastName:fields.get('last'+i)}));
@@ -408,12 +408,12 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
       <h2>{fr?'Votre tarif':'Your rate'}</h2>
       <div className="grid gap-2 sm:grid-cols-2">
        <button type="button" disabled={pending||ready} aria-pressed={!club} className="rounded-xl border p-3 text-start text-sm aria-pressed:border-[#bf0d51] aria-pressed:bg-[#fff4f8]" onClick={()=>choose(false)}><strong>{fr?'Accès gratuit':'Free access'}</strong><br/>{fr?'Sans abonnement':'No subscription'} · {money(amount)}</button>
-       <button type="button" disabled={pending||ready||!summary.clubProof} aria-pressed={club} className="rounded-xl border p-3 text-start text-sm aria-pressed:border-[#bf0d51] aria-pressed:bg-[#fff4f8]" onClick={()=>choose(true)}><strong>Bosphoras Club −10 %</strong><br/>{!summary.clubProof?(fr?'Offre non éligible':'Not eligible'):discount&&club?money(amount-discount):fr?'Membres actifs':'Active members'}</button>
+       <button type="button" disabled={pending||ready||!summary.clubProof} aria-pressed={club} className="rounded-xl border p-3 text-start text-sm aria-pressed:border-[#bf0d51] aria-pressed:bg-[#fff4f8]" onClick={()=>choose(true)}><strong>Bosphoras Club −10 %</strong><br/>{!summary.clubProof?(fr?'Offre non éligible':'Not eligible'):discount&&club?money(amount-discount):!auth?(fr?'Profil de test':'Test profile'):fr?'Membres actifs':'Active members'}</button>
       </div>
       {club&&!discount&&<div className="mt-3 space-y-2 text-sm">
-       <p role="status">{!auth?(fr?'Connexion Club indisponible dans cet environnement de test.':'Club sign-in unavailable in this test environment.'):issue==='membership'?(fr?'Une adhésion active est nécessaire.':'Active membership required.'):issue?(fr?'La remise n’a pas pu être confirmée pour cette formule. Aucun paiement effectué.':'This discount could not be confirmed. No payment made.'):fr?'Vérifiez votre adhésion et le prix avant de poursuivre.':'Check membership and price before continuing.'}</p>
-       {auth&&<><button type="button" className="min-h-11 rounded-lg bg-[#183341] px-4 font-semibold text-white" disabled={!enabled||pending} onClick={()=>void request(true)}>{pending?'…':fr?'Appliquer mes −10 %':'Apply my 10% discount'}</button>
-       <a className="block py-2 font-semibold text-[#bf0d51]" onClick={()=>saveClubStay()} href={'/club/dashboard?lang='+locale}>{fr?'Se connecter au Club':'Club sign-in'}</a></>}
+       <p role="status">{issue==='membership'?(fr?'Une adhésion active est nécessaire.':'Active membership required.'):issue?(fr?'La remise n’a pas pu être confirmée pour cette formule. Aucun paiement effectué.':'This discount could not be confirmed. No payment made.'):!auth?(fr?'Démonstration Club · Aucun abonnement ni débit réel.':'Club demo · No subscription or real charge.'):fr?'Vérifiez votre adhésion et le prix avant de poursuivre.':'Check membership and price before continuing.'}</p>
+       <button type="button" className="min-h-11 rounded-lg bg-[#183341] px-4 font-semibold text-white" disabled={!enabled||pending} onClick={()=>void request(true)}>{pending?'…':!auth?(fr?'Tester les −10 %':'Test 10% off'):fr?'Appliquer mes −10 %':'Apply my 10% discount'}</button>
+       {auth&&<a className="block py-2 font-semibold text-[#bf0d51]" onClick={()=>saveClubStay()} href={'/club/dashboard?lang='+locale}>{fr?'Se connecter au Club':'Club sign-in'}</a>}
       </div>}
       {club&&discount>0&&<p role="status" className="mt-2 text-sm font-semibold text-green-800">{fr?'Remise Club vérifiée':'Club discount verified'} · −{money(discount)}</p>}
      </section>}
@@ -461,7 +461,7 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
       {summary.address&&<small>{summary.address}</small>}
       <div className={css.line}><CalendarDays/><div><strong>{date(checkin)} – {date(checkout)}</strong><small>{nights} {nightLabel}</small></div></div>
       <div className={css.line}><UsersRound/><strong>{adults} {fr&&adults===1?'adulte':ux.adults}{children>0?' · '+children+' '+(fr&&children===1?'enfant':ux.children):''}</strong></div>
-      {rooms.map((r,i)=><div key={i} className={css.room}><div className={css.line}><BedDouble/><div><small>{rooms.length>1?ux.room+' '+(i+1):w[1]}</small><strong>{roomNames[i]}</strong><span>{plans[i]}</span><span>{summary.terms[i]}</span>{summary.policies?.[i]?.map((text,j)=><small className={css.penalty} key={j}>{text}</small>)}</div></div></div>)}
+      {rooms.map((r,i)=><div key={i} className={css.room}><div className={css.line}><BedDouble/><div><small>{rooms.length>1?ux.room+' '+(i+1):w[1]}</small><strong>{roomNames[i]}</strong><span>{plans[i]}</span><span>{summary.terms[i]}</span>{summary.policies?.[i]?.map((text,j)=><small className={css.penalty} key={j}>{club&&discount>0&&penalties[i]?.[j]!=null?text.replace(/ · [^·]+$/,' · '+money(penalties[i][j]!)):text}</small>)}</div></div></div>)}
      </div>
     <div className={css.pay}>
      <h2>{ux.stay}</h2>

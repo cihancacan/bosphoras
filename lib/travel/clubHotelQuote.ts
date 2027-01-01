@@ -14,7 +14,11 @@ function signature(o:Raw){
   if(!r?.name||!r.boardType||r.rateType==='package'||r.loyaltyMembershipIdRequired||!['RFN','NRFN'].includes(r.cancellationPolicies?.refundableTag))return null;
   const fees=r.retailRate?.taxesAndFees;
   if(fees!==null&&(!Array.isArray(fees)||fees.some((f:Raw)=>!f||typeof f.included!=='boolean')))return null;
-  rooms.push([r.mappedRoomId,r.name,r.boardType,r.boardName,r.adultCount,r.childCount,r.occupancyNumber,r.rateType,r.paymentTypes,r.remarks,r.perks,r.cancellationPolicies,fees?.filter((f:Raw)=>!f.included)??[]]);
+  // Preserve fixed penalties exactly. A full-stay penalty scales with the room price.
+  const roomTotal=[r.retailRate?.total].flat()[0];
+  const policy=r.cancellationPolicies;
+  const normalized={...policy,cancelPolicyInfos:Array.isArray(policy.cancelPolicyInfos)?policy.cancelPolicyInfos.map((f:Raw)=>f?.type==='amount'&&roomTotal?.amount>0&&f.currency===roomTotal.currency&&f.amount===roomTotal.amount?{...f,amount:'FULL_ROOM'}:f):policy.cancelPolicyInfos};
+  rooms.push([r.mappedRoomId,r.name,r.boardType,r.boardName,r.adultCount,r.childCount,r.occupancyNumber,r.rateType,r.paymentTypes,r.remarks,r.perks,normalized,fees?.filter((f:Raw)=>!f.included)??[]]);
  }
  return hash([o.rateType,o.paymentTypes,o.perks,rooms]);
 }
@@ -46,7 +50,7 @@ export async function memberOffer(token:string,id:string,base:number,currency:st
   const value=(v:any)=>[v].flat().find(x=>x?.currency===currency&&Number.isFinite(x.amount))?.amount;
   const price=value(o.offerRetailRate);
   const commission=o.rates.reduce((n:number,r:Raw)=>n+value(r.commission),0);
-  if(price===p.price&&commission>0&&Math.abs(price-commission-p.net)<0.001)return {id:o.offerId,price,fees:p.fees};
+  if(price===p.price&&commission>0&&Math.abs(price-commission-p.net)<0.001)return {id:o.offerId,price,fees:p.fees,penalties:o.rates.map((r:Raw)=>(r.cancellationPolicies.cancelPolicyInfos||[]).map((f:Raw)=>f.type==='amount'&&f.currency===currency&&Number.isFinite(f.amount)?f.amount:null))};
  }
  return null;
 }

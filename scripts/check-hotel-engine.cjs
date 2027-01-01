@@ -249,7 +249,7 @@ test('Club quote binds the stay, exact room terms, net and ten percent total inc
    assert.equal(JSON.parse(options.body).margin,11.25);
    return Response.json({data:[{hotelId:'lp123',roomTypes:[{offerId:'member',offerRetailRate:{currency:'EUR',amount:89},rates:[rate]}]}]});
   };
-  assert.deepEqual(await memberOffer(proof,'public',100,'EUR'),{id:'member',price:89,fees:10});
+  assert.deepEqual(await memberOffer(proof,'public',100,'EUR'),{id:'member',price:89,fees:10,penalties:[[]]});
   assert.equal(await memberOffer(proof,'other',100,'EUR'),null);
   assert.equal(await memberOffer(proof,'public',99,'EUR'),null);
   assert.equal(await memberOffer(proof,'public',100,'USD'),null);

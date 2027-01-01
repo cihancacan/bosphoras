@@ -1,4 +1,4 @@
-import {clubContext} from '@/lib/club/server';
+import {clubContext,clubPublicConfig} from '@/lib/club/server';
 import {activeClubMembership} from '@/lib/club/entitlement';
 import {memberOffer} from '@/lib/travel/clubHotelQuote';
 import {NextRequest,NextResponse} from 'next/server';
@@ -55,19 +55,23 @@ export async function POST(req:NextRequest){
   const holder=b.holder?{firstName:clean(b.holder.firstName),lastName:clean(b.holder.lastName)}:guests[0];
   if(!Number.isFinite(b.base)||b.base<=0||!/^[A-Z]{3}$/.test(b.currency))return reply({},400);
   if(b.action==='prepare'&&(!holder?.firstName||!holder?.lastName||!/^\+[0-9]{6,15}$/.test(phone.replace(/ /g,''))||!/^\S+@\S+\.\S+$/.test(email)||!phone||!guests.length||guests.length>6||guests.some((g:any)=>!g.firstName||!g.lastName)))return reply({},400);
-  let chosen=offerId,expected=b.base;
+  let chosen=offerId,expected=b.base,penalties:number[][]|undefined;
   if(b.club===true){
    if(voucherCode||!b.proof)return reply({error:'club'},400);
+   if(b.demo===true){
+    if(process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='preview-club-ux-20261225'||!key.startsWith('sand_')||req.headers.has('authorization')||await clubPublicConfig())return reply({},403);
+   }else{
    const ctx=await clubContext(req);
    if('error' in ctx||ctx.mode!=='preview'||!await activeClubMembership(ctx.db,ctx.user.id))return reply({error:'membership'},403);
+   }
    const match=await memberOffer(b.proof,offerId,b.base,b.currency);
    if(!match||Math.abs(match.fees-b.fees)>0.001||!Number.isFinite(b.fees))return reply({error:'rate'},409);
-   chosen=match.id;expected=match.price;
+   chosen=match.id;expected=match.price;penalties=match.penalties;
   }
   const data=await call('prebook',{offerId:chosen,usePaymentSdk:true,...(voucherCode?{voucherCode}:{})});
   const amount=voucherCode?data?.sellingPriceToUser:data?.price;
   if(!data||(b.club===true&&data.sellingPriceToUser!=null&&data.sellingPriceToUser!==expected)||data.currency!==b.currency||!Number.isFinite(amount)||amount<=0||data.priceChanged||(!voucherCode&&Math.abs(amount-expected)>0.001)||(voucherCode&&!(amount<b.base)))return reply({},409);
-  if(b.action==='quote')return reply({amount});
+  if(b.action==='quote')return reply({amount,penalties});
   if(amount!==b.accepted||!data.prebookId||!data.transactionId||!data.secretKey)return reply({},409);
   const id=randomBytes(16).toString('hex');
   const token=seal({id,exp:Date.now()+900000,prebookId:data.prebookId,transactionId:data.transactionId,guests,holder:{firstName:holder.firstName,lastName:holder.lastName,email,phone}},secret);
