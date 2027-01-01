@@ -64,7 +64,7 @@ test('automatic return requires an active and currently valid membership',()=>{
 });
 
 // Private shared-project adapter: only parameterized Club sandbox statements.
-const {sandboxAdapter,sandboxConnection}=require('../lib/club/sandboxAdapter.ts');
+const {sandboxAdapter,sandboxConnection,sandboxTls}=require('../lib/club/sandboxAdapter.ts');
 test('shared preview accepts only the narrow role in the Bosphoras project',()=>{
  const good='postgresql://club_sandbox_login.udbzytlmcnljlegmolcx:DUmmyForTests@aws-0-eu-central-1.pooler.supabase.com:6543/postgres';
  assert.equal(sandboxConnection(good)?.user,'club_sandbox_login.udbzytlmcnljlegmolcx');
@@ -114,7 +114,7 @@ test('deployed shared Club preview reaches Supabase via scoped TLS login',{skip:
  const connection=sandboxConnection(process.env.CLUB_TEST_SANDBOX_DATABASE_URL);
  if(!connection)throw new Error('club_probe_database_configuration_missing');
  const {Pool}=require('pg');
- const pool=new Pool({...connection,ssl:{rejectUnauthorized:true},max:1,connectionTimeoutMillis:7000,idleTimeoutMillis:1000,query_timeout:8000});
+ const pool=new Pool({...connection,ssl:sandboxTls(),max:1,connectionTimeoutMillis:7000,idleTimeoutMillis:1000,query_timeout:8000});
  pool.on('error',()=>{});
  try{
   const identity=await pool.query('select current_user as role');
@@ -140,4 +140,14 @@ test('deployed shared Club preview can read Stripe Sandbox Checkout sessions',{s
   const status=Number.isInteger(error?.statusCode)?error.statusCode:'unavailable';
   throw new Error('club_probe_stripe_'+status);
  }
+});
+
+
+test('shared Club TLS uses only the official Supabase trust root and full verification',()=>{
+ const {X509Certificate}=require('node:crypto');
+ const tls=sandboxTls();const ca=new X509Certificate(tls.ca);
+ assert.equal(tls.rejectUnauthorized,true);
+ assert.equal(ca.ca,true);
+ assert.match(ca.subject,/CN=Supabase Root 2021 CA/);
+ assert.equal(ca.fingerprint256.replace(/:/g,'').toLowerCase(),'807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa');
 });

@@ -1,6 +1,6 @@
 import 'server-only';
 import {createClient,type SupabaseClient} from '@supabase/supabase-js';
-import {sandboxAdapter,sandboxConnection} from './sandboxAdapter';
+import {sandboxAdapter,sandboxConnection,sandboxTls} from './sandboxAdapter';
 import {createHmac} from 'node:crypto';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ids=(name:string)=>(process.env[name]||'').split(',').map(s=>s.trim().toLowerCase()).filter(s=>uuid.test(s));
@@ -43,7 +43,7 @@ export function clubDatabase(c:Config):SupabaseClient{
   if(!c.sandbox)throw new Error('sandbox_database_unavailable');
   if(!sandboxPool){
    const {Pool}=require('pg');
-   sandboxPool=new Pool({...c.sandbox,ssl:{rejectUnauthorized:true},max:2,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,query_timeout:8000});
+   sandboxPool=new Pool({...c.sandbox,ssl:sandboxTls(),max:2,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,query_timeout:8000});
    sandboxPool.on('error',()=>{});
   }
   return sandboxAdapter((sql,params)=>sandboxPool.query(sql,params)) as unknown as SupabaseClient;
