@@ -38,3 +38,27 @@ test('actual-price internal design simulation never activates for production, ot
  for(const patch of [{VERCEL_ENV:'production'},{VERCEL_GIT_COMMIT_REF:'main'},{HOTEL_ENGINE_PREVIEW_DISABLED:'true'}])assert.equal(internalClubPreviewTarget({...env,...patch},true,500,'EUR'),null);
  assert.equal(internalClubPreviewTarget(env,true,null,'EUR'),null);
 });
+
+const {makeClubStay,resolveClubStay,canResumeClubStay,REVIEW_TTL,ITINERARY_TTL}=require('../lib/travel/clubStayResume.ts');
+const origin='https://preview.vercel.app',stay='/travel/checkout?stay=12345678-1234-1234-1234-123456789abc';
+const hotel='/travel/hotel/lp123?checkin=2027-02-12&checkout=2027-02-15&occupancies=%5B%7B%22adults%22%3A2%7D%5D&currency=EUR&clubPreview=1&offerId=secret&email=private';
+const resumeNow=Date.parse('2027-01-01T12:00:00Z');
+test('valid selection resumes same checkout while its offer is fresh',()=>{
+ const r={created:resumeNow,back:hotel};const item=makeClubStay(stay,origin,r,resumeNow);
+ assert.equal(resolveClubStay(item,r,origin,'fr',resumeNow+1000),stay);
+});
+test('expired offer returns to same hotel and itinerary, without offer id or private details',()=>{
+ const r={created:resumeNow,back:hotel};const item=makeClubStay(stay,origin,r,resumeNow);
+ const result=resolveClubStay(item,null,origin,'fr',resumeNow+REVIEW_TTL+1);const u=new URL(result,origin);
+ assert.equal(u.pathname,'/travel/hotel/lp123');assert.equal(u.searchParams.get('checkin'),'2027-02-12');assert.equal(u.searchParams.get('checkout'),'2027-02-15');assert.equal(u.searchParams.get('currency'),'EUR');assert.equal(u.searchParams.get('clubPreview'),'1');assert.equal(u.searchParams.has('offerId'),false);assert.equal(u.searchParams.has('email'),false);
+ assert.equal(resolveClubStay(item,r,origin,'fr',resumeNow+ITINERARY_TTL),null);
+});
+test('return cannot use external, unrelated, malformed or expired paths',()=>{
+ for(const path of ['https://evil.example/travel/search','//evil.example/travel/search','/travel/checkout?stay=invalid','/travel/search?redirect=https://evil.example','/club/dashboard'])assert.equal(makeClubStay(path,origin,null,resumeNow),null);
+ assert.equal(resolveClubStay({path:stay,until:resumeNow+1000},null,origin,'fr',resumeNow),null);
+});
+test('automatic return requires an active and currently valid membership',()=>{
+ const member={status:'active',startsAt:new Date(resumeNow-1000).toISOString(),endsAt:new Date(resumeNow+1000).toISOString()};
+ assert.equal(canResumeClubStay(member,resumeNow),true);
+ for(const patch of [{status:'free'},{status:'refunded'},{startsAt:new Date(resumeNow+1).toISOString()},{endsAt:new Date(resumeNow).toISOString()},{endsAt:null}])assert.equal(canResumeClubStay({...member,...patch},resumeNow),false);
+});

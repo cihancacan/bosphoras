@@ -416,7 +416,7 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
       {club&&!discount&&<div className="mt-3 space-y-2 text-sm">
        <p role="status">{issue==='membership'?(fr?'Une adhésion active est nécessaire.':'Active membership required.'):issue?(fr?'La remise n’a pas pu être confirmée pour cette formule. Aucun paiement effectué.':'This discount could not be confirmed. No payment made.'):!auth?(fr?'Démonstration Club · Aucun abonnement ni débit réel.':'Club demo · No subscription or real charge.'):fr?'Vérifiez votre adhésion et le prix avant de poursuivre.':'Check membership and price before continuing.'}</p>
        <button type="button" className="min-h-11 rounded-lg bg-[#183341] px-4 font-semibold text-white" disabled={!enabled||pending} onClick={()=>void request(true)}>{pending?'…':!auth?(fr?'Tester les −10 %':'Test 10% off'):fr?'Appliquer mes −10 %':'Apply my 10% discount'}</button>
-       {auth&&<a className="block py-2 font-semibold text-[#bf0d51]" onClick={()=>saveClubStay()} href={'/club/dashboard?lang='+locale}>{fr?'Se connecter au Club':'Club sign-in'}</a>}
+       {auth&&<a className="block py-2 font-semibold text-[#bf0d51]" onClick={()=>saveClubStay()} href={'/club/dashboard?lang='+locale+'&resumeStay=1'}>{fr?'Se connecter au Club':'Club sign-in'}</a>}
       </div>}
       {club&&discount>0&&<p role="status" className="mt-2 text-sm font-semibold text-green-800">{fr?'Remise Club vérifiée':'Club discount verified'} · −{money(discount)}</p>}
      </section>}

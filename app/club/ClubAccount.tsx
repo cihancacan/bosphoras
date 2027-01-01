@@ -1,12 +1,13 @@
 'use client';
-import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {createClient,type Session} from '@supabase/supabase-js';
 import Link from 'next/link';
 import type {TravelLocale} from '@/lib/travel/i18n';
 import {clubCopy,clubHref} from './copy';
 import {clubAccountCopy} from './accountCopy';
-import {ClubStayReturn} from '@/components/travel/ClubStayReturn';
+import {ClubStayReturn,getClubStayHref} from '@/components/travel/ClubStayReturn';
 import {clubTravelWords} from '@/components/travel/clubTravelWords';
+import {canResumeClubStay} from '@/lib/travel/clubStayResume';
 import {clubCountryCurrencies} from '@/lib/club/countryCurrencies';
 type Config={url:string;publishableKey:string;signupAllowed:boolean;mode:'preview'|'production';salesOpen:boolean};
 type Member={email:string;memberNumber:string;status:string;startsAt:string|null;endsAt:string|null};
@@ -29,12 +30,22 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [payment,setPayment]=useState('');
- useEffect(()=>{setPayment(new URLSearchParams(window.location.search).get('payment')||'');},[]);
- async function refresh(token:string){
-  setMember(null);
+ const [resumeRequested,setResumeRequested]=useState(false);
+ const resumed=useRef(false);
+ const refreshSeq=useRef(0);
+ useEffect(()=>{
+  const q=new URLSearchParams(window.location.search);
+  setPayment(q.get('payment')||'');
+  setResumeRequested(q.get('resumeStay')==='1'||q.get('payment')==='return');
+ },[]);
+ async function refresh(token:string,quiet=false){
+  const seq=++refreshSeq.current;
+  if(!quiet)setMember(null);
   try{const r=await fetch('/api/club/member',{headers:{authorization:'Bearer '+token},cache:'no-store'});
-  const data=await r.json();if(r.ok)setMember(data);else setMessage(errors[data.error]||errors.unavailable);}
-  catch{setMessage(errors.unavailable);}
+   const data=await r.json();
+   if(seq!==refreshSeq.current)return;
+   if(r.ok)setMember(data);else{setMember(null);if(!quiet)setMessage(errors[data.error]||errors.unavailable);}
+  }catch{if(seq===refreshSeq.current&&!quiet)setMessage(errors.unavailable);}
  }
  useEffect(()=>{
   if(!client)return;
@@ -43,12 +54,31 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
   const {data}=client.auth.onAuthStateChange((_event,s)=>{if(mounted){setSession(s);setReady(true);}});
   return ()=>{mounted=false;data.subscription.unsubscribe();};
  },[client]);
- useEffect(()=>{if(session?.access_token)void refresh(session.access_token);else setMember(null);},[session?.access_token]);
+ useEffect(()=>{
+  if(session?.access_token)void refresh(session.access_token);
+  else{++refreshSeq.current;setMember(null);}
+  return ()=>{++refreshSeq.current;};
+ },[session?.access_token]);
+ // Stripe's redirect is not proof of payment. Wait for the server-verified membership.
+ const active=canResumeClubStay(member);
+ useEffect(()=>{
+  if(payment!=='return'||!session?.access_token||active)return;
+  const token=session.access_token;
+  let stopped=false;let count=0;let timer:ReturnType<typeof setTimeout>;
+  const tick=async()=>{if(stopped||count++>=8)return;await refresh(token,true);if(!stopped&&count<8)timer=setTimeout(tick,2500);};
+  timer=setTimeout(tick,2500);
+  return ()=>{stopped=true;clearTimeout(timer);};
+ },[payment,session?.access_token,active]);
+ useEffect(()=>{
+  if(!resumeRequested||payment==='cancel'||!session?.access_token||!active||resumed.current)return;
+  const href=getClubStayHref(locale);
+  if(href){resumed.current=true;window.location.replace(href);}
+ },[resumeRequested,payment,session?.access_token,active,locale]);
  async function login(e:FormEvent){
   e.preventDefault();if(!client)return;
   setBusy(true);setMessage('');
   try{
-   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref(activate?'/club/activate':'/club/dashboard',locale),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
+   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref(activate?'/club/activate':'/club/dashboard',locale)+(resumeRequested?'&resumeStay=1':''),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
     setMessage(error?t.signupError:t.confirmEmail);}
    else{const {error}=await client.auth.signInWithPassword({email:email.trim(),password});if(error)setMessage(t.loginError);}
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
@@ -80,7 +110,7 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  {payment==='return'&&member?.status!=='active'&&<p role="status" className="rounded-lg bg-[#FFF2F6] p-3 text-sm">{t.pendingReview}</p>}
  {session&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>void refresh(session.access_token)}>{t.refresh}</button>}
  {activate&&config.salesOpen&&member&&member.status!=='active'?<form onSubmit={redeem} className="space-y-3"><label className="block text-sm font-semibold">{t.code}<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false} className={field+' mt-2'}/></label><button disabled={busy} className={button+' w-full'}>{c.activate}</button><p className="text-xs text-[#637782]">{t.external}</p></form>:null}
- <div className="flex flex-wrap gap-3">{!activate&&config.salesOpen&&member?.status!=='active'&&<Link href={clubHref("/club/activate",locale)} className={button}>{c.activate}</Link>}{activate&&<Link href={clubHref("/club/dashboard",locale)} className="text-sm font-semibold text-[#BF0D51]">{c.dashboard}</Link>}<ClubStayReturn locale={locale} label={t.search} className={member?.status==='active'?button:'text-sm font-semibold text-[#BF0D51]'}/></div>
+ <div className="flex flex-wrap gap-3">{!activate&&config.salesOpen&&member?.status!=='active'&&<Link href={clubHref("/club/activate",locale)+(resumeRequested?'&resumeStay=1':'')} className={button}>{c.activate}</Link>}{activate&&<Link href={clubHref("/club/dashboard",locale)} className="text-sm font-semibold text-[#BF0D51]">{c.dashboard}</Link>}<ClubStayReturn locale={locale} label={t.search} className={member?.status==='active'?button:'text-sm font-semibold text-[#BF0D51]'}/></div>
  {activate&&!config.salesOpen&&<p role="status" className="text-sm text-[#637782]">{w[3]} <a href="mailto:contact@bosphoras.com" className="font-semibold underline">{w[7]}</a></p>}
  <p className="text-xs text-[#637782]">{config.mode==='production'&&config.salesOpen?null:t.noBooking}</p><button type="button" className="text-sm text-[#637782] underline" onClick={async()=>{await client?.auth.signOut();setMember(null);setMessage('');}}>{t.logout}</button>
  </div>}

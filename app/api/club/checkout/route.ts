@@ -34,12 +34,19 @@ export async function POST(request:Request){
   if(!approved.livemode||!approved.active||approved.type!=='one_time'||approved.unit_amount!==8900||approved.currency!=='eur'||approved.tax_behavior!=='inclusive'||typeof product==='string'||'deleted' in product||!product.active||product.metadata.programme!=='bosphoras_club'||product.tax_code!==taxCode)return json({error:'catalog_configuration_pending'},503);
   productId=product.id;
  }
- const base={p_user:user.id,p_amount:amount,p_currency:currency,p_locale:locale,p_origin:pay.origin};
+ // Preserve the initiating browser origin in preview, using only Vercel-provided hosts.
+ // This keeps the same-origin stay/session available after Stripe returns.
+ const origin=request.headers.get('origin');
+ const previewHosts=[process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL].filter((host):host is string=>typeof host==='string'&&/^[-a-z0-9]+\.vercel\.app$/i.test(host));
+ if(!pay.livemode&&(!origin||!previewHosts.some(host=>origin==='https://'+host)))return json({error:'invalid'},400);
+ const returnOrigin=pay.livemode?pay.origin:origin!;
+ const base={p_user:user.id,p_amount:amount,p_currency:currency,p_locale:locale,p_origin:returnOrigin};
  const {data:order,error}=pay.livemode
   ? await db.rpc('club_begin_checkout_v2',{...base,p_country:billingCountry,p_tax_behavior:price.taxBehavior})
   : await db.rpc('club_begin_checkout',base);
  if(error||!order)return json({error:'unavailable'},503);
  if(order.error)return json({error:order.error},409);
+ if(order.return_origin!==returnOrigin)return json({error:'pending_review'},409);
  let session;
  if(order.stripe_session_id){
   session=await pay.stripe.checkout.sessions.retrieve(order.stripe_session_id);
