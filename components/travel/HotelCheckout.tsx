@@ -1,6 +1,7 @@
 'use client';
 import {clubTargetAmount} from '@/lib/travel/clubPriceDisplay';
 import {saveClubStay} from './ClubStayReturn';
+import {sandboxBookingId} from '@/lib/travel/sandboxBookingStatus';
 import {createClient} from '@supabase/supabase-js';
 import {trackConversion} from '@/lib/conversionAnalytics';
 import {useEffect,useRef,useState} from 'react';
@@ -320,16 +321,46 @@ async function post(data:object,token?:string){
 export function HotelCheckout({sandbox,auth}:{sandbox:boolean;auth:ClubAuth}){
  const [booking,setBooking]=useState<Review|null|undefined>();
  const [confirmation,setConfirmation]=useState('');
- const once=useRef(false);
+ const [confirmationId,setConfirmationId]=useState('');
+ const [statusPending,setStatusPending]=useState(false);
+ const [checking,setChecking]=useState(false);
+ const once=useRef(false),statusLock=useRef(false);
+ const lastKey='bosphoras-sandbox-last-return';
+ const pendingText='Confirmation de test en attente de vérification. Ne relancez pas le paiement. Contactez l’assistance.';
+ async function checkConfirmation(id:string,action:'finish'|'status'){
+  if(statusLock.current)return;statusLock.current=true;
+  setConfirmationId(id);setChecking(true);setStatusPending(false);setConfirmation('Vérification du paiement test…');
+  try{
+   const r=await post({action,id});
+   if(r.status==='confirmed'&&typeof r.reference==='string'){setConfirmation('Réservation test confirmée · '+r.reference);return;}
+   if(r.status==='cancelled'&&typeof r.reference==='string'){setConfirmation('Réservation test annulée · '+r.reference);return;}
+   setStatusPending(true);setConfirmation(pendingText);
+  }catch{setStatusPending(true);setConfirmation(pendingText);}
+  finally{statusLock.current=false;setChecking(false);}
+ }
  useEffect(()=>{
   if(once.current)return;once.current=true;
-  const id=new URLSearchParams(location.search).get('testReturn');
-  if(!id){setBooking(loadStay());return;}
-  history.replaceState(null,'',location.pathname);
-  setConfirmation('Vérification du paiement test…');
-  post({action:'finish',id}).then(r=>setConfirmation('Réservation test confirmée · '+r.reference)).catch(()=>setConfirmation('Confirmation de test en attente de vérification. Ne relancez pas le paiement. Contactez l’assistance.'));
+  const q=new URLSearchParams(location.search);
+  const id=q.get('testReturn');
+  if(id&&sandboxBookingId.test(id)){
+   let seen=false;
+   try{
+    seen=sessionStorage.getItem('bosphoras-sandbox-return:'+id)==='1';
+    sessionStorage.setItem('bosphoras-sandbox-return:'+id,'1');
+    sessionStorage.setItem(lastKey,id);
+   }catch{}
+   history.replaceState(null,'',location.pathname);
+   void checkConfirmation(id,seen?'status':'finish');return;
+  }
+  if(!q.has('stay')){
+   try{
+    const last=sessionStorage.getItem(lastKey);
+    if(last&&sandboxBookingId.test(last)){void checkConfirmation(last,'status');return;}
+   }catch{}
+  }
+  setBooking(loadStay());
  },[]);
- if(confirmation)return <main className={css.empty}><h1>Bosphoras Travel</h1><p role="status">{confirmation}</p><a href="mailto:vip.support@nuitee.com">vip.support@nuitee.com</a><a href="/travel">Retour</a></main>;
+ if(confirmation)return <main className={css.empty}><h1>Bosphoras Travel</h1><p role="status">{confirmation}</p>{statusPending&&confirmationId&&<button type="button" className={css.go} disabled={checking} onClick={()=>void checkConfirmation(confirmationId,'status')}>Vérifier le statut de la réservation</button>}<a href="mailto:vip.support@nuitee.com">vip.support@nuitee.com</a><a href="/travel">Retour</a></main>;
  if(booking===undefined)return <main className={css.empty} aria-busy="true">Bosphoras Travel…</main>;
  if(!booking)return <main className={css.empty}><h1>Bosphoras Travel</h1><p>Cette sélection a expiré. Relancez la recherche pour actualiser les tarifs.</p><a href="/travel">Rechercher un hôtel</a></main>;
  return <SinglePage auth={auth} booking={booking} sandbox={sandbox}/>;

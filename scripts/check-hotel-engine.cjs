@@ -283,3 +283,16 @@ assert(n<=3)
 }
  }finally{global.fetch=saved;for(const k of ['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','NUITEE_API_KEY','HOTEL_ENGINE_PREVIEW_DISABLED'])if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
 });
+
+const {sandboxBookingId,sandboxClientReference,sandboxBookingResult,sandboxLookupResult}=require('../lib/travel/sandboxBookingStatus.ts');
+test('sandbox booking reference remains stable for one payment and differs for another',()=>{
+ const id='a'.repeat(32);assert.equal(sandboxBookingId.test(id),true);assert.equal(sandboxClientReference(id),sandboxClientReference(id));assert.notEqual(sandboxClientReference(id),sandboxClientReference('b'.repeat(32)));
+});
+test('sandbox status exposes only exact, unique, confirmed or cancelled bookings',()=>{
+ const id='a'.repeat(32),item={clientReference:sandboxClientReference(id),bookingId:'test_1',status:'CONFIRMED',holder:{email:'hidden'}};
+ assert.deepEqual(sandboxLookupResult([item],id),{status:'confirmed',reference:'test_1'});
+ assert.deepEqual(sandboxLookupResult([{...item,status:'CANCELLED'}],id),{status:'cancelled',reference:'test_1'});
+ for(const rows of [[],[item,item],[{...item,clientReference:'other'}],[{...item,status:'PENDING'}],[{...item,bookingId:'<bad>'}],null])assert.deepEqual(sandboxLookupResult(rows,id),{status:'pending'});
+ assert.deepEqual(sandboxBookingResult({bookingId:'test_1',status:'CONFIRMED'}),{status:'confirmed',reference:'test_1'});
+ assert.deepEqual(sandboxBookingResult(null),{status:'pending'});
+});
