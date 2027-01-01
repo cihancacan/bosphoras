@@ -102,3 +102,42 @@ test('private shared preview preserves closed gate, no-row and failed-query sema
  const down=sandboxAdapter(async()=>{throw new Error('secret detail');});
  assert.deepEqual((await down.from('club_runtime_gate').select('sales_open').single()).error,{message:'sandbox_database_unavailable'});
 });
+
+
+// Read-only integration probes, on this shared Preview branch only.
+// The dormant sales gate and all production state remain unchanged. Never log
+// connection configuration, Stripe responses, or raw provider errors.
+const sharedPreviewProbe = process.env.VERCEL_ENV==='preview'
+ && process.env.VERCEL_GIT_COMMIT_REF==='preview-club-ux-20261225'
+ && process.env.CLUB_TEST_SHARED_PROPERTY_DESK==='true';
+test('deployed shared Club preview reaches Supabase via scoped TLS login',{skip:!sharedPreviewProbe},async()=>{
+ const connection=sandboxConnection(process.env.CLUB_TEST_SANDBOX_DATABASE_URL);
+ if(!connection)throw new Error('club_probe_database_configuration_missing');
+ const {Pool}=require('pg');
+ const pool=new Pool({...connection,ssl:{rejectUnauthorized:true},max:1,connectionTimeoutMillis:7000,idleTimeoutMillis:1000,query_timeout:8000});
+ pool.on('error',()=>{});
+ try{
+  const identity=await pool.query('select current_user as role');
+  if(identity.rows[0]?.role!=='club_sandbox_login')throw new Error('club_probe_unexpected_role');
+  const db=sandboxAdapter((sql,params)=>pool.query(sql,params));
+  const result=await db.from('club_runtime_gate').select('mode,sales_open').eq('id',1).single();
+  if(result.error||result.data?.mode!=='preview')throw new Error('club_probe_gate_unavailable');
+  if(process.env.CLUB_TEST_ENABLED!=='true'&&result.data.sales_open!==false)throw new Error('club_probe_unexpected_open_gate');
+ }catch(error){
+  const code=typeof error?.code==='string'&&/^[A-Z0-9_]{1,32}$/.test(error.code)?error.code:'unavailable';
+  throw new Error('club_probe_database_'+code);
+ }finally{await pool.end().catch(()=>{});}
+});
+test('deployed shared Club preview can read Stripe Sandbox Checkout sessions',{skip:!sharedPreviewProbe},async()=>{
+ const key=process.env.CLUB_TEST_STRIPE_SECRET_KEY?.trim();
+ if(!key?.startsWith('rk_test_'))throw new Error('club_probe_stripe_restricted_test_key_missing');
+ try{
+  const Stripe=require('stripe');
+  const stripe=new Stripe(key,{maxNetworkRetries:0,timeout:8000});
+  const result=await stripe.checkout.sessions.list({limit:1});
+  if(!Array.isArray(result.data)||result.data.some(s=>s.livemode!==false))throw new Error('club_probe_stripe_wrong_mode');
+ }catch(error){
+  const status=Number.isInteger(error?.statusCode)?error.statusCode:'unavailable';
+  throw new Error('club_probe_stripe_'+status);
+ }
+});
