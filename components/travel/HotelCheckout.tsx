@@ -1,4 +1,5 @@
 'use client';
+import {clubTargetAmount} from '@/lib/travel/clubPriceDisplay';
 import {saveClubStay} from './ClubStayReturn';
 import {createClient} from '@supabase/supabase-js';
 import {trackConversion} from '@/lib/conversionAnalytics';
@@ -340,6 +341,8 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
  const [issue,setIssue]=useState('');
  const form=useRef<HTMLFormElement>(null);
  const {hotel,locale,summary,amount,currency,rooms,roomNames,checkin,checkout,plans,priceLabel,href,back}=booking;
+ const estimate=club&&!discount&&!issue?clubTargetAmount(amount,currency):null;
+ const shownTotal=estimate??(amount-discount);
  const w=copy[locale],ux=hotelUxWords(locale),nights=Math.round((Date.parse(checkout)-Date.parse(checkin))/86400000);
  const money=(n:number)=>new Intl.NumberFormat(locale,{style:'currency',currency}).format(n);
  const date=(s:string)=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s));
@@ -408,7 +411,7 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
       <h2>{fr?'Votre tarif':'Your rate'}</h2>
       <div className="grid gap-2 sm:grid-cols-2">
        <button type="button" disabled={pending||ready} aria-pressed={!club} className="rounded-xl border p-3 text-start text-sm aria-pressed:border-[#bf0d51] aria-pressed:bg-[#fff4f8]" onClick={()=>choose(false)}><strong>{fr?'Accès gratuit':'Free access'}</strong><br/>{fr?'Sans abonnement':'No subscription'} · {money(amount)}</button>
-       <button type="button" disabled={pending||ready||!summary.clubProof} aria-pressed={club} className="rounded-xl border p-3 text-start text-sm aria-pressed:border-[#bf0d51] aria-pressed:bg-[#fff4f8]" onClick={()=>choose(true)}><strong>Bosphoras Club −10 %</strong><br/>{!summary.clubProof?(fr?'Offre non éligible':'Not eligible'):discount&&club?money(amount-discount):!auth?(fr?'Profil de test':'Test profile'):fr?'Membres actifs':'Active members'}</button>
+       <button type="button" disabled={pending||ready||!summary.clubProof} aria-pressed={club} className="rounded-xl border p-3 text-start text-sm aria-pressed:border-[#bf0d51] aria-pressed:bg-[#fff4f8]" onClick={()=>choose(true)}><strong>Bosphoras Club −10 %</strong><br/>{!summary.clubProof?(fr?'Offre non éligible':'Not eligible'):discount&&club?money(shownTotal):!auth?(fr?'Profil de test':'Test profile'):fr?'Membres actifs':'Active members'}</button>
       </div>
       {club&&!discount&&<div className="mt-3 space-y-2 text-sm">
        <p role="status">{issue==='membership'?(fr?'Une adhésion active est nécessaire.':'Active membership required.'):issue?(fr?'La remise n’a pas pu être confirmée pour cette formule. Aucun paiement effectué.':'This discount could not be confirmed. No payment made.'):!auth?(fr?'Démonstration Club · Aucun abonnement ni débit réel.':'Club demo · No subscription or real charge.'):fr?'Vérifiez votre adhésion et le prix avant de poursuivre.':'Check membership and price before continuing.'}</p>
@@ -466,10 +469,10 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
     <div className={css.pay}>
      <h2>{ux.stay}</h2>
      {discount>0&&<div className={css.row}><span>{w[3]}</span><span>{money(summary.base)}</span></div>}
-     <div className={css.row}><span>{summary.fees===null?w[3]:labels[16]}</span><span>{money(summary.base-discount)}</span></div>
+     {club&&!discount?<div className={css.row}><span>{fr?'Tarif public':'Public rate'}</span><span>{money(summary.base)}</span></div>:<div className={css.row}><span>{summary.fees===null?w[3]:labels[16]}</span><span>{money(summary.base-discount)}</span></div>}
      {!!summary.fees&&<div className={css.row}><span>{w[4]}</span><span>{money(summary.fees)}</span></div>}
      {discount>0&&<div className={css.row}><span>{club?'Club −10 %':labels[15]}</span><span>− {money(discount)}</span></div>}
-     <div className={css.total}><div><strong>{club&&!discount?(fr?'Tarif public avant remise':'Public rate before discount'):priceLabel}</strong><small>{listingStatusWords[locale][4]}</small></div><div><b>{money(amount-discount)}</b><small>{money((amount-discount)/nights)} {listingStatusWords[locale][6]}</small></div></div>
+     <div className={css.total}><div><strong>{estimate!=null?(fr?'Prix Club estimé · à vérifier':'Estimated Club price · pending verification'):club&&!discount?(fr?'Tarif public avant remise':'Public rate before discount'):club?(fr?'Total Club':'Club total'):priceLabel}</strong><small>{listingStatusWords[locale][4]}</small></div><div><b>{money(shownTotal)}</b><small>{money(shownTotal/nights)} {listingStatusWords[locale][6]}</small></div></div>
     </div>
     </aside>
    </div>

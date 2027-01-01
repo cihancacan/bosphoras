@@ -259,3 +259,27 @@ test('Club quote binds the stay, exact room terms, net and ten percent total inc
   process.env.VERCEL_ENV='production';assert.equal(await memberOffer(proof,'public',100,'EUR'),null);
  }finally{global.fetch=saved;for(const k of ['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','NUITEE_API_KEY','HOTEL_ENGINE_PREVIEW_DISABLED'])if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
 });
+
+test('Club exact-price regression for margin models and changed supplier terms',async()=>{
+ const {clubProof,memberOffer}=require('../lib/travel/clubHotelQuote.ts');
+ const old={...process.env},saved=global.fetch;
+ try{
+  Object.assign(process.env,{VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'preview-club-ux-20261225',NUITEE_API_KEY:'sand_offline',HOTEL_ENGINE_PREVIEW_DISABLED:'false'});
+  const stay={hotelId:'lp123',currency:'EUR',checkin:day(10),checkout:day(13),guestNationality:'FR',occupancies:[{adults:2}]};
+const room={name:'King',boardType:'BI',cancellationPolicies:{refundableTag:'RFN'},retailRate:{taxesAndFees:[]}};
+const proof=clubProof(stay,{offerId:'public',rates:[room]},1572.59,0,250);
+for(const model of ['gross','net','changed','fees','meal','ignored','lower','higher','outside']){
+let n=0
+global.fetch=async(url,opt)=>{
+n++
+let m=JSON.parse(opt.body).margin/100
+let price=Number((model==='gross'?1322.59/(1-m):model==='ignored'?1572.59:1322.59*(1+m)).toFixed(2))
+price=({lower:1415.31,higher:1415.34,outside:1415.30})[model]??price
+return Response.json({data:[{hotelId:'lp123',roomTypes:[{offerId:'member',offerRetailRate:{amount:price,currency:'EUR'},rates:[{...room,boardType:model==='meal'?'RO':'BI',retailRate:{taxesAndFees:model==='fees'?[{included:false,amount:10}]:[]},commission:{amount:price-1322.59+(model==='changed'?1:0),currency:'EUR'}}]}]}]})}
+let result=await memberOffer(proof,'public',1572.59,'EUR')
+
+assert.equal(result?.price,['net','gross'].includes(model)?1415.33:model==='lower'?1415.31:undefined)
+assert(n<=3)
+}
+ }finally{global.fetch=saved;for(const k of ['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','NUITEE_API_KEY','HOTEL_ENGINE_PREVIEW_DISABLED'])if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
+});
