@@ -8,7 +8,7 @@ export function listingHotel(h:Hotel):ListingHotel{
  return {id,name,address,city,stars,rating,photos,amenities,reviewCount,latitude,longitude};
 }
 export function listingRate(o:Offer,clubAmount:number|null=null,clubIndicative=false):ListingRate{
- const verified=!o.referenceOnly&&o.feesKnown&&o.fees.every(f=>f.currency===o.currency&&Number.isFinite(f.amount));
+ const verified=!o.referenceOnly&&o.feesKnown&&o.fees.every(f=>f.currency===o.currency&&Number.isFinite(f.amount)&&f.amount>=0);
  const amount=verified?o.amount+o.fees.reduce((n,f)=>n+f.amount,0):o.amount;
  const board=!o.referenceOnly&&o.boardCodes.length&&o.boardCodes.every(b=>b&&b===o.boardCodes[0])?o.boardCodes[0]:'';
  return {amount,price:verified||o.referenceOnly?amount:null,board,boardName:board?o.board[0]||board:'',payments:o.paymentTypes,refundable:!o.referenceOnly&&o.cancellation.length>0&&o.cancellation.every(c=>c.tag==='RFN'),nonRefundable:!o.referenceOnly&&o.cancellation.some(c=>c.tag==='NRFN'),verified,reference:o.referenceOnly,feesUnknown:!verified&&!o.referenceOnly,clubAmount:verified&&clubAmount!==null&&clubAmount>0&&clubAmount<amount?clubAmount:null,clubIndicative};

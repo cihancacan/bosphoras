@@ -214,3 +214,22 @@ test('prefer verified offers when the other price is indicative',()=>{
  const verified={...b,board:'BI',verified:true,reference:false};
  assert.equal(matchingHotelRate([{...verified,price:75,verified:false,reference:true},verified],{board:'BI',nights:1},true),verified);
 });
+
+test('explicit null taxes means included; absent or invalid taxes remain unknown; public floor stays enforced',async()=>{
+ const {rates}=require('../lib/travel/hotelEngineSupplier.ts');
+ const {listingRate}=require('../lib/travel/hotelEngineListing.ts');
+ const savedFetch=global.fetch,oldKey=process.env.NUITEE_API_KEY;
+ const stay=parseStay(query({occupancies:JSON.stringify([{adults:2,children:[]}])}));
+ const offer=(id,taxes,floor=100)=>({offerId:id,offerRetailRate:{amount:100,currency:'EUR'},suggestedSellingPrice:{amount:floor,currency:'EUR'},rates:[{name:'Double',boardType:'RO',retailRate:{taxesAndFees:taxes},cancellationPolicies:{refundableTag:'NRFN'}}]});
+ try{
+  process.env.NUITEE_API_KEY='mock-no-network';
+  global.fetch=async()=>new Response(JSON.stringify({data:[{hotelId:stay.hotelId,roomTypes:[offer('null',null),offer('empty',[]),offer('absent',undefined),offer('malformed',[{}]),offer('negative',[{included:false,amount:-10,currency:'EUR'}]),offer('other-currency',[{included:false,amount:10,currency:'USD'}]),offer('external',[{included:false,amount:20,currency:'EUR'}]),offer('reference',null,120)]}]}),{status:200});
+  const choices=new Map((await rates(stay,[stay.hotelId],'FR',true)).get(stay.hotelId).map(o=>[o.id,o]));
+  for(const id of ['null','empty','external'])assert.equal(choices.get(id).feesKnown,true,id);
+  for(const id of ['absent','malformed','negative','other-currency','reference'])assert.equal(choices.get(id).feesKnown,false,id);
+  assert.equal(listingRate(choices.get('null')).price,100);
+  assert.equal(listingRate(choices.get('external')).price,120);
+  assert.equal(listingRate(choices.get('reference')).price,120);
+  assert.equal(choices.get('reference').referenceOnly,true);
+ }finally{global.fetch=savedFetch;if(oldKey===undefined)delete process.env.NUITEE_API_KEY;else process.env.NUITEE_API_KEY=oldKey;}
+});

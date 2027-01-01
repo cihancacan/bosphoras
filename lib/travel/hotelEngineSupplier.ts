@@ -137,7 +137,9 @@ export async function rates(s:Stay,ids:string[],nationality:string,detail:boolea
    const display=displayHotelPrice(total.amount,floor);if(!display){stats.invalid++;continue;}
    if(display.referenceOnly){stats.priceFloor++;const gap=(floor-total.amount)/floor;if(gap<0.05)stats.floorGapUnder5Pct++;else if(gap<=0.20)stats.floorGap5To20Pct++;else stats.floorGapOver20Pct++;}
    const fees=rr.flatMap(r=>arr(r.retailRate?.taxesAndFees).filter(f=>f?.included===false).map(f=>({amount:typeof f.amount==='number'?f.amount:NaN,currency:str(f.currency),description:str(f.description)})));
-   const feesKnown=!display.referenceOnly&&rr.every(r=>Array.isArray(r.retailRate?.taxesAndFees)&&r.retailRate.taxesAndFees.every((f:Obj)=>f&&typeof f.included==='boolean'));
+   // Nuitée documents an explicit null as all mandatory taxes/fees included.
+   // An omitted field, malformed entry or unknown external fee remains unverified.
+   const feesKnown=!display.referenceOnly&&rr.every(r=>{const values=r.retailRate?.taxesAndFees;return values===null||Array.isArray(values)&&values.every((f:Obj)=>f&&typeof f.included==='boolean'&&(f.included||typeof f.amount==='number'&&Number.isFinite(f.amount)&&f.amount>=0&&f.currency===s.currency));});
    const commissions=rr.map(r=>currencyValue(r.commission,s.currency));
    const commission=commissions.every(c=>c&&c.amount>=0)?commissions.reduce((n,c)=>n+c!.amount,0):NaN;
    const feesTotal=feesKnown&&fees.every(f=>f.currency===s.currency&&Number.isFinite(f.amount)&&f.amount>=0)?fees.reduce((n,f)=>n+f.amount,0):NaN;

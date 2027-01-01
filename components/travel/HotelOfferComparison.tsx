@@ -73,7 +73,7 @@ export function HotelOfferComparison({groups,locale,initial}:{initial?:RoomOffer
 
 
 
-type LeadChoice=RoomOfferOption&{clubAmount?:number|null;publicIndicative?:boolean};
+type LeadChoice=RoomOfferOption&{clubAmount?:number|null;publicIndicative?:boolean;plan?:string};
 export function StayLead({initial,options,locale,currency,nights,clubPreview=false}:{initial:RoomOfferCriteria;options:LeadChoice[];locale:TravelLocale;currency:string;nights:number;clubPreview?:boolean}){
  const [criteria,set]=useState(initial);
  useEffect(()=>{
@@ -82,5 +82,5 @@ export function StayLead({initial,options,locale,currency,nights,clubPreview=fal
   return ()=>window.removeEventListener('hotel-criteria',read);
  },[]);
  const best=filterRoomOfferGroups<LeadChoice,{key:string;choices:LeadChoice[]}>([{key:'lead',choices:options.filter(o=>o.price!==null&&o.price>0)}],{...criteria,sort:'asc'})[0]?.choices[0];
- return best?.price?<div className={styles.leadPrice}><HotelPriceBlock locale={locale} currency={currency} publicAmount={best.price} publicLabel={best.publicIndicative?hotelReferencePriceWords[locale][0]:undefined} clubAmount={best.clubAmount} clubPending={clubPreview} indicative={clubPreview} nights={nights}/>{best.publicIndicative&&<p className="mt-2 text-xs text-[#576b77]">{hotelReferencePriceWords[locale][1]}</p>}</div>:<p className="text-sm text-[#576b77]">{offerWords[locale][7]}</p>;
+ return best?.price?<div className={styles.leadPrice}><HotelPriceBlock locale={locale} currency={currency} publicAmount={best.price} publicLabel={best.publicIndicative?hotelReferencePriceWords[locale][0]:undefined} clubAmount={best.clubAmount} clubPending={clubPreview} indicative={clubPreview} nights={nights} showSavings/>{best.plan&&<p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#465c68]">{best.boards[0]==='BI'&&<Coffee size={15}/>}<span>{best.plan}</span></p>}{best.publicIndicative&&<p className="mt-2 text-xs text-[#576b77]">{hotelReferencePriceWords[locale][1]}</p>}</div>:<p className="text-sm text-[#576b77]">{offerWords[locale][7]}</p>;
 }
