@@ -14,6 +14,9 @@ type Member={email:string;memberNumber:string;status:string;startsAt:string|null
 const button='inline-flex min-h-12 items-center justify-center rounded-xl bg-[#BF0D51] px-5 py-3 text-sm font-semibold text-white hover:bg-[#9E0B43] disabled:opacity-50';
 const billingLabels:Record<string,string>={fr:'Je confirme mon pays de facturation :',en:'I confirm my billing country:',tr:'Fatura ülkemi onaylıyorum:',ar:'أؤكد بلد الفوترة:',ru:'Подтверждаю страну выставления счета:',de:'Ich bestätige mein Rechnungsland:',es:'Confirmo mi país de facturación:',it:'Confermo il paese di fatturazione:',pt:'Confirmo o meu país de faturação:',zh:'我确认账单所在国家或地区：'};
 const field='w-full rounded-xl border border-[#dde6eb] bg-white px-4 py-3 text-base focus-visible:outline-[#BF0D51]';
+// Temporary passwordless fallback restricted to the existing shared Preview, never production.
+const clubPreviewLoginUrl='https://bosphoras-git-preview-club-ux-20261225-cihans-projects-effb03c3.vercel.app/club/dashboard';
+const previewLinkCopy={fr:{send:'Recevoir un lien de connexion par e-mail',sent:'Vérifie ta boîte de réception. Ouvre le lien de connexion dans ce navigateur.',failed:'Le lien n’a pas pu être envoyé. Réessaie dans une minute.'},en:{send:'Email me a sign-in link',sent:'Check your inbox and open the sign-in link in this browser.',failed:'The link could not be sent. Try again in a minute.'}};
 export default function ClubAccount({config,activate,checkout,locale,billingCountry}:{config:Config|null;activate:boolean;checkout?:{amount:number;currency:string;label:string;country?:string|null};locale:TravelLocale;billingCountry?:string|null}){
  const t=clubAccountCopy[locale];const w=clubTravelWords[locale];const c=clubCopy[locale];
  const labels:Record<string,string>={free:c.free,active:t.active,expired:t.expired,suspended:t.suspended,refunded:t.refunded};
@@ -21,6 +24,9 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  const client=useMemo(()=>config?createClient(config.url,config.publishableKey,{auth:{storageKey:'bosphoras-club-'+config.mode+'-session',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null,[config]);
  const [session,setSession]=useState<Session|null>(null);
  const [ready,setReady]=useState(!client);
+ const [linkAvailable,setLinkAvailable]=useState(false);
+ const [linkMode,setLinkMode]=useState(false);
+ const linkCopy=locale==='fr'?previewLinkCopy.fr:previewLinkCopy.en;
  const [member,setMember]=useState<Member|null>(null);
  const [email,setEmail]=useState('');
  const [password,setPassword]=useState('');
@@ -36,6 +42,7 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  useEffect(()=>{
   const q=new URLSearchParams(window.location.search);
   setPayment(q.get('payment')||'');
+  setLinkAvailable(config?.mode==='preview'&&window.location.origin===new URL(clubPreviewLoginUrl).origin);
   setResumeRequested(q.get('resumeStay')==='1'||q.get('payment')==='return');
  },[]);
  async function refresh(token:string,quiet=false){
@@ -78,7 +85,10 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
   e.preventDefault();if(!client)return;
   setBusy(true);setMessage('');
   try{
-   if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref(activate?'/club/activate':'/club/dashboard',locale)+(resumeRequested?'&resumeStay=1':''),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
+   if(linkMode&&linkAvailable&&config?.mode==='preview'&&window.location.origin===new URL(clubPreviewLoginUrl).origin){
+    const {error}=await client.auth.signInWithOtp({email:email.trim(),options:{shouldCreateUser:false,emailRedirectTo:clubPreviewLoginUrl}});
+    setMessage(error?linkCopy.failed:linkCopy.sent);
+   }else if(signup&&config?.signupAllowed){const {error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+clubHref(activate?'/club/activate':'/club/dashboard',locale)+(resumeRequested?'&resumeStay=1':''),data:config.mode==='production'?{signup_source:'bosphoras_club_v1'}:undefined}});
     setMessage(error?t.signupError:t.confirmEmail);}
    else{const {error}=await client.auth.signInWithPassword({email:email.trim(),password});if(error)setMessage(t.loginError);}
   }catch{setMessage(errors.unavailable);}finally{setBusy(false);}
@@ -101,8 +111,8 @@ export default function ClubAccount({config,activate,checkout,locale,billingCoun
  {!config?<div className="mt-5 space-y-4"><p className="leading-relaxed text-[#637782]">{t.preparing}</p><Link href={clubHref("/club",locale)} className={button}>{t.back}</Link></div>:!ready?<p className="mt-5 text-[#637782]">{t.loading}</p>:!session?<form onSubmit={login} className="mt-6 space-y-4">
  <p className="text-sm text-[#637782]">{activate?(config.salesOpen?w[5]:w[3]):config.mode==='preview'?t.testOnly:'Bosphoras Club™'}</p>
  <label className="block text-sm font-semibold">{t.email}<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className={field+' mt-2'}/></label>
- <label className="block text-sm font-semibold">{t.password}<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={12} value={password} onChange={e=>setPassword(e.target.value)} className={field+' mt-2'}/></label>
- <button disabled={busy} className={button+' w-full'}>{signup?t.create:t.signIn}</button>{config.signupAllowed&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>}
+ {!linkMode&&<label className="block text-sm font-semibold">{t.password}<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={signup?12:undefined} value={password} onChange={e=>setPassword(e.target.value)} className={field+' mt-2'}/></label>}
+ <button disabled={busy} className={button+' w-full'}>{linkMode?linkCopy.send:signup?t.create:t.signIn}</button>{linkAvailable&&!signup&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setLinkMode(!linkMode);setMessage('');}}>{linkMode?t.signIn:linkCopy.send}</button>}{config.signupAllowed&&<button type="button" className="text-sm font-semibold text-[#BF0D51]" onClick={()=>{setSignup(!signup);setMessage('');}}>{signup?t.existing:t.newAccount}</button>}
  <a href="mailto:contact@bosphoras.com" className="block text-sm font-semibold text-[#BF0D51]">{w[7]}</a><ClubStayReturn locale={locale} label={t.search} className="block text-sm font-semibold text-[#BF0D51]"/></form>:<div className="mt-6 space-y-5">
  {member&&<div className="rounded-xl bg-[#FAF8F9] p-4"><p className="text-xs text-[#637782]">{t.status}</p><p className="mt-1 text-xl font-bold text-[#BF0D51]">{labels[member.status]||t.unavailable}</p><p className="mt-3 break-words text-sm">{member.email}</p>{member.endsAt&&<p className="mt-2 text-sm text-[#637782]">{t.expires} : {new Date(member.endsAt).toLocaleDateString(locale)}</p>}{member.startsAt&&<p className="mt-1 text-sm text-[#637782]">{t.starts} : {new Date(member.startsAt).toLocaleDateString(locale)}</p>}<p className="mt-3 break-all text-xs text-[#637782]">{t.number} : {member.memberNumber}</p></div>}
  {!activate&&config.mode==='production'&&config.salesOpen&&member&&['free','expired','refunded'].includes(member.status)&&<label className="block text-sm font-semibold">{billingLabels[locale]}<select className={field+' mt-2'} value={billingCountry??''} onChange={e=>{const url=new URL(window.location.href);url.searchParams.set('billingCountry',e.target.value);window.location.assign(url.toString());}}><option value="" disabled>—</option>{countries.map(country=><option key={country.code} value={country.code}>{country.name}</option>)}</select></label>}
