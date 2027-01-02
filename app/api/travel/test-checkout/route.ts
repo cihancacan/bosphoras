@@ -4,7 +4,7 @@ import {memberOffer} from '@/lib/travel/clubHotelQuote';
 import {NextRequest,NextResponse} from 'next/server';
 import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import {hotelEnginePreviewEnabled} from '@/lib/travel/hotelEnginePreviewGuard';
-import {sandboxBookingId,sandboxClientReference,sandboxLookupResult} from '@/lib/travel/sandboxBookingStatus';
+import {validatedPrebookPrice,sandboxBookingId,sandboxClientReference,sandboxLookupResult} from '@/lib/travel/sandboxBookingStatus';
 
 import {sandboxBookingLedger,bookSandboxOnce} from '@/lib/travel/sandboxBookingLedger';
 
@@ -108,8 +108,8 @@ export async function POST(req:NextRequest){
    chosen=match.id;expected=match.price;penalties=match.penalties;
   }
   const data=await call('prebook',{offerId:chosen,usePaymentSdk:true,...(voucherCode?{voucherCode}:{})});
-  const amount=voucherCode?data?.sellingPriceToUser:data?.price;
-  if(!data||(b.club===true&&data.sellingPriceToUser!=null&&data.sellingPriceToUser!==expected)||data.currency!==b.currency||!Number.isFinite(amount)||amount<=0||data.priceChanged||(!voucherCode&&Math.abs(amount-expected)>0.001)||(voucherCode&&!(amount<b.base)))return reply({},409);
+  const amount=validatedPrebookPrice(data,expected,b.currency,!!voucherCode);
+  if(amount===null)return reply({},409);
   if(b.action==='quote')return reply({amount,penalties});
   if(amount!==b.accepted||!data.prebookId||!data.transactionId||!data.secretKey)return reply({},409);
   const id=randomBytes(16).toString('hex');

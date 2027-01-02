@@ -332,3 +332,19 @@ test('unavailable claim or ambiguous Book never causes another Book',async()=>{
  await bookSandboxOnce(async()=>false,book,lookup);
  assert.equal(books,1);assert.equal(lookups,4);
 });
+
+test('public and Club prebook reject conflicting selling prices and changed offers',()=>{
+ const {validatedPrebookPrice:price}=require('../lib/travel/sandboxBookingStatus.ts');
+ const offer={price:1841.89,currency:'EUR'};
+ const check=(change)=>price({...offer,...change},1841.89,'EUR',false);
+ assert.equal(check({}),1841.89);
+ assert.equal(check({sellingPriceToUser:1841.89}),1841.89);
+ for(const change of [{priceChanged:true},{price:1841.90},{sellingPriceToUser:1841.88},{sellingPriceToUser:1841.90},{currency:'USD'},{price:NaN}])assert.equal(check(change),null);
+ assert.equal(price({...offer,sellingPriceToUser:1800},1841.89,'EUR',true),1800);
+ assert.equal(price(offer,1841.89,'EUR',true),null);
+});
+test('receipt ignores incomplete or unsafe references, and exposes no guest information',()=>{
+ const {receiptStatus}=require('../lib/travel/sandboxBookingStatus.ts');
+ for(const status of ['confirmed','cancelled'])assert.deepEqual(receiptStatus({status,reference:'ABC-1',email:'private'}),{status,reference:'ABC-1'});
+ for(const bad of [null,{status:'confirmed'},{status:'cancelled',reference:'<script>'},{status:'paid',reference:'ABC'}])assert.deepEqual(receiptStatus(bad),{status:'pending'});
+});

@@ -17,3 +17,17 @@ export function sandboxLookupResult(data:unknown,id:string):BookingStatus{
  // Never guess when lookup results are absent or ambiguous.
  return matches.length===1?sandboxBookingResult(matches[0]):{status:'pending'};
 }
+
+export function validatedPrebookPrice(data:Record<string,unknown>|null,expected:number,currency:string,voucher:boolean){
+ if(!data||data.currency!==currency||data.priceChanged||!Number.isFinite(expected)||expected<=0)return null;
+ const price=voucher?data.sellingPriceToUser:data.price;
+ if(typeof price!=='number'||!Number.isFinite(price)||price<=0)return null;
+ if(voucher)return price<expected?price:null;
+ if(data.sellingPriceToUser!=null&&data.sellingPriceToUser!==price)return null;
+ return price===expected?price:null;
+}
+
+export function receiptStatus(value:unknown){
+ const row=value as Record<string,unknown>|null;
+ return sandboxBookingResult({bookingId:row?.reference,status:row?.status});
+}

@@ -1,7 +1,7 @@
 'use client';
 import {clubTargetAmount} from '@/lib/travel/clubPriceDisplay';
 import {saveClubStay} from './ClubStayReturn';
-import {sandboxBookingId} from '@/lib/travel/sandboxBookingStatus';
+import {sandboxBookingId,receiptStatus} from '@/lib/travel/sandboxBookingStatus';
 import {createClient} from '@supabase/supabase-js';
 import {trackConversion} from '@/lib/conversionAnalytics';
 import {useEffect,useRef,useState} from 'react';
@@ -323,24 +323,29 @@ async function post(data:object,token?:string){
 }
 export function HotelCheckout({sandbox,auth}:{sandbox:boolean;auth:ClubAuth}){
  const [booking,setBooking]=useState<Review|null|undefined>();
- const [confirmation,setConfirmation]=useState('');
+ const [receipt,setReceipt]=useState<ReturnType<typeof receiptStatus>>({status:'pending'});
  const [confirmationId,setConfirmationId]=useState('');
- const [statusPending,setStatusPending]=useState(false);
  const [checking,setChecking]=useState(false);
+ const [stale,setStale]=useState(false);
  const once=useRef(false),statusLock=useRef(false);
  const lastKey='bosphoras-sandbox-last-return';
- const pendingText='Confirmation de test en attente de vérification. Ne relancez pas le paiement. Contactez l’assistance.';
  async function checkConfirmation(id:string,action:'finish'|'status'){
-  if(statusLock.current)return;statusLock.current=true;
-  setConfirmationId(id);setChecking(true);setStatusPending(false);setConfirmation('Vérification du paiement test…');
+  if(statusLock.current)return;
+  statusLock.current=true;setConfirmationId(id);setChecking(true);
   try{
-   const r=await post({action,id});
-   if(r.status==='confirmed'&&typeof r.reference==='string'){setConfirmation('Réservation test confirmée · '+r.reference);return;}
-   if(r.status==='cancelled'&&typeof r.reference==='string'){setConfirmation('Réservation test annulée · '+r.reference);return;}
-   setStatusPending(true);setConfirmation(pendingText);
-  }catch{setStatusPending(true);setConfirmation(pendingText);}
+   const result=receiptStatus(await post({action,id}));
+   if(result.status==='pending'){setStale(true);return;}
+   setReceipt(result);setStale(false);
+  }catch{setStale(true);}
   finally{statusLock.current=false;setChecking(false);}
  }
+ useEffect(()=>{
+  if(!confirmationId||receipt.status==='cancelled')return;
+  const refresh=()=>{if(!document.hidden)void checkConfirmation(confirmationId,'status');};
+  document.addEventListener('visibilitychange',refresh);
+  const timers=receipt.status==='pending'?[5000,15000,35000,65000].map(ms=>window.setTimeout(refresh,ms)):[];
+  return ()=>{document.removeEventListener('visibilitychange',refresh);timers.forEach(timer=>window.clearTimeout(timer));};
+ },[confirmationId,receipt.status]);
  useEffect(()=>{
   if(once.current)return;once.current=true;
   const q=new URLSearchParams(location.search);
@@ -363,7 +368,21 @@ export function HotelCheckout({sandbox,auth}:{sandbox:boolean;auth:ClubAuth}){
   }
   setBooking(loadStay());
  },[]);
- if(confirmation)return <main className={css.empty}><h1>Bosphoras Travel</h1><p role="status">{confirmation}</p>{statusPending&&confirmationId&&<button type="button" className={css.go} disabled={checking} onClick={()=>void checkConfirmation(confirmationId,'status')}>Vérifier le statut de la réservation</button>}<a href="mailto:vip.support@nuitee.com">vip.support@nuitee.com</a><a href="/travel">Retour</a></main>;
+ if(confirmationId){
+  const pending=receipt.status==='pending',cancelled=receipt.status==='cancelled';
+  return <main lang="fr" className="min-h-screen bg-[#f4f7f8] px-4 py-10 text-[#183341] sm:py-20">
+   <section className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-5"><strong>Bosphoras Travel</strong><span className="text-sm text-slate-600">Test · Aucun débit réel</span></div>
+    <div role="status" aria-live="polite" className="py-6">
+     <h1 className="text-2xl font-semibold">{pending?(checking?'Vérification en cours…':'Confirmation en attente'):cancelled?'Réservation annulée':stale?'Dernier statut connu':'Réservation confirmée'}</h1>
+     {receipt.status!=='pending'&&<p className="mt-3 break-all">Référence Nuitée <strong className="select-all">{receipt.reference}</strong></p>}
+     <p className="mt-3 text-sm leading-6 text-slate-600">{pending?'Ne relancez pas le paiement. Si le statut reste en attente, contactez l’assistance.':cancelled?'Ce séjour de test a été annulé. Ce document ne permet pas de séjourner à l’hôtel.':stale?'Réservation précédemment confirmée. Le statut actuel est indisponible. Vérifiez-le avant toute nouvelle réservation.':'Conservez cette référence pour le suivi. Cette confirmation de test ne vaut pas bon de séjour.'}</p>
+    </div>
+    {!cancelled&&<button type="button" disabled={checking} className="min-h-12 w-full rounded-xl bg-[#b60d4d] px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={()=>void checkConfirmation(confirmationId,'status')}>{checking?'Vérification…':'Actualiser le statut'}</button>}
+    <div className="mt-5 flex flex-wrap justify-between gap-4 text-sm underline"><a href="mailto:vip.support@nuitee.com">Contacter l’assistance</a><a href="/voyages?service=hotels">Retour aux hôtels</a></div>
+   </section>
+  </main>;
+ }
  if(booking===undefined)return <main className={css.empty} aria-busy="true">Bosphoras Travel…</main>;
  if(!booking)return <main className={css.empty}><h1>Bosphoras Travel</h1><p>Cette sélection a expiré. Relancez la recherche pour actualiser les tarifs.</p><a href="/travel">Rechercher un hôtel</a></main>;
  return <SinglePage auth={auth} booking={booking} sandbox={sandbox}/>;
