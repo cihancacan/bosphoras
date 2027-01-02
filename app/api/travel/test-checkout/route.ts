@@ -1,17 +1,17 @@
-import {clubContext,clubPublicConfig} from '@/lib/club/server';
+import {clubContext,clubPublicConfig,clubConfig,clubDatabase} from '@/lib/club/server';
 import {activeClubMembership} from '@/lib/club/entitlement';
 import {memberOffer} from '@/lib/travel/clubHotelQuote';
 import {NextRequest,NextResponse} from 'next/server';
 import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import {hotelEnginePreviewEnabled} from '@/lib/travel/hotelEnginePreviewGuard';
-import {sandboxBookingId,sandboxClientReference,sandboxBookingResult,sandboxLookupResult} from '@/lib/travel/sandboxBookingStatus';
+import {sandboxBookingId,sandboxClientReference,sandboxLookupResult} from '@/lib/travel/sandboxBookingStatus';
+
+import {sandboxBookingLedger,bookSandboxOnce} from '@/lib/travel/sandboxBookingLedger';
 
 export const runtime='nodejs';
 export const maxDuration=60;
 const cookieName='__Host-bosphoras-test-';
 const statusCookieName='__Host-bosphoras-test-status-';
-// Coalesce repeated sandbox callbacks on this instance. Production requires a durable transaction ledger.
-const attempts=new Map<string,{expires:number;result:Promise<any>}>();
 
 const options={secure:true,httpOnly:true,sameSite:'lax' as const,path:'/',maxAge:900};
 const statusOptions={...options,maxAge:86400};
@@ -31,8 +31,11 @@ export async function POST(req:NextRequest){
  if(!hotelEnginePreviewEnabled()||!key?.startsWith('sand_'))return reply({error:'sandbox'},403);
  if(req.headers.get('origin')!=='https://'+req.headers.get('host')||!req.headers.get('content-type')?.startsWith('application/json'))return reply({},403);
  const secret=createHash('sha256').update('preview-session:'+key).digest();
+ const config=clubConfig();
+ const ledger=config?.mode==='preview'&&config.shared&&config.sandbox
+  ?sandboxBookingLedger((name,args)=>clubDatabase(config).rpc(name,args),secret):null;
  async function call(action:'prebook'|'book',body:object){
-  const result=await fetch('https://book.liteapi.travel/v3.0/rates/'+action,{method:'POST',headers:{'X-API-Key':key!,'Content-Type':'application/json',accept:'application/json'},body:JSON.stringify(body),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(45000)});
+  const result=await fetch('https://book.liteapi.travel/v3.0/rates/'+action,{method:'POST',headers:{'X-API-Key':key!,'Content-Type':'application/json',accept:'application/json'},body:JSON.stringify(body),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(action==='book'?35000:45000)});
   if(!result.ok)return null;
   return (await result.json()).data;
  }
@@ -40,10 +43,16 @@ export async function POST(req:NextRequest){
   try{
    const url=new URL('https://book.liteapi.travel/v3.0/bookings');
    url.searchParams.set('clientReference',sandboxClientReference(id));
-   const result=await fetch(url,{headers:{'X-API-Key':key!,accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
+   const result=await fetch(url,{headers:{'X-API-Key':key!,accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)});
    if(!result.ok)return {status:'pending' as const};
    return sandboxLookupResult((await result.json()).data,id);
   }catch{return {status:'pending' as const};}
+ }
+ async function record(id:string,result:Awaited<ReturnType<typeof lookup>>){
+  if(result.status==='pending')return result;
+  if(!ledger)return result; // Supplier lookup remains authoritative for older receipts.
+  try{await ledger.observe(id,result);}catch{/* Never retry Book because audit persistence failed. */}
+  return result;
  }
  function readSession(name:string,id:string){
   try{const data=read(req.cookies.get(name+id)?.value||'',secret);const valid=data.id===id&&Number.isFinite(data.exp)&&data.exp>Date.now();
@@ -63,16 +72,14 @@ export async function POST(req:NextRequest){
    const id:string=b.id;
    const receipt=readSession(statusCookieName,id);
    // Status access is authorized by an encrypted HttpOnly cookie, not the reference alone.
-   if(b.action==='status')return receipt?reply(await lookup(id)):reply({},409);
+   if(b.action==='status')return receipt?reply(await record(id,await lookup(id))):reply({},409);
    const s=readSession(cookieName,id);
-   if(!s)return receipt?reply(await lookup(id)):reply({},409);
-   for(const [k,entry] of Array.from(attempts))if(entry.expires<Date.now())attempts.delete(k);
-   // Nuitée documents a stable clientReference for booking deduplication and reconciliation.
-   // Do not start a new prebook if the response to Book is lost.
-   const pending=attempts.get(id)?.result??call('book',{clientReference:sandboxClientReference(id),prebookId:s.prebookId,holder:s.holder,guests:s.guests,payment:{method:'TRANSACTION_ID',transactionId:s.transactionId}}).catch(()=>null);
-   attempts.set(id,{result:pending,expires:s.exp});
-   const result=sandboxBookingResult(await pending);
-   const final=result.status==='pending'?await lookup(id):result;
+   if(!s)return receipt?reply(await record(id,await lookup(id))):reply({},409);
+   const final=await record(id,await bookSandboxOnce(
+    ()=>ledger?ledger.claim(id,s.transactionId):Promise.resolve(false),
+    ()=>call('book',{clientReference:sandboxClientReference(id),prebookId:s.prebookId,holder:s.holder,guests:s.guests,payment:{method:'TRANSACTION_ID',transactionId:s.transactionId}}),
+    ()=>lookup(id)
+   ));
    const response=reply(final);
    // In case of uncertainty, the browser may perform read-only lookups but never auto-retry Book.
    response.cookies.set(cookieName+id,'',{...options,maxAge:0});
@@ -86,6 +93,7 @@ export async function POST(req:NextRequest){
   const holder=b.holder?{firstName:clean(b.holder.firstName),lastName:clean(b.holder.lastName)}:guests[0];
   if(!Number.isFinite(b.base)||b.base<=0||!/^[A-Z]{3}$/.test(b.currency))return reply({},400);
   if(b.action==='prepare'&&(!holder?.firstName||!holder?.lastName||!/^\+[0-9]{6,15}$/.test(phone.replace(/ /g,''))||!/^\S+@\S+\.\S+$/.test(email)||!phone||!guests.length||guests.length>6||guests.some((g:any)=>!g.firstName||!g.lastName)))return reply({},400);
+  if(b.action==='prepare'&&!ledger)return reply({error:'sandbox_ledger_unavailable'},503);
   let chosen=offerId,expected=b.base,penalties:number[][]|undefined;
   if(b.club===true){
    if(voucherCode||!b.proof)return reply({error:'club'},400);
@@ -105,8 +113,11 @@ export async function POST(req:NextRequest){
   if(b.action==='quote')return reply({amount,penalties});
   if(amount!==b.accepted||!data.prebookId||!data.transactionId||!data.secretKey)return reply({},409);
   const id=randomBytes(16).toString('hex');
-  const token=seal({id,kind:'transaction',exp:Date.now()+900000,prebookId:data.prebookId,transactionId:data.transactionId,guests,holder:{firstName:holder.firstName,lastName:holder.lastName,email,phone}},secret);
+  const exp=Date.now()+900000;
+  const token=seal({id,kind:'transaction',exp,prebookId:data.prebookId,transactionId:data.transactionId,guests,holder:{firstName:holder.firstName,lastName:holder.lastName,email,phone}},secret);
   if(token.length>3700)return reply({},400);
+  try{if(!ledger||!await ledger.prepare(id,data.transactionId,exp))return reply({error:'sandbox_ledger_conflict'},409);}
+  catch{return reply({error:'sandbox_ledger_unavailable'},503);}
   const response=reply({amount,id,secretKey:data.secretKey});
   response.cookies.set(cookieName+id,token,options);
   response.cookies.set(statusCookieName+id,statusToken(id),statusOptions);return response;

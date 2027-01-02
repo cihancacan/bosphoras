@@ -300,3 +300,35 @@ test('sandbox status exposes only exact, unique, confirmed or cancelled bookings
  assert.deepEqual(sandboxBookingResult({bookingId:'test_1',status:'CONFIRMED'}),{status:'confirmed',reference:'test_1'});
  assert.deepEqual(sandboxBookingResult(null),{status:'pending'});
 });
+
+const {sandboxPaymentFingerprint,sandboxBookingLedger,bookSandboxOnce}=require('../lib/travel/sandboxBookingLedger.ts');
+test('hotel ledger stores a keyed fingerprint, never the raw transaction',async()=>{
+ const key=Buffer.alloc(32,1),calls=[],id='a'.repeat(32),raw='test-payment-1';
+ const ledger=sandboxBookingLedger(async(name,args)=>{calls.push({name,args});return {data:true,error:null};},key);
+ assert.equal(await ledger.prepare(id,raw,Date.now()+900000),true);
+ assert.equal(await ledger.claim(id,raw),true);
+ assert.equal(calls[0].args.p_fingerprint,calls[1].args.p_fingerprint);
+ assert.equal(JSON.stringify(calls).includes(raw),false);
+ assert.notEqual(sandboxPaymentFingerprint(raw,key),sandboxPaymentFingerprint(raw,Buffer.alloc(32,2)));
+ assert.throws(()=>sandboxPaymentFingerprint('',key));
+ assert.equal(await ledger.observe(id,{status:'pending'}),false);
+});
+test('one persistent claim across simultaneous callbacks authorizes exactly one Book',async()=>{
+ let claimed=false,books=0,lookups=0;
+ const claim=async()=>{if(claimed)return false;claimed=true;return true;};
+ const book=async()=>{books++;return {bookingId:'test_1',status:'CONFIRMED'};};
+ const lookup=async()=>{lookups++;return {status:'pending'};};
+ await Promise.all([bookSandboxOnce(claim,book,lookup),bookSandboxOnce(claim,book,lookup),bookSandboxOnce(claim,book,lookup)]);
+ assert.equal(books,1);assert.equal(lookups,2);
+});
+test('unavailable claim or ambiguous Book never causes another Book',async()=>{
+ let books=0,lookups=0;
+ const book=async()=>{books++;throw new Error('timeout');};
+ const lookup=async()=>{lookups++;return {status:'pending'};};
+ await bookSandboxOnce(async()=>{throw new Error('db');},book,lookup);
+ await bookSandboxOnce(async()=>false,book,lookup);
+ assert.equal(books,0);
+ await bookSandboxOnce(async()=>true,book,lookup);
+ await bookSandboxOnce(async()=>false,book,lookup);
+ assert.equal(books,1);assert.equal(lookups,4);
+});

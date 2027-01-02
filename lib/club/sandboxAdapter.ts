@@ -23,6 +23,9 @@ const tables:Record<string,readonly string[]>={
  club_payments:['id','currency','amount_minor','refunded_minor','state','created_at','return_origin'],
 };
 const rpcs:Record<string,{args:readonly string[];types:readonly string[];many?:boolean}>={
+ hotel_booking_prepare:{args:['p_id','p_fingerprint','p_expires'],types:['text','text','timestamptz']},
+ hotel_booking_claim:{args:['p_id','p_fingerprint'],types:['text','text']},
+ hotel_booking_observe:{args:['p_id','p_state','p_reference'],types:['text','text','text']},
  club_begin_checkout:{args:['p_user','p_amount','p_currency','p_locale','p_origin'],types:['uuid','integer','text','text','text']},
  club_payment_event:{args:['p_order','p_kind','p_amount','p_currency','p_session','p_intent','p_refunded'],types:['uuid','text','integer','text','text','text','integer']},
  club_redeem_code:{args:['p_user','p_hash'],types:['uuid','text']},

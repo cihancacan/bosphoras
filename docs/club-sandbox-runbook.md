@@ -27,3 +27,7 @@ Scope: `preview-club-ux-20261225` only. Never promote this test deployment to pr
 - Disable the dedicated Sandbox Stripe destination and revoke the temporary scoped URL access.
 - Verify the production gate and production memberships/payments remain unchanged.
 - Do not open production until supplier-backed Club eligibility/economics (including CUG entitlement), tax calculation/reconciliation, and the financial release have been explicitly approved.
+
+
+### Hotel payment reconciliation (shared Sandbox only)
+Apply `docs/club-sandbox-hotel-booking-ledger.sql` to the existing private `club_sandbox` schema before deploying the release. No new project or public role. The payment SDK secret is released only after a unique keyed payment fingerprint is recorded. An atomic one-time claim precedes Book; duplicate/expired/ambiguous attempts never retry Book and only look up the stable supplier client reference. Old prepared sessions must restart before paying. The ledger contains no guest information, raw payment identifiers, credentials or card data. This is per payment transaction, not a guarantee against separate payments for separate prepared sessions. Reconcile pending claims with Nuitée before any manual corrective action. Production remains disabled and requires its own hardened reconciliation and operational retention policy.
