@@ -27,6 +27,9 @@ const copy:Record<TravelLocale,string[]>={
  pt:['Concluir reserva','Seu quarto','Hóspedes e pagamento','Estadia','Pagamento no local','Continuar com segurança','Métodos de pagamento','Cartão','As opções disponíveis aparecem no formulário conforme o dispositivo, país e moeda.','Insira os dados e verifique as condições.','Abrir página completa','Voltar aos quartos','Pagamento seguro com Nuitée'],
  zh:['完成预订','您的客房','住客与付款','住宿','到店支付','安全继续','付款方式','银行卡','可用付款方式取决于设备、国家和货币，以表单显示为准。','请填写信息并核对条款。','打开完整页面','返回客房','由 Nuitée 安全处理付款']
 };
+const clubRoundingCopy:Record<TravelLocale,string>={
+ fr:'Arrondi fournisseur en votre faveur :',en:'Supplier rounding in your favor:',de:'Anbieterrundung zu Ihren Gunsten:',tr:'Tedarikçi yuvarlaması lehinize:',ru:'Округление поставщика в вашу пользу:',ar:'تقريب السعر من المورد لصالحك:',es:'Redondeo del proveedor a tu favor:',it:'Arrotondamento del fornitore a tuo favore:',pt:'Arredondamento do fornecedor a seu favor:',zh:'供应商向下舍入，为您额外节省：'
+};
 const formCopy:Record<TravelLocale,string[]>={
  "fr": [
   "Préversion · Aucun débit",
@@ -372,8 +375,10 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
  const [issue,setIssue]=useState('');
  const form=useRef<HTMLFormElement>(null);
  const {hotel,locale,summary,amount,currency,rooms,roomNames,checkin,checkout,plans,priceLabel,href,back}=booking;
- const estimate=club&&!discount&&!issue?clubTargetAmount(amount,currency):null;
+ const target=clubTargetAmount(amount,currency);
+ const estimate=club&&!discount&&!issue?target:null;
  const shownTotal=estimate??(amount-discount);
+ const roundingBenefit=club&&discount>0&&target!==null?Number((target-shownTotal).toFixed(6)):0;
  const w=copy[locale],ux=hotelUxWords(locale),nights=Math.round((Date.parse(checkout)-Date.parse(checkin))/86400000);
  const money=(n:number)=>new Intl.NumberFormat(locale,{style:'currency',currency}).format(n);
  const date=(s:string)=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s));
@@ -431,6 +436,9 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
    if(!quote)trackConversion('hotel_payment_setup_error',{service_id:'hotels',language:locale});edit();if(quote){change('');apply(0);}notify(quote?labels[22]:labels[23]);
   }finally{lock.current=false;busy(false);}
  }
+ // Automatically verify membership on return or when selecting Club; payment still
+ // requires the user to confirm the verified amount.
+ useEffect(()=>{if(club&&auth&&enabled&&!discount&&!ready)void request(true);},[club,auth,enabled]);
  return <div className={css.shell} lang={locale} dir={locale==='ar'?'rtl':'ltr'}>
   <header className={css.top}><div><img src="/images/brand/logo-bosphoras-travel.png" alt="Bosphoras"/><span><LockKeyhole size={15}/>{labels[0]}</span></div></header>
   <main className={css.main}>
@@ -449,7 +457,7 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
        <button type="button" className="min-h-11 rounded-lg bg-[#183341] px-4 font-semibold text-white" disabled={!enabled||pending} onClick={()=>void request(true)}>{pending?'…':!auth?(fr?'Tester les −10 %':'Test 10% off'):fr?'Appliquer mes −10 %':'Apply my 10% discount'}</button>
        {auth&&<a className="block py-2 font-semibold text-[#bf0d51]" onClick={()=>saveClubStay()} href={'/club/dashboard?lang='+locale+'&resumeStay=1'}>{fr?'Se connecter au Club':'Club sign-in'}</a>}
       </div>}
-      {club&&discount>0&&<p role="status" className="mt-2 text-sm font-semibold text-green-800">{fr?'Remise Club vérifiée':'Club discount verified'} · −{money(discount)}</p>}
+      {club&&discount>0&&<div role="status" className="mt-2 space-y-1 text-sm"><p className="font-semibold text-green-800">{fr?'Remise Club vérifiée':'Club discount verified'} · −{money(discount)}</p>{roundingBenefit>0&&<p className="text-[#637782]">{clubRoundingCopy[locale]} −{money(roundingBenefit)}. {money(target!)} → {money(shownTotal)}</p>}</div>}
      </section>}
      <fieldset className={css.pay} disabled={ready||pending||expired}>
       <h2><UsersRound size={20}/>{labels[1]}</h2>
@@ -500,7 +508,7 @@ function SinglePage({booking,sandbox,auth}:{booking:Review;sandbox:boolean;auth:
     <div className={css.pay}>
      <h2>{ux.stay}</h2>
      {club||discount>0?<div className={css.row}><span>{listingStatusWords[locale][4]}</span><span>{money(summary.base)}</span></div>:<div className={css.row}><span>{summary.fees===null?w[3]:labels[16]}</span><span>{money(summary.base)}</span></div>}
-     {discount>0&&<div className={css.row}><span>{club?'Club −10 %':labels[15]}</span><span>− {money(discount)}</span></div>}
+     {discount>0&&<div className={css.row}><span>{club?(roundingBenefit>0?(fr?'Économie Club':'Club saving'):'Club −10 %'):labels[15]}</span><span>− {money(discount)}</span></div>}
      {discount>0&&!!summary.fees&&<div className={css.row}><span>{labels[16]}</span><span>{money(summary.base-discount)}</span></div>}
      {!!summary.fees&&<div className={css.row}><span>{w[4]}</span><span>{money(summary.fees)}</span></div>}
      <div className={css.total}><div><strong>{estimate!=null?(fr?'Prix Club estimé · à vérifier':'Estimated Club price · pending verification'):club&&!discount?(fr?'Tarif public avant remise':'Public rate before discount'):club?(fr?'Total Club':'Club total'):priceLabel}</strong>{!club&&!discount&&<small>{listingStatusWords[locale][4]}</small>}</div><div><b>{money(shownTotal)}</b><small>{money(shownTotal/nights)} {listingStatusWords[locale][6]}</small></div></div>

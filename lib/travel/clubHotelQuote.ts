@@ -41,6 +41,7 @@ export async function memberOffer(token:string,id:string,base:number,currency:st
  let margin=Number(((p.price/p.net-1)*100).toFixed(6));
  const unit=10**-(new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits??2);
  let previous:{price:number;margin:number}|undefined;
+ let best:{id:string;price:number;fees:number;penalties:number[][]}|undefined;
  for(let attempt=0;attempt<3;attempt++){
  if(!Number.isFinite(margin)||margin<=0||margin>100)return null;
  const response=await fetch('https://api.liteapi.travel/v3.0/hotels/rates',{method:'POST',headers:{'X-API-Key':process.env.NUITEE_API_KEY!.trim(),'Content-Type':'application/json'},body:JSON.stringify({...stay,hotelIds:[hotelId],roomMapping:true,maxRatesPerHotel:40,includeHotelData:false,timeout:10,margin}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
@@ -59,15 +60,23 @@ export async function memberOffer(token:string,id:string,base:number,currency:st
   if(candidate===undefined||Math.abs(price-p.price)<Math.abs(candidate-p.price))candidate=price;
   // Sandbox EUR only. The quoted amount must still match prebook and payment exactly.
   const favorable=currency==='EUR' && price<p.price && p.price-price<=0.02000001 && price>p.net && Math.abs(price*100-Math.round(price*100))<1e-7;
-  if(price===p.price||favorable)return {id:o.offerId,price,fees:p.fees,penalties:o.rates.map((r:Raw)=>(r.cancellationPolicies.cancelPolicyInfos||[]).map((f:Raw)=>f.type==='amount'&&f.currency===currency&&Number.isFinite(f.amount)?f.amount:null))};
+  if(price===p.price||favorable){
+   const quote={id:o.offerId,price,fees:p.fees,penalties:o.rates.map((r:Raw)=>(r.cancellationPolicies.cancelPolicyInfos||[]).map((f:Raw)=>f.type==='amount'&&f.currency===currency&&Number.isFinite(f.amount)?f.amount:null))};
+   if(price===p.price)return quote;
+   // Prefer the exact ten-percent price, even if a favorable rounded offer appears first.
+   if(!best||price>=best.price)best=quote;
+  }
  }
  // Only refine against the same room, terms and net. Never round up.
  console.info('club-check',JSON.stringify({attempt,matches,count:offers.length,delta:candidate==null?null:Math.round((candidate-p.price)/unit)}));
- if(candidate===undefined||previous?.price===candidate)break;
+ if(candidate===undefined)return null;
+ if(previous?.price===candidate)break;
  const slope:number=previous?(candidate-previous.price)/(margin-previous.margin):Math.abs(candidate-p.net/(1-margin/100))<=unit ? candidate*p.price/(100*p.net) : p.net/100;
  if(!(slope>0))break;
  previous={price:candidate,margin};
  margin=Number((margin+(p.price-candidate)/slope).toFixed(6));
  }
- return null;
+ // Retain a bounded, customer-favorable EUR adjustment only after refinement.
+ // The prebook and payment still have to match it exactly.
+ return best??null;
 }
