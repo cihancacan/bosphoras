@@ -348,3 +348,25 @@ test('receipt ignores incomplete or unsafe references, and exposes no guest info
  for(const status of ['confirmed','cancelled'])assert.deepEqual(receiptStatus({status,reference:'ABC-1',email:'private'}),{status,reference:'ABC-1'});
  for(const bad of [null,{status:'confirmed'},{status:'cancelled',reference:'<script>'},{status:'paid',reference:'ABC'}])assert.deepEqual(receiptStatus(bad),{status:'pending'});
 });
+
+test('a lost claim response can safely resume the same attempt without replaying Book',async()=>{
+ let claimed=false,books=0;
+ const pending=async()=>({status:'pending'});
+ const book=async()=>{books++;return {status:'CONFIRMED',bookingId:'ok'};};
+ const first=await bookSandboxOnce(async()=>{throw new Error('db unavailable');},book,pending);
+ assert.deepEqual(first,{result:{status:'pending'},retryClaim:true});
+ const claim=async()=>{if(claimed)return false;claimed=true;return true;};
+ const resumed=await bookSandboxOnce(claim,book,pending);
+ assert.deepEqual(resumed,{result:{status:'confirmed',reference:'ok'},retryClaim:false});
+ const duplicate=await bookSandboxOnce(claim,book,pending);
+ assert.equal(duplicate.retryClaim,false);assert.equal(books,1);
+ claimed=false;
+ const ambiguous=await bookSandboxOnce(async()=>{claimed=true;throw Error('response lost');},book,pending);
+ assert.equal(ambiguous.retryClaim,true);
+ assert.equal((await bookSandboxOnce(claim,book,pending)).retryClaim,false);
+ assert.equal(books,1);
+});
+test('an authoritative receipt supersedes a lost claim response',async()=>{
+ const outcome=await bookSandboxOnce(async()=>{throw new Error('db');},async()=>{throw new Error('must not book');},async()=>({status:'confirmed',reference:'existing'}));
+ assert.deepEqual(outcome,{result:{status:'confirmed',reference:'existing'},retryClaim:false});
+});

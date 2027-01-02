@@ -75,11 +75,15 @@ export async function POST(req:NextRequest){
    if(b.action==='status')return receipt?reply(await record(id,await lookup(id))):reply({},409);
    const s=readSession(cookieName,id);
    if(!s)return receipt?reply(await record(id,await lookup(id))):reply({},409);
-   const final=await record(id,await bookSandboxOnce(
-    ()=>ledger?ledger.claim(id,s.transactionId):Promise.resolve(false),
+   const attempt=await bookSandboxOnce(
+    ()=>ledger?ledger.claim(id,s.transactionId):Promise.reject(new Error('sandbox_ledger_unavailable')),
     ()=>call('book',{clientReference:sandboxClientReference(id),prebookId:s.prebookId,holder:s.holder,guests:s.guests,payment:{method:'TRANSACTION_ID',transactionId:s.transactionId}}),
     ()=>lookup(id)
-   ));
+   );
+   // A database outage before Book is not a final acknowledgment. Keep the
+   // original transaction cookie, so the same atomic claim can be requested again.
+   if(attempt.retryClaim)return reply({error:'sandbox_ledger_unavailable'},503);
+   const final=await record(id,attempt.result);
    const response=reply(final);
    // In case of uncertainty, the browser may perform read-only lookups but never auto-retry Book.
    response.cookies.set(cookieName+id,'',{...options,maxAge:0});

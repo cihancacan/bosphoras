@@ -27,13 +27,17 @@ export function sandboxBookingLedger(rpc:Rpc,key:Buffer){
   }
  };
 }
-// Only the atomic persistent claim may authorize a Book call. Any failure or
-// duplicate is reconciliation-only, with no automatic retry of a payment.
+// Only the atomic persistent claim may authorize a Book call. Retrying a failed
+// claim is safe: if the previous database operation committed, the next claim
+// returns false and only a supplier lookup is allowed. Never retry Book itself.
 export async function bookSandboxOnce(claim:()=>Promise<boolean>,book:()=>Promise<unknown>,lookup:()=>Promise<ReturnType<typeof sandboxBookingResult>>){
  let claimed=false;
- try{claimed=await claim();}catch{}
- if(claimed!==true)return lookup();
+ try{claimed=await claim();}catch{
+  const result=await lookup();
+  return {result,retryClaim:result.status==='pending'};
+ }
+ if(claimed!==true)return {result:await lookup(),retryClaim:false};
  let result:ReturnType<typeof sandboxBookingResult>={status:'pending'};
  try{result=sandboxBookingResult(await book());}catch{}
- return result.status==='pending'?lookup():result;
+ return {result:result.status==='pending'?await lookup():result,retryClaim:false};
 }
